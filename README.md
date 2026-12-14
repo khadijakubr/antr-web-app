@@ -49,13 +49,12 @@ Perkiraan pemakaian: 1 restoran dengan ±60 perangkat aktif dan ±500 perubahan 
 5. **Zona waktu cron adalah GMT.** Tenggat disimpan sebagai `timestamptz`; tampilan hanya menghitung sisa waktu dari tenggat server.
 6. **Tidak ada backup di paket Free.** Simpan `schema.sql` dan `seed.sql` di repo agar data demo bisa dibuat ulang.
 7. **Batas hosting gratis.** Netlify Free memberi 300 kredit/bulan; satu deploy produksi = 15 kredit, jadi sekitar 20 deploy produksi/bulan. Mitigasi: deploy hanya saat perlu, atau pakai Cloudflare Pages (gratis, bandwidth tak terbatas) bila kredit habis. Vercel Hobby **tidak boleh** untuk proyek komersial menurut ToS Vercel.
-8. **Node.js belum terpasang di mesin pengembangan** (dicek 14 Desember 2026). Task 2 membutuhkan Node.js LTS (disarankan v22+) dan npm.
 
 ## Arsitektur singkat
 
 ```text
 Browser pelanggan/staf
-        │  React SPA (Vercel)
+        │  React SPA (Netlify)
         ▼
 supabase-js ──HTTPS──▶ Supabase Postgres
         ▲                    │
@@ -64,10 +63,20 @@ supabase-js ──HTTPS──▶ Supabase Postgres
                         pg_cron (transisi otomatis)
 ```
 
-## Struktur folder (rencana)
+## Teknologi terpasang
+
+- Vite 8 + React 19 (JavaScript)
+- Tailwind CSS 4 (lewat plugin `@tailwindcss/vite`)
+- Oxlint (pemeriksa kode bawaan template Vite)
+
+## Struktur folder
 
 ```text
+public/             aset statis (favicon)
 src/
+  App.jsx           halaman sementara
+  main.jsx          titik masuk React
+  index.css         impor Tailwind
   pages/customer/   layar pelanggan (/r/salted)
   pages/staff/      layar staf (/staff)
   components/       komponen bersama
@@ -75,13 +84,41 @@ src/
 docs/               CHANGELOG.md, PROGRESS.md
 ```
 
+Folder kosong diberi `.gitkeep` agar ikut tersimpan di Git.
+
 ## Menjalankan di lokal
 
-Diisi pada task 2 (setup Vite + React + Tailwind).
+Prasyarat: Node.js (sudah terpasang v26.15.0) dan npm.
+
+1. Pasang dependensi:
+   ```bash
+   npm install
+   ```
+2. Salin contoh konfigurasi, lalu isi nilainya:
+   ```bash
+   cp .env.example .env
+   ```
+   Buka `.env` dan isi `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` dari dashboard Supabase (**Project Settings → API**). Untuk task ini nilainya boleh kosong.
+3. Jalankan server pengembangan:
+   ```bash
+   npm run dev
+   ```
+   Buka `http://localhost:5173`.
+4. Cek build produksi:
+   ```bash
+   npm run build
+   ```
+   Hasil ada di `dist/` (tidak di-commit).
+
+Penjelasan singkat:
+
+- `npm install` membaca `package.json` dan mengunduh library ke `node_modules/`. Folder ini tidak di-commit karena bisa dibuat ulang.
+- `.env` menyimpan konfigurasi lokal yang tidak boleh masuk Git. `.env.example` hanya contoh tanpa nilai asli.
+- `npm run dev` menjalankan server pengembangan dengan *hot reload*: perubahan file langsung tampil di browser.
 
 ## Deploy
 
-Diisi pada task 6 (hosting Vercel/Netlify).
+Diisi pada task 6 (hosting Netlify).
 
 ## Sumber
 
