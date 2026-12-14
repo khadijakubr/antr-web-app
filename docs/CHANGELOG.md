@@ -1,0 +1,38 @@
+# CHANGELOG
+
+Catatan perubahan per task. Entri terbaru di atas.
+
+## 2026-12-14 — TS-01 · Task 3: dokumentasi progres
+
+**File:** `docs/CHANGELOG.md`, `docs/PROGRESS.md` (baru), `docs/.gitkeep` (dihapus)
+
+**Ringkasan:** Membuat changelog dan papan progres. Mencatat task 1–2, menambahkan 24 ID story sesuai urutan roadmap, dan menandai progres TS-01 per task.
+
+**Cara uji:**
+1. Buka `docs/PROGRESS.md`; TS-01 harus punya 3 task tercentang dan 3 belum.
+2. Buka `docs/CHANGELOG.md`; ada tiga entri bertanggal 2026-12-14.
+3. Jalankan `git status`; working tree bersih setelah commit.
+
+## 2026-12-14 — TS-01 · Task 2: setup Vite, React, Tailwind
+
+**File:** `package.json`, `package-lock.json`, `vite.config.js`, `index.html`, `src/main.jsx`, `src/App.jsx`, `src/index.css`, `public/favicon.svg`, `.gitignore`, `.env.example`, folder `src/pages/customer/`, `src/pages/staff/`, `src/components/`, `src/lib/`, `docs/`, `README.md`
+
+**Ringkasan:** Scaffold Vite 8 + React 19, pasang Tailwind CSS 4 lewat plugin Vite, buat halaman sementara, siapkan `.gitignore` dan `.env.example` tanpa nilai asli, serta struktur folder proyek.
+
+**Cara uji:**
+1. `npm install`
+2. `npm run dev` → buka `http://localhost:5173`, halaman sementara tampil dengan gaya Tailwind.
+3. `npm run build` → sukses, folder `dist/` terbentuk.
+4. `npm run lint` → tanpa error.
+5. `git check-ignore .env` → `.env` diabaikan; `.env.example` tetap terlacak.
+
+## 2026-12-14 — TS-01 · Task 1: keputusan stack
+
+**File:** `README.md`
+
+**Ringkasan:** Memeriksa batas paket gratis Supabase (Realtime dan `pg_cron`), memutuskan stack default cocok, dan menulis alasan, batas, risiko, serta mitigasinya. Hosting utama: Netlify Free (boleh komersial); Vercel Hobby hanya untuk non-komersial.
+
+**Cara uji:**
+1. Baca bagian “Keputusan stack” dan “Batas paket gratis Supabase” di `README.md`.
+2. Cocokkan angka dengan dokumentasi resmi Supabase yang tertaut di bagian “Sumber”.
+3. `git log --oneline` → commit task 1 ada di riwayat.
