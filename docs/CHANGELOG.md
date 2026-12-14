@@ -2,6 +2,20 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-14 — TS-01 · Task 5: integrasi Supabase + halaman hello (kode selesai)
+
+**File:** `package.json`, `package-lock.json`, `src/lib/supabase.js`, `src/lib/hello.js`, `src/lib/format.js`, `src/components/SupabaseNotice.jsx`, `src/components/HelloDemoLayout.jsx`, `src/pages/HelloAPage.jsx`, `src/pages/HelloBPage.jsx`, `src/App.jsx`, `supabase/migrations/20261214000000_hello.sql`, `docs/SETUP-SUPABASE.md`, `README.md`, `.gitkeep` di `components/` dan `lib/` (dihapus)
+
+**Ringkasan:** Menambahkan klien Supabase, query/update tabel `hello`, langganan Realtime, halaman `/hello-a` (ubah teks) dan `/hello-b` (tampil real-time), SQL tabel + RLS + trigger + publication, serta panduan setup dashboard. Halaman menampilkan petunjuk bila `.env` belum diisi.
+
+**Status:** Kode dan build selesai. Uji end-to-end **belum** dilakukan karena project Supabase belum dibuat.
+
+**Cara uji setelah setup:**
+1. Ikuti `docs/SETUP-SUPABASE.md` (buat project, jalankan SQL, isi `.env`, restart dev).
+2. Buka `/hello-a` dan `/hello-b` di dua jendela.
+3. Pastikan Halaman B berstatus “Terhubung real-time”.
+4. Klik “Ubah teks sekarang” di A; teks B berubah tanpa refresh, target < 2 detik.
+
 ## 2026-12-14 — TS-01 · Task 4: React Router dan halaman placeholder
 
 **File:** `package.json`, `package-lock.json`, `src/App.jsx`, `src/main.jsx`, `src/pages/customer/CustomerPage.jsx` (baru), `src/pages/staff/StaffPage.jsx` (baru), `src/pages/NotFoundPage.jsx` (baru), `README.md`, `src/pages/customer/.gitkeep` (dihapus), `src/pages/staff/.gitkeep` (dihapus)

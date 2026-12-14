@@ -68,6 +68,7 @@ supabase-js ──HTTPS──▶ Supabase Postgres
 - Vite 8 + React 19 (JavaScript)
 - Tailwind CSS 4 (lewat plugin `@tailwindcss/vite`)
 - React Router 8 (rute sisi browser)
+- Supabase JS 2 (database + Realtime)
 - Oxlint (pemeriksa kode bawaan template Vite)
 
 ## Struktur folder
@@ -81,12 +82,15 @@ src/
   pages/customer/CustomerPage.jsx layar pelanggan (/r/salted)
   pages/staff/StaffPage.jsx       layar staf (/staff)
   pages/NotFoundPage.jsx          halaman 404
+  pages/HelloAPage.jsx            uji ubah teks (/hello-a)
+  pages/HelloBPage.jsx            uji real-time (/hello-b)
   components/                     komponen bersama
-  lib/                            klien Supabase, helper
-docs/                             CHANGELOG.md, PROGRESS.md
+  lib/supabase.js                 klien Supabase
+  lib/hello.js                    query + langganan real-time
+  lib/format.js                   format tanggal/jam Indonesia
+docs/                             CHANGELOG.md, PROGRESS.md, SETUP-SUPABASE.md
+supabase/migrations/              SQL tabel hello
 ```
-
-Folder kosong diberi `.gitkeep` agar ikut tersimpan di Git.
 
 ## Menjalankan di lokal
 
@@ -100,7 +104,7 @@ Prasyarat: Node.js (sudah terpasang v26.15.0) dan npm.
    ```bash
    cp .env.example .env
    ```
-   Buka `.env` dan isi `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` dari dashboard Supabase (**Project Settings → API**). Untuk task ini nilainya boleh kosong.
+   Buka `.env` dan isi `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` dari dashboard Supabase (**Project Settings → API**). Nilai ini diperlukan untuk `/hello-a` dan `/hello-b`; panduan lengkap di `docs/SETUP-SUPABASE.md`.
 3. Jalankan server pengembangan:
    ```bash
    npm run dev
@@ -118,6 +122,19 @@ Penjelasan singkat:
 - `.env` menyimpan konfigurasi lokal yang tidak boleh masuk Git. `.env.example` hanya contoh tanpa nilai asli.
 - `npm run dev` menjalankan server pengembangan dengan *hot reload*: perubahan file langsung tampil di browser.
 
+## Setup Supabase
+
+Langkah lengkap ada di **[docs/SETUP-SUPABASE.md](docs/SETUP-SUPABASE.md)**: membuat project, menjalankan SQL, mengisi `.env`, dan menguji real-time.
+
+Ringkas:
+
+1. Buat project Supabase.
+2. Jalankan `supabase/migrations/20261214000000_hello.sql` di **SQL Editor**.
+3. Isi `.env` dengan **Project URL** dan **anon/publishable key**.
+4. Restart `npm run dev`.
+
+Tabel `hello` hanya untuk uji. Jangan menyimpan data pelanggan di sana.
+
 ## Rute
 
 | URL | Halaman | Status |
@@ -125,6 +142,8 @@ Penjelasan singkat:
 | `/` | Redirect ke `/r/salted` | Aktif |
 | `/r/salted` | Placeholder pelanggan | Placeholder |
 | `/staff` | Placeholder staf | Placeholder |
+| `/hello-a` | Ubah teks tabel `hello` | Butuh Supabase |
+| `/hello-b` | Tampilkan teks real-time | Butuh Supabase |
 | lainnya | Halaman 404 | Aktif |
 
 Di lokal, Vite melayani semua rute ini. Saat deploy nanti, hosting perlu aturan *rewrite* ke `index.html` agar membuka `/staff` langsung tidak menghasilkan 404 (diatur pada task 6).

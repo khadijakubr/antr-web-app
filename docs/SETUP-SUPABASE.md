@@ -1,0 +1,92 @@
+# Setup Supabase untuk TS-01
+
+Panduan ini dilakukan **manual di dashboard Supabase** (agen tidak bisa membuat akun atau mengisi kredensial). Setelah selesai, halaman `/hello-a` dan `/hello-b` bisa menguji sinkron real-time.
+
+## 1. Buat project
+
+1. Buka <https://supabase.com/dashboard> dan masuk/buat akun.
+2. Klik **New project**.
+3. Isi:
+   - **Name:** `antre` (bebas)
+   - **Database Password:** kata sandi kuat — simpan di tempat aman
+   - **Region:** Southeast Asia (Singapore) agar dekat ke Indonesia
+4. Klik **Create new project**, lalu tunggu ±2 menit sampai status siap.
+
+Paket Free cukup untuk uji ini. Ingat: project Free dijeda setelah 1 minggu tanpa aktivitas.
+
+## 2. Jalankan SQL tabel `hello`
+
+1. Di dashboard project, buka **SQL Editor** → **New query**.
+2. Buka file `supabase/migrations/20261214000000_hello.sql` di repo, salin **seluruh isinya**, tempel ke editor.
+3. Klik **Run**.
+4. Hasil yang benar: **“Success. No rows returned”**.
+5. Cek **Table Editor** → tabel `hello` → harus ada satu baris `id = 1`, teks `Halo dari Supabase`.
+
+SQL itu membuat:
+
+- tabel `hello` (`id`, `text`, `updated_at`);
+- trigger yang mengisi `updated_at` otomatis;
+- RLS: anon boleh baca dan ubah **hanya** baris `id = 1`;
+- tabel dimasukkan ke publication Realtime `supabase_realtime`.
+
+## 3. Ambil URL dan anon/publishable key
+
+1. Buka **Project Settings** (ikon gear) → **API** (di dashboard baru: **API Keys**).
+2. Salin:
+   - **Project URL** — bentuknya `https://xxxx.supabase.co`
+   - **anon public key** — di dashboard baru disebut **publishable key** (`sb_publishable_...`)
+3. **Jangan** salin `service_role` / `secret key`. Key itu melewati RLS dan tidak boleh ada di frontend.
+
+## 4. Isi `.env`
+
+Di folder proyek:
+
+```bash
+cp .env.example .env
+```
+
+Buka `.env`, isi tanpa tanda kutip:
+
+```dotenv
+VITE_SUPABASE_URL=https://xxxx.supabase.co
+VITE_SUPABASE_ANON_KEY=eyJ...atau-sb_publishable_...
+```
+
+`.env` sudah diabaikan Git. Jangan pernah commit file ini.
+
+## 5. Jalankan ulang dev server
+
+Vite hanya membaca `.env` saat start.
+
+1. Hentikan server lama: `Ctrl+C`.
+2. Jalankan lagi:
+   ```bash
+   npm run dev
+   ```
+
+## 6. Uji real-time
+
+1. Buka `http://localhost:5173/hello-a` di jendela pertama.
+2. Buka `http://localhost:5173/hello-b` di jendela kedua (boleh di sampingnya).
+3. Di Halaman B, status harus **“Terhubung real-time”** (titik hijau).
+4. Klik **“Ubah teks sekarang”** di Halaman A.
+5. Teks di Halaman B harus berubah **tanpa refresh**, target < 2 detik.
+6. Klik beberapa kali; waktu `updated_at` juga harus ikut berubah.
+
+## 7. Jika bermasalah
+
+| Gejala | Kemungkinan penyebab | Perbaikan |
+| --- | --- | --- |
+| Muncul “Supabase belum dikonfigurasi” | `.env` belum ada / salah nama variabel | Pastikan `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY`, lalu restart `npm run dev` |
+| Halaman B tetap “Menyambungkan…” | Tabel belum masuk publication Realtime | Jalankan ulang blok `alter publication` di file SQL |
+| Error `Invalid API key` | Key salah atau terpotong | Salin ulang publishable/anon key, tanpa spasi |
+| Error `relation "hello" does not exist` | SQL dijalankan di project yang salah | Pilih project yang benar, jalankan SQL lagi |
+| Error `PGRST116` / tidak ada baris | Seed belum masuk | Jalankan ulang bagian `insert into public.hello` |
+| Update ditolak RLS | Policy belum dibuat | Jalankan ulang bagian policy di SQL |
+| Teks berubah tapi B tidak ikut | Realtime belum aktif untuk tabel | Cek **Database → Replication** / `pg_publication_tables` |
+
+Buka Console browser (F12) untuk melihat pesan error yang lebih lengkap.
+
+## 8. Catatan keamanan
+
+Tabel `hello` sengaja boleh diubah siapa pun yang punya anon key — hanya untuk uji. Jangan menaruh data pelanggan atau pesanan di tabel ini. Tabel produksi nanti harus punya RLS ketat dan aturan transisi status di server.
