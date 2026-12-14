@@ -67,6 +67,7 @@ supabase-js ──HTTPS──▶ Supabase Postgres
 
 - Vite 8 + React 19 (JavaScript)
 - Tailwind CSS 4 (lewat plugin `@tailwindcss/vite`)
+- React Router 8 (rute sisi browser)
 - Oxlint (pemeriksa kode bawaan template Vite)
 
 ## Struktur folder
@@ -74,14 +75,15 @@ supabase-js ──HTTPS──▶ Supabase Postgres
 ```text
 public/             aset statis (favicon)
 src/
-  App.jsx           halaman sementara
-  main.jsx          titik masuk React
-  index.css         impor Tailwind
-  pages/customer/   layar pelanggan (/r/salted)
-  pages/staff/      layar staf (/staff)
-  components/       komponen bersama
-  lib/              klien Supabase, helper
-docs/               CHANGELOG.md, PROGRESS.md
+  App.jsx                         daftar rute
+  main.jsx                        titik masuk React + BrowserRouter
+  index.css                       impor Tailwind
+  pages/customer/CustomerPage.jsx layar pelanggan (/r/salted)
+  pages/staff/StaffPage.jsx       layar staf (/staff)
+  pages/NotFoundPage.jsx          halaman 404
+  components/                     komponen bersama
+  lib/                            klien Supabase, helper
+docs/                             CHANGELOG.md, PROGRESS.md
 ```
 
 Folder kosong diberi `.gitkeep` agar ikut tersimpan di Git.
@@ -103,7 +105,7 @@ Prasyarat: Node.js (sudah terpasang v26.15.0) dan npm.
    ```bash
    npm run dev
    ```
-   Buka `http://localhost:5173`.
+   Buka `http://localhost:5173` (otomatis diarahkan ke `/r/salted`).
 4. Cek build produksi:
    ```bash
    npm run build
@@ -115,6 +117,17 @@ Penjelasan singkat:
 - `npm install` membaca `package.json` dan mengunduh library ke `node_modules/`. Folder ini tidak di-commit karena bisa dibuat ulang.
 - `.env` menyimpan konfigurasi lokal yang tidak boleh masuk Git. `.env.example` hanya contoh tanpa nilai asli.
 - `npm run dev` menjalankan server pengembangan dengan *hot reload*: perubahan file langsung tampil di browser.
+
+## Rute
+
+| URL | Halaman | Status |
+| --- | --- | --- |
+| `/` | Redirect ke `/r/salted` | Aktif |
+| `/r/salted` | Placeholder pelanggan | Placeholder |
+| `/staff` | Placeholder staf | Placeholder |
+| lainnya | Halaman 404 | Aktif |
+
+Di lokal, Vite melayani semua rute ini. Saat deploy nanti, hosting perlu aturan *rewrite* ke `index.html` agar membuka `/staff` langsung tidak menghasilkan 404 (diatur pada task 6).
 
 ## Deploy
 

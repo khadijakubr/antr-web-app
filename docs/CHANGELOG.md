@@ -2,6 +2,19 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-14 — TS-01 · Task 4: React Router dan halaman placeholder
+
+**File:** `package.json`, `package-lock.json`, `src/App.jsx`, `src/main.jsx`, `src/pages/customer/CustomerPage.jsx` (baru), `src/pages/staff/StaffPage.jsx` (baru), `src/pages/NotFoundPage.jsx` (baru), `README.md`, `src/pages/customer/.gitkeep` (dihapus), `src/pages/staff/.gitkeep` (dihapus)
+
+**Ringkasan:** Memasang React Router 8, membungkus aplikasi dengan `BrowserRouter`, dan menambahkan rute `/` (redirect ke `/r/salted`), `/r/salted` (placeholder pelanggan), `/staff` (placeholder staf), serta halaman 404 untuk alamat lain.
+
+**Cara uji:**
+1. `npm run dev`
+2. Buka `http://localhost:5173/` → harus diarahkan ke `/r/salted` dan menampilkan “Selamat datang di Salted”.
+3. Buka `http://localhost:5173/staff` → menampilkan “Daftar antrean staf”.
+4. Buka `http://localhost:5173/alamat-salah` → menampilkan “Halaman tidak ditemukan”.
+5. `npm run build` dan `npm run lint` → sukses tanpa error.
+
 ## 2026-12-14 — TS-01 · Task 3: dokumentasi progres
 
 **File:** `docs/CHANGELOG.md`, `docs/PROGRESS.md` (baru), `docs/.gitkeep` (dihapus)

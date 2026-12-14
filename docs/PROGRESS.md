@@ -4,7 +4,7 @@ Diperbarui: 14 Desember 2026
 
 Legenda: `[x]` selesai · `[ ]` belum
 
-Progres: **0 dari 24 story selesai**; TS-01 berjalan (3 dari 6 task).
+Progres: **0 dari 24 story selesai**; TS-01 berjalan (4 dari 6 task).
 
 ## Status story
 
@@ -12,7 +12,7 @@ Progres: **0 dari 24 story selesai**; TS-01 berjalan (3 dari 6 task).
   - [x] Task 1: cek stack + batas paket gratis Supabase, tulis keputusan di README
   - [x] Task 2: setup Vite + React + Tailwind, `.gitignore`, `.env.example`, struktur folder
   - [x] Task 3: buat `docs/CHANGELOG.md` dan `docs/PROGRESS.md`
-  - [ ] Task 4: React Router untuk `/r/salted` dan `/staff`
+  - [x] Task 4: React Router untuk `/r/salted` dan `/staff`
   - [ ] Task 5: Supabase tabel `hello`, halaman `/hello-a` dan `/hello-b` real-time
   - [ ] Task 6: deploy hosting gratis + URL publik
 - [ ] **TS-02**
