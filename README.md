@@ -1,0 +1,91 @@
+# antré
+
+Aplikasi web antrean restoran dine-in berbasis QR code dengan pre-order. MVP memakai satu restoran contoh (**Salted**).
+
+- Pelanggan (ponsel): `/r/salted`, tanpa akun. Notifikasi hanya sticky status dan pop-up di aplikasi.
+- Staf (tablet lanskap): `/staff`, login sederhana.
+- Pembayaran hanya di kasir; tidak ada pembayaran di aplikasi.
+- Bahasa antarmuka: Indonesia. Nama variabel/fungsi/tabel: Inggris.
+
+## Keputusan stack (TS-01)
+
+**Status: stack default di `AGENTS.md` cocok. Tidak perlu alternatif.**
+
+| Bagian | Pilihan | Alasan |
+| --- | --- | --- |
+| Frontend | Vite + React (JavaScript) + Tailwind CSS | Cepat, sederhana, cocok untuk pemula. Build statis, mudah di-hosting gratis. |
+| Routing | React Router | Rute pelanggan `/r/salted` dan staf `/staff` dalam satu aplikasi. |
+| Database | Supabase PostgreSQL | Satu tempat untuk data, validasi, dan fungsi transisi status. |
+| Real-time | Supabase Realtime (Postgres Changes) | Perubahan status langsung terkirim ke browser tanpa server WebSocket sendiri. |
+| Job terjadwal | Supabase Cron (ekstensi `pg_cron`) | Menjalankan SQL berkala untuk transisi otomatis (mis. batalkan setelah 5 menit). Tidak butuh server cron terpisah. |
+| Hosting | Netlify (paket Free) | Deploy otomatis dari Git, HTTPS, dan URL publik. Paket Free Netlify boleh dipakai untuk proyek komersial. Vercel Hobby hanya untuk demo non-komersial. |
+
+Alasan utama: MVP hanya butuh satu database + real-time + job terjadwal. Supabase menyediakan ketiganya dalam paket gratis, sehingga tidak perlu menulis dan merawat backend sendiri. Semua validasi status dan waktu tetap dilakukan di database/server, bukan hanya di tampilan.
+
+## Batas paket gratis Supabase
+
+Dicek 14 Desember 2026 dari dokumentasi resmi Supabase.
+
+| Layanan | Batas paket Free | Dampak untuk antré |
+| --- | --- | --- |
+| Realtime — koneksi bersamaan | 200 | Cukup untuk puluhan ponsel pelanggan + 1–2 tablet staf. |
+| Realtime — pesan | 100 pesan/detik, 2 juta pesan/bulan | Sangat cukup: satu perubahan status = beberapa pesan. |
+| Realtime — ukuran pesan | 256 KB (broadcast), 1 MB (perubahan Postgres) | Data antrean jauh di bawah batas. |
+| Cron (`pg_cron`) | Tersedia di semua paket; tidak ada batas jumlah job per paket | Cukup untuk 1–3 job transisi otomatis. |
+| Cron — rekomendasi | Maks. 8 job berjalan bersamaan, maks. 10 menit per job, interval minimum 1 detik | Job kita hanya hitungan detik/menit. |
+| Database | 500 MB | Data antrean teks sangat kecil. |
+| Proyek aktif | 2 proyek | Cukup untuk pengembangan + demo. |
+| Egress | 5 GB/bulan | Cukup untuk demo. |
+| Backup | Tidak ada | Skema dan data seed disimpan di repo. |
+
+Perkiraan pemakaian: 1 restoran dengan ±60 perangkat aktif dan ±500 perubahan status/hari menghasilkan puluhan ribu pesan Realtime per bulan — jauh di bawah 2 juta. Batas 200 koneksi juga jauh di atas kebutuhan.
+
+### Risiko paket gratis dan mitigasi
+
+1. **Proyek Free dijeda setelah 1 minggu tanpa aktivitas.** Saat dijeda, URL publik dan job cron berhenti. Mitigasi: buka dashboard Supabase dan unpause sebelum demo, atau pakai Pro ($25/bulan) khusus bulan demo. Ini risiko terbesar untuk demo.
+2. **Realtime butuh konfigurasi.** Tabel harus ditambahkan ke publication Realtime dan dilindungi RLS. Tanpa RLS yang benar, anon key bisa membaca data yang tidak seharusnya.
+3. **`anon key` memang publik.** Keamanan bergantung pada RLS. `service_role key` tidak boleh masuk frontend atau repo.
+4. **Job cron berjalan sebagai `postgres`** sehingga melewati RLS. Fungsi SQL untuk transisi otomatis harus dibuat hati-hati (mis. `security definer` + `search_path` tetap).
+5. **Zona waktu cron adalah GMT.** Tenggat disimpan sebagai `timestamptz`; tampilan hanya menghitung sisa waktu dari tenggat server.
+6. **Tidak ada backup di paket Free.** Simpan `schema.sql` dan `seed.sql` di repo agar data demo bisa dibuat ulang.
+7. **Batas hosting gratis.** Netlify Free memberi 300 kredit/bulan; satu deploy produksi = 15 kredit, jadi sekitar 20 deploy produksi/bulan. Mitigasi: deploy hanya saat perlu, atau pakai Cloudflare Pages (gratis, bandwidth tak terbatas) bila kredit habis. Vercel Hobby **tidak boleh** untuk proyek komersial menurut ToS Vercel.
+8. **Node.js belum terpasang di mesin pengembangan** (dicek 14 Desember 2026). Task 2 membutuhkan Node.js LTS (disarankan v22+) dan npm.
+
+## Arsitektur singkat
+
+```text
+Browser pelanggan/staf
+        │  React SPA (Vercel)
+        ▼
+supabase-js ──HTTPS──▶ Supabase Postgres
+        ▲                    │
+        └──WebSocket─────────┘  Realtime (perubahan tabel)
+                             │
+                        pg_cron (transisi otomatis)
+```
+
+## Struktur folder (rencana)
+
+```text
+src/
+  pages/customer/   layar pelanggan (/r/salted)
+  pages/staff/      layar staf (/staff)
+  components/       komponen bersama
+  lib/              klien Supabase, helper
+docs/               CHANGELOG.md, PROGRESS.md
+```
+
+## Menjalankan di lokal
+
+Diisi pada task 2 (setup Vite + React + Tailwind).
+
+## Deploy
+
+Diisi pada task 6 (hosting Vercel/Netlify).
+
+## Sumber
+
+- Batas Realtime: https://supabase.com/docs/guides/realtime/limits
+- Harga & batas paket Free: https://supabase.com/pricing
+- Supabase Cron: https://supabase.com/docs/guides/cron
+- Quickstart Cron: https://supabase.com/docs/guides/cron/quickstart
