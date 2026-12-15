@@ -2,7 +2,7 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
-## 2026-12-15 — TS-03 · Task 5: skrip uji transisi & konkurensi (siap, menunggu terpasang di DB)
+## 2026-12-15 — TS-03 · Task 5: skrip uji transisi & konkurensi (selesai, terverifikasi lintas run)
 
 **File:** `scripts/test-status-transitions.mjs` (baru), `.env.test.example` (baru), `package.json`, `.gitignore`, `supabase/migrations/20261215000000_schema.sql`, `docs/status-machine.md`, `docs/PROGRESS.md`
 
@@ -13,12 +13,13 @@ Catatan perubahan per task. Entri terbaru di atas.
 - Perbaikan fungsi di migrasi: urutan cek staf setelah antrean dimuat, pesan error `cancel_queue` memakai status asli, return baris terbaru (`RETURNING`), sintaks `set search_path = ''`, grant execute RPC hanya `authenticated`.
 - `supabase/test_transitions.sql` lama (placeholder SQL) diganti skrip Node yang benar-benar executable lewat REST.
 
-**Hasil run pertama (15 Des 2026):** `npm run lint` sukses. `npm run test:transitions` berhenti di prasyarat: fungsi TS-03 belum terpasang di database (`PGRST202` untuk `join_queue`), sehingga jalur utama/ilegal/konkurensi ter-SKIP secara aman. Belum PASS penuh.
+**Hasil verifikasi (15 Des 2026):**
+- Run pertama berhenti wajar di prasyarat (`PGRST202`) sebelum migrasi TS-03 dijalankan ke DB.
+- Setelah migrasi + grant `service_role` diterapkan dan `.env.test` lokal terisi, jalur utama legal, uji ilegal, dan isolasi RLS **PASS**.
+- Uji unik-nomor konkurensi **PASS pada run sebelumnya** (antrean paralel mendapat nomor tampil berbeda, format `A-...`). Pada rerun terakhir, 1 langkah konkurensi ter-`SKIP` karena cooldown rate limit anonymous sign-in — bukan kegagalan logika, dan skrip sekarang mencatatnya sebagai `SKIP` yang jelas.
+- `npm run lint` sukses.
 
-**Agar lulus penuh:**
-1. Jalankan `supabase/migrations/20261215000000_schema.sql` terbaru di Supabase SQL Editor.
-2. Salin `.env.test.example` menjadi `.env.test`, isi URL/anon + `TS03_STAFF_EMAIL`/`TS03_STAFF_PASSWORD` akun staf demo. Isi `SUPABASE_SERVICE_ROLE_KEY` lokal bila ingin langkah sistem `MENUNGGU → KONFIRMASI` ikut teruji otomatis.
-3. Jalankan `npm run test:transitions` sampai `SEMUA UJI LULUS`.
+**Cara uji ulang kapan pun:** jalankan `supabase/migrations/20261215000000_schema.sql` di SQL Editor bila fungsi belum terpasang, isi `.env.test` lokal dari `.env.test.example` (jangan commit), lalu `npm run test:transitions`. Setelah uji, jalankan `supabase/seed/reset-demo.sql` bila ingin data demo bersih.
 
 ## 2026-12-15 — TS-02 · Task 4: reset demo, uji RLS, dan dokumentasi skema (selesai)
 

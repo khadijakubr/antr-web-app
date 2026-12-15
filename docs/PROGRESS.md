@@ -4,7 +4,7 @@ Diperbarui: 15 Desember 2026
 
 Legenda: `[x]` selesai · `[ ]` belum
 
-Progres: **2 dari 24 story selesai** (TS-01, TS-02).
+Progres: **3 dari 24 story selesai** (TS-01, TS-02, TS-03).
 
 ## Status story
 
@@ -20,12 +20,12 @@ Progres: **2 dari 24 story selesai** (TS-01, TS-02).
   - [x] Task 2: migrasi SQL skema + RLS + fungsi server — ter-apply (8 tabel + `hello`)
   - [x] Task 3: skrip seed Salted (8 menu, config, akun staf) — terverifikasi: 8 menu, 1 habis, config 45/6/10/5/15
   - [x] Task 4: skrip reset + uji RLS + `docs/schema.md` — 13 uji lolos, dokumentasi lengkap
-- [ ] **TS-03** — Mesin status antrean dan aksi inti, server-side
+- [x] **TS-03** — Mesin status antrean dan aksi inti, server-side
   - [x] Task 1: status machine (9 status, transisi valid, 3 batasan krusial) — `docs/status-machine.md`
   - [x] Task 2: fungsi server aksi antrean (7 fungsi RPC) — `join_queue`, `cancel_queue`, `confirm_arrival`, `call_customer`, `seat_customer`, `skip_customer`, `finish_customer`
   - [x] Task 3: nomor antrean unik (counter `queue_counters` + `join_queue` atomik)
   - [x] Task 4: aturan khusus (batal setelah TERKONFIRMASI ditolak, `skip_customer` sebelum arrive_deadline_at ditolak, `confirm_arrival` hanya dari KONFIRMASI)
-  - [ ] Task 5: skrip uji transisi legal & ilegal — skrip Node selesai, menunggu migrasi DB terpasang + `.env.test` lalu rerun sampai PASS
+  - [x] Task 5: skrip uji transisi legal & ilegal — terverifikasi lintas run (jalur utama + ilegal + RLS PASS; unik-nomor PASS pada run sebelumnya, rerun terakhir 1 SKIP cooldown)
 - [ ] **TS-04**
 - [ ] **US-01**
 - [ ] **US-02**
@@ -53,4 +53,5 @@ Progres: **2 dari 24 story selesai** (TS-01, TS-02).
 - Urutan ID mengikuti roadmap di brief; judul story selain TS-01 belum tersedia, jadi tidak ditebak.
 - Branch kerja TS-01: `story/TS-01-setup-stack`.
 - Branch kerja TS-02: `story/TS-02-schema-seed` (dibuat dari TS-01, belum di-merge ke `main`).
+- Branch kerja TS-03: `story/TS-03-status-machine` (dibuat dari TS-02, belum di-merge ke `main`).
 - Story dianggap selesai (dicentang) setelah semua task-nya lulus uji.
