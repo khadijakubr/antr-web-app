@@ -688,3 +688,390 @@ begin
   end loop;
 end;
 $$;
+
+-- ============================================================
+-- 9. Fungsi RPC: Aksi antrean (TS-03)
+-- ============================================================
+
+-- Daftar antrean baru. Nomor diambil atomik dari queue_counters.
+-- Hanya boleh dipakai jika pelanggan belum punya antrean aktif.
+create or replace function public.join_queue(
+  p_restaurant_slug text,
+  p_name text,
+  p_party_size integer,
+  p_phone text,
+  p_note text default null,
+  p_items jsonb default '[]'::jsonb
+)
+returns public.queue_entries
+language plpgsql
+security definer
+set search_path as ''
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_restaurant public.restaurants;
+  v_date date := (now() at time zone 'Asia/Jakarta')::date;
+  v_number integer;
+  v_entry public.queue_entries;
+  v_order_id uuid;
+  v_item jsonb;
+  v_menu public.menu_items;
+  v_qty integer;
+  v_total integer := 0;
+begin
+  if v_uid is null then
+    raise exception 'Harus masuk sebagai pengunjung (anonymous sign-in)';
+  end if;
+
+  -- Satu pelanggan hanya boleh punya satu antrean aktif.
+  if exists (
+    select 1
+    from public.queue_entries
+    where owner_id = v_uid
+      and status in ('MENUNGGU', 'KONFIRMASI', 'TERKONFIRMASI', 'DIPANGGIL', 'SEDANG_MAKAN')
+  ) then
+    raise exception 'Kamu masih punya antrean aktif' using errcode = '23505';
+  end if;
+
+  select * into v_restaurant
+  from public.restaurants
+  where slug = p_restaurant_slug and is_active;
+
+  if v_restaurant.id is null then
+    raise exception 'Restoran tidak ditemukan';
+  end if;
+
+  insert into public.queue_counters (restaurant_id, queue_date, last_number)
+  values (v_restaurant.id, v_date, 1)
+  on conflict (restaurant_id, queue_date)
+    do update set last_number = public.queue_counters.last_number + 1
+  returning last_number into v_number;
+
+  insert into public.queue_entries (restaurant_id, queue_number, queue_date, name, phone, party_size, owner_id)
+  values (v_restaurant.id, v_number, v_date, btrim(p_name), btrim(p_phone), p_party_size, v_uid)
+  returning * into v_entry;
+
+  insert into public.orders (queue_entry_id, restaurant_id, note)
+  values (v_entry.id, v_restaurant.id, nullif(btrim(coalesce(p_note, '')), ''))
+
+  returning id into v_order_id;
+
+  for v_item in select * from jsonb_array_elements(coalesce(p_items, '[]'::jsonb))
+  loop
+    v_qty := coalesce((v_item ->> 'qty')::integer, 0);
+    if v_qty < 1 or v_qty > 30 then
+      raise exception 'Jumlah pesanan harus antara 1 dan 30';
+    end if;
+
+    select * into v_menu
+    from public.menu_items
+    where id = (v_item ->> 'menu_item_id')::uuid
+      and restaurant_id = v_restaurant.id;
+
+    if v_menu.id is null then
+      raise exception 'Menu tidak ditemukan di restoran ini';
+    end if;
+    if not v_menu.is_available then
+      raise exception 'Menu % sedang habis', v_menu.name;
+    end if;
+
+    insert into public.order_items (order_id, menu_item_id, qty, note, price_snapshot)
+    values (
+      v_order_id,
+      v_menu.id,
+      v_qty,
+      nullif(btrim(coalesce(v_item ->> 'note', '')), ''),
+      v_menu.price
+    )
+    on conflict (order_id, menu_item_id)
+      do update set qty = public.order_items.qty + excluded.qty;
+
+    v_total := v_total + (v_menu.price * v_qty);
+  end loop;
+
+  update public.orders set total = v_total where id = v_order_id;
+
+  return v_entry;
+end;
+$$;
+
+-- Batalkan antrean. Hanya boleh jika status MENUNGGU atau KONFIRMASI.
+create or replace function public.cancel_queue(p_queue_entry_id uuid)
+returns text
+language plpgsql
+security definer
+set search_path as ''
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_entry public.queue_entries;
+  v_status public.queue_status;
+begin
+  if v_uid is null then
+    raise exception 'Harus masuk sebagai pengunjung (anonymous sign-in)';
+  end if;
+
+  select * into v_entry
+  from public.queue_entries
+  where id = p_queue_entry_id;
+
+  if v_entry.id is null then
+    raise exception 'Antrean tidak ditemukan';
+  end if;
+
+  if v_entry.owner_id <> v_uid then
+    raise exception 'Antrean bukan punya kamu' using errcode = '42501';
+  end if;
+
+  -- Pelanggan tidak boleh batal setelah TERKONFIRMASI
+  if v_entry.status in ('TERKONFIRMASI', 'DIPANGGIL', 'SEDANG_MAKAN', 'SELESAI', 'DIBATALKAN', 'DIBATALKAN_OTOMATIS', 'DILEWATI') then
+    raise exception 'Tidak dapat membatalkan antrean saat status %', v_status using errcode = '42501';
+  end if;
+
+  update public.queue_entries
+  set status = 'DIBATALKAN', end_reason = 'dibatalkan_pelanggan'
+  where id = p_queue_entry_id;
+
+  return 'Antrean dibatalkan';
+end;
+$$;
+
+-- Konfirmasi kedatangann pelanggan (MENUNGGU → KONFIRMASI).
+-- Dipanggil pelanggan atau sistem. Server mengisi confirm_deadline_at.
+create or replace function public.confirm_arrival(p_queue_entry_id uuid)
+returns public.queue_entries
+language plpgsql
+security definer
+set search_path as ''
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_entry public.queue_entries;
+  v_config public.app_config;
+begin
+  if v_uid is null then
+    raise exception 'Harus masuk sebagai pengunjung (anonymous sign-in)';
+  end if;
+
+  select * into v_entry
+  from public.queue_entries
+  where id = p_queue_entry_id;
+
+  if v_entry.id is null or v_entry.owner_id <> v_uid then
+    raise exception 'Antrean tidak ditemukan atau bukan milik kamu' using errcode = '42501';
+  end if;
+
+  -- Hanya boleh konfirmasi dari status MENUNGGU
+  if v_entry.status <> 'MENUNGGU' then
+    raise exception 'Bisa dikonfirmasi hanya dari status MENUNGGU, bukan %', v_entry.status using errcode = '42501';
+  end if;
+
+  select * into v_config
+  from public.app_config
+  where restaurant_id = v_entry.restaurant_id;
+
+  update public.queue_entries
+  set status = 'KONFIRMASI',
+      confirm_deadline_at = now() + make_interval(mins => v_config.confirm_minutes)
+  where id = p_queue_entry_id;
+
+  return v_entry;
+end;
+$$;
+
+-- Staf memanggil pelanggan (TERKONFIRMASI → DIPANGGIL).
+create or replace function public.call_customer(p_queue_entry_id uuid)
+returns public.queue_entries
+language plpgsql
+security definer
+set search_path as ''
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_entry public.queue_entries;
+  v_config public.app_config;
+  v_is_staff boolean := public.is_staff_of(v_entry.restaurant_id);
+begin
+  if v_uid is null then
+    raise exception 'Harus login sebagai staf';
+  end if;
+
+  if not v_is_staff then
+    raise exception 'Anda bukan staf restoran ini';
+  end if;
+
+  select * into v_entry
+  from public.queue_entries
+  where id = p_queue_entry_id;
+
+  if v_entry.id is null then
+    raise exception 'Antrean tidak ditemukan';
+  end if;
+
+  -- Hanya boleh panggil dari TERKONFIRMASI
+  if v_entry.status <> 'TERKONFIRMASI' then
+    raise exception 'Bisa dipanggil hanya dari status TERKONFIRMASI, bukan %', v_entry.status using errcode = '42501';
+  end if;
+
+  select * into v_config
+  from public.app_config
+  where restaurant_id = v_entry.restaurant_id;
+
+  update public.queue_entries
+  set status = 'DIPANGGIL',
+      called_at = now(),
+      arrive_deadline_at = now() + make_interval(mins => v_config.arrive_minutes)
+  where id = p_queue_entry_id;
+
+  return v_entry;
+end;
+$$;
+
+-- Staf menandai pelanggan sudah duduk (DIPANGGIL → SEDANG_MAKAN).
+create or replace function public.seat_customer(p_queue_entry_id uuid)
+returns public.queue_entries
+language plpgsql
+security definer
+set search_path as ''
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_entry public.queue_entries;
+  v_config public.app_config;
+  v_is_staff boolean := public.is_staff_of(v_entry.restaurant_id);
+begin
+  if v_uid is null then
+    raise exception 'Harus login sebagai staf';
+  end if;
+
+  if not v_is_staff then
+    raise exception 'Anda bukan staf restoran ini';
+  end if;
+
+  select * into v_entry
+  from public.queue_entries
+  where id = p_queue_entry_id;
+
+  if v_entry.id is null then
+    raise exception 'Antrean tidak ditemukan';
+  end if;
+
+  -- Hanya boleh dari DIPANGGIL
+  if v_entry.status <> 'DIPANGGIL' then
+    raise exception 'Bisa duduk hanya dari status DIPANGGIL, bukan %', v_entry.status using errcode = '42501';
+  end if;
+
+  select * into v_config
+  from public.app_config
+  where restaurant_id = v_entry.restaurant_id;
+
+  update public.queue_entries
+  set status = 'SEDANG_MAKAN',
+      seated_at = now()
+  where id = p_queue_entry_id;
+
+  return v_entry;
+end;
+$$;
+
+-- Staf melewati pelanggan (DIPANGGIL → DILEWATI).
+-- Hanya boleh jika sekarang >= arrive_deadline_at.
+create or replace function public.skip_customer(p_queue_entry_id uuid)
+returns text
+language plpgsql
+security definer
+set search_path as ''
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_entry public.queue_entries;
+  v_config public.app_config;
+  v_is_staff boolean := public.is_staff_of(v_entry.restaurant_id);
+begin
+  if v_uid is null then
+    raise exception 'Harus login sebagai staf';
+  end if;
+
+  if not v_is_staff then
+    raise exception 'Anda bukan staf restoran ini';
+  end if;
+
+  select * into v_entry
+  from public.queue_entries
+  where id = p_queue_entry_id;
+
+  if v_entry.id is null then
+    raise exception 'Antrean tidak ditemukan';
+  end if;
+
+  -- Hanya boleh dari DIPANGGIL
+  if v_entry.status <> 'DIPANGGIL' then
+    raise exception 'Bisa dilewati hanya dari status DIPANGGIL, bukan %', v_entry.status using errcode = '42501';
+  end if;
+
+  select * into v_config
+  from public.app_config
+  where restaurant_id = v_entry.restaurant_id;
+
+  -- Hanya boleh jika arrive_deadline_at sudah lewat
+  if v_entry.arrive_deadline_at is null or now() < v_entry.arrive_deadline_at then
+    raise exception 'Belum melewati tenggat kedatangan';
+  end if;
+
+  update public.queue_entries
+  set status = 'DILEWATI',
+      end_reason = 'dilewati'
+  where id = p_queue_entry_id;
+
+  return 'Pelanggan dilewati';
+end;
+$$;
+
+-- Staf menandai pelanggan selesai makan (SEDANG_MAKAN → SELESAI).
+create or replace function public.finish_customer(p_queue_entry_id uuid)
+returns public.queue_entries
+language plpgsql
+security definer
+set search_path as ''
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_entry public.queue_entries;
+  v_config public.app_config;
+  v_is_staff boolean := public.is_staff_of(v_entry.restaurant_id);
+begin
+  if v_uid is null then
+    raise exception 'Harus login sebagai staf';
+  end if;
+
+  if not v_is_staff then
+    raise exception 'Anda bukan staf restoran ini';
+  end if;
+
+  select * into v_entry
+  from public.queue_entries
+  where id = p_queue_entry_id;
+
+  if v_entry.id is null then
+    raise exception 'Antrean tidak ditemukan';
+  end if;
+
+  -- Hanya boleh dari SEDANG_MAKAN
+  if v_entry.status <> 'SEDANG_MAKAN' then
+    raise exception 'Bisa selesai hanya dari status SEDANG_MAKAN, bukan %', v_entry.status using errcode = '42501';
+  end if;
+
+  select * into v_config
+  from public.app_config
+  where restaurant_id = v_entry.restaurant_id;
+
+  update public.queue_entries
+  set status = 'SELESAI',
+      finished_at = now(),
+      end_reason = 'selesai'
+  where id = p_queue_entry_id;
+
+  return v_entry;
+end;
+$$;

@@ -20,7 +20,12 @@ Progres: **2 dari 24 story selesai** (TS-01, TS-02).
   - [x] Task 2: migrasi SQL skema + RLS + fungsi server — ter-apply (8 tabel + `hello`)
   - [x] Task 3: skrip seed Salted (8 menu, config, akun staf) — terverifikasi: 8 menu, 1 habis, config 45/6/10/5/15
   - [x] Task 4: skrip reset + uji RLS + `docs/schema.md` — 13 uji lolos, dokumentasi lengkap
-- [ ] **TS-03**
+- [ ] **TS-03** — Mesin status antrean dan aksi inti, server-side
+  - [x] Task 1: status machine (9 status, transisi valid, 3 batasan krusial) — `docs/status-machine.md`
+  - [x] Task 2: fungsi server aksi antrean (7 fungsi RPC) — `join_queue`, `cancel_queue`, `confirm_arrival`, `call_customer`, `seat_customer`, `skip_customer`, `finish_customer`
+  - [x] Task 3: nomor antrean unik (counter `queue_counters` + `join_queue` atomik)
+  - [x] Task 4: aturan khusus (batal setelah TERKONFIRMASI, `skip_customer` sebelum arrive_deadline_at, konfirmasi hanya dari MENUNGGU)
+  - [ ] Task 5: skrip uji transisi legal & ilegal
 - [ ] **TS-04**
 - [ ] **US-01**
 - [ ] **US-02**

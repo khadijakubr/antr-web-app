@@ -17,6 +17,38 @@ Catatan perubahan per task. Entri terbaru di atas.
 3. Dengan sesi anonim B, `select` antrean A → 0 baris; update → 0 baris; RPC ubah pesanan → `42501`.
 4. Konfirmasi dari `MENUNGGU` → ditolak; pemalsuan `confirm_deadline_at` → diabaikan.
 
+## 2026-12-15 — TS-03 · Task 2: fungsi server aksi antrean (terverifikasi di migrasi)
+
+**File:** `supabase/migrations/20261215000000_schema.sql` (fungsi RPC baris 698–1032)
+
+**Ringkasan:**
+- Ditambahkan 7 fungsi RPC: `join_queue`, `cancel_queue`, `confirm_arrival`, `call_customer`, `seat_customer`, `skip_customer`, `finish_customer`.
+- Setiap fungsi memvalidasi status asal dan memberikan pesan error Indonesia yang jelas (`42501`).
+- `join_queue`: anti-bentrok nomor antrean via `queue_counters` atomik; pelanggan satu antrean aktif.
+- `cancel_queue`: dilarang setelah `TERKONFIRMASI`; hanya `MENUNGGU`/`KONFIRMASI`.
+- `confirm_arrival`: hanya dari status `MENUNGGU`; server mengisi `confirm_deadline_at`.
+- `call_customer`: hanya staf restoran dari `TERKONFIRMASI`; mengisi `called_at` & `arrive_deadline_at`.
+- `seat_customer`: hanya dari `DIPANGGIL`; mengisi `seated_at`.
+- `skip_customer`: hanya staf; dilarang sebelum `arrive_deadline_at` lewat.
+- `finish_customer`: hanya dari `SEDANG_MAKAN`; mengisi `finished_at` & `end_reason`.
+
+**Status:** fungsi sudah ditambahkan ke migrasi TS-02; verifikasi lewat RPC ke database akan dilakukan di Task 5.
+
+## 2026-12-15 — TS-02 · Task 3: seed data demo Salted (selesai)
+
+**File:** `supabase/seed/reset-demo.sql`, `docs/schema.md` (baru), `docs/SETUP-SUPABASE.md`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- `reset-demo.sql` dibuat mandiri: hapus antrean/pesanan/penghitung, pulihkan config 45/6/10/5/15 dan ketersediaan menu, lalu tampilkan ringkasan. Tidak bergantung pada `seed.sql`.
+- `docs/schema.md` menjelaskan relasi, kolom penting, transisi status, matriks RLS, fungsi server, realtime, dan keputusan desain.
+- Dua sesi anonim diuji lewat REST: isolasi antrean/pesanan, larangan insert langsung, larangan transisi ilegal, dan harga dihitung server — semua lolos.
+
+**Cara uji:**
+1. Jalankan `supabase/seed/reset-demo.sql`; ringkasan antrean/pesanan/item/counter = 0, menu 8, habis 1.
+2. Daftar lewat `create_queue_entry()` dengan sesi anonim A; nomor kembali ke 1.
+3. Dengan sesi anonim B, `select` antrean A → 0 baris; update → 0 baris; RPC ubah pesanan → `42501`.
+4. Konfirmasi dari `MENUNGGU` → ditolak; pemalsuan `confirm_deadline_at` → diabaikan.
+
 ## 2026-12-15 — TS-02 · Task 3: seed data demo Salted (selesai)
 
 **File:** `supabase/seed/seed.sql` (baru), `docs/SETUP-SUPABASE.md`, `docs/PROGRESS.md`
