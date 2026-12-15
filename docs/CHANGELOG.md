@@ -2,6 +2,19 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-15 — TS-01 · Task 6: konfigurasi deploy Netlify (menunggu URL publik)
+
+**File:** `netlify.toml` (baru), `package.json`, `README.md`, `docs/PROGRESS.md`
+
+**Ringkasan:** Menambahkan konfigurasi Netlify (build `npm run build`, publish `dist`, Node 22, redirect SPA `/*` → `/index.html`), syarat Node di `package.json`, dan panduan deploy lengkap di README (import GitHub, environment variables, uji rute, troubleshooting).
+
+**Status:** Konfigurasi siap dan `npm run build` + `npm run lint` sukses. URL publik **belum ada** karena perlu akun Netlify dan push branch ke GitHub.
+
+**Cara uji setelah deploy:**
+1. Buka URL Netlify, cek `/r/salted`, `/staff`, `/hello-a`, `/hello-b`.
+2. Refresh langsung di `/staff` → tidak 404.
+3. `/hello-b` di ponsel + `/hello-a` di laptop → klik tombol, teks berubah < 2 detik.
+
 ## 2026-12-15 — TS-01 · Task 5: verifikasi real-time (selesai)
 
 **File:** `supabase/migrations/20261214000000_hello.sql`, `docs/SETUP-SUPABASE.md`, `README.md`, `docs/PROGRESS.md`

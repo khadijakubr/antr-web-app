@@ -74,6 +74,7 @@ supabase-js ──HTTPS──▶ Supabase Postgres
 ## Struktur folder
 
 ```text
+netlify.toml        konfigurasi build + redirect SPA
 public/             aset statis (favicon)
 src/
   App.jsx                         daftar rute
@@ -155,11 +156,45 @@ Anon key adalah key **publik**; keamanan datang dari grant + RLS, bukan dari mer
 | `/hello-b` | Tampilkan teks real-time | Butuh Supabase |
 | lainnya | Halaman 404 | Aktif |
 
-Di lokal, Vite melayani semua rute ini. Saat deploy nanti, hosting perlu aturan *rewrite* ke `index.html` agar membuka `/staff` langsung tidak menghasilkan 404 (diatur pada task 6).
+Di lokal, Vite melayani semua rute ini. Aturan *rewrite* ke `index.html` untuk hosting ada di `netlify.toml`, agar membuka `/staff` langsung tidak menghasilkan 404.
 
-## Deploy
+## Deploy ke Netlify
 
-Diisi pada task 6 (hosting Netlify).
+Konfigurasi build ada di `netlify.toml`: `npm run build`, publish `dist`, Node 22, dan redirect SPA `/*` → `/index.html`.
+
+### Langkah manual
+
+1. **Push repo ke GitHub.** Pastikan branch yang dipakai Netlify berisi kode terbaru. Untuk TS-01, branch kerjanya `story/TS-01-setup-stack`.
+2. Buka <https://app.netlify.com> → **Add new site** → **Import an existing project** → **GitHub** → pilih repo `antr-web-app`.
+3. Netlify membaca `netlify.toml`. Pastikan:
+   - **Build command:** `npm run build`
+   - **Publish directory:** `dist`
+4. Buka **Site configuration → Environment variables → Add a variable** (scope **Builds**):
+   - `VITE_SUPABASE_URL` — Project URL Supabase
+   - `VITE_SUPABASE_ANON_KEY` — anon/publishable key
+   Jangan memakai `service_role`/secret key.
+5. Klik **Deploy site**, tunggu build selesai.
+6. Salin URL publik `https://<nama>.netlify.app`.
+7. Uji dari ponsel dan tablet:
+   - `/r/salted`, `/staff`, `/hello-a`, `/hello-b`
+   - refresh langsung di `/staff` → tidak 404
+   - buka `/hello-b` di ponsel dan `/hello-a` di laptop, klik tombol → teks berubah < 2 detik
+
+### Catatan deploy
+
+- Vite menanam env saat **build**. Setelah mengubah environment variable, jalankan **Deploys → Trigger deploy → Deploy site**.
+- Project Supabase Free bisa dijeda setelah 7 hari tanpa aktivitas; unpause sebelum demo.
+- Netlify Free memberi 300 kredit/bulan (sekitar 20 deploy produksi). Vercel Hobby hanya untuk non-komersial.
+- Domain kustom opsional lewat **Domain management**.
+
+### Jika deploy bermasalah
+
+| Gejala | Perbaikan |
+| --- | --- |
+| Refresh `/staff` menghasilkan 404 | Pastikan `netlify.toml` ikut ter-commit dan redeploy |
+| Muncul “Supabase belum dikonfigurasi” | Env belum diisi, salah nama, atau scope bukan **Builds**; isi lalu redeploy |
+| Build gagal karena versi Node | Cek `NODE_VERSION = "22"` di `netlify.toml` |
+| Realtime tidak jalan | Cek project Supabase tidak dijeda dan env menunjuk project yang benar |
 
 ## Sumber
 
