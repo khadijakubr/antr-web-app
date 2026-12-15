@@ -1247,8 +1247,8 @@ begin
   end if;
 
   select * into v_config
-  from public.app_config
-  where restaurant_id = v_restaurant.id;
+  from public.app_config c
+  where c.restaurant_id = v_restaurant.id;
 
   if v_config.restaurant_id is null then
     v_config.active_tables := 6;
@@ -1257,22 +1257,22 @@ begin
   end if;
 
   select count(*) into v_active
-  from public.queue_entries
-  where restaurant_id = v_restaurant.id
-    and queue_date = v_today
-    and status in ('MENUNGGU', 'KONFIRMASI', 'TERKONFIRMASI', 'DIPANGGIL');
+  from public.queue_entries q
+  where q.restaurant_id = v_restaurant.id
+    and q.queue_date = v_today
+    and q.status in ('MENUNGGU', 'KONFIRMASI', 'TERKONFIRMASI', 'DIPANGGIL');
 
   select count(*) into v_menunggu
-  from public.queue_entries
-  where restaurant_id = v_restaurant.id
-    and queue_date = v_today
-    and status = 'MENUNGGU';
+  from public.queue_entries q
+  where q.restaurant_id = v_restaurant.id
+    and q.queue_date = v_today
+    and q.status = 'MENUNGGU';
 
   select count(*) into v_konfirmasi
-  from public.queue_entries
-  where restaurant_id = v_restaurant.id
-    and queue_date = v_today
-    and status = 'KONFIRMASI';
+  from public.queue_entries q
+  where q.restaurant_id = v_restaurant.id
+    and q.queue_date = v_today
+    and q.status = 'KONFIRMASI';
 
   if v_active > 0 then
     v_estimate := ((v_active + v_config.active_tables - 1) / v_config.active_tables) * v_config.dine_in_minutes;
