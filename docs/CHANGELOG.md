@@ -2,18 +2,20 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
-## 2026-12-15 — TS-01 · Task 6: konfigurasi deploy Netlify (menunggu URL publik)
+## 2026-12-15 — TS-01 · Task 6: deploy Netlify (selesai)
 
 **File:** `netlify.toml` (baru), `package.json`, `README.md`, `docs/PROGRESS.md`
 
-**Ringkasan:** Menambahkan konfigurasi Netlify (build `npm run build`, publish `dist`, Node 22, redirect SPA `/*` → `/index.html`), syarat Node di `package.json`, dan panduan deploy lengkap di README (import GitHub, environment variables, uji rute, troubleshooting).
+**URL publik:** <https://antr-web-app.netlify.app>
 
-**Status:** Konfigurasi siap dan `npm run build` + `npm run lint` sukses. URL publik **belum ada** karena perlu akun Netlify dan push branch ke GitHub.
+**Ringkasan:** Menambahkan konfigurasi Netlify (build `npm run build`, publish `dist`, Node 22, redirect SPA `/*` → `/index.html`), syarat Node di `package.json`, dan panduan deploy lengkap di README. Branch `story/TS-01-setup-stack` di-push ke GitHub, lalu situs di-deploy lewat Netlify. Sempat terkunci 401 karena project visibility **Private**; diperbaiki menjadi **Public**.
 
-**Cara uji setelah deploy:**
-1. Buka URL Netlify, cek `/r/salted`, `/staff`, `/hello-a`, `/hello-b`.
-2. Refresh langsung di `/staff` → tidak 404.
-3. `/hello-b` di ponsel + `/hello-a` di laptop → klik tombol, teks berubah < 2 detik.
+**Hasil verifikasi:**
+- Semua rute (`/`, `/r/salted`, `/staff`, `/hello-a`, `/hello-b`, 404) membalas HTTP 200.
+- `/hello-b` berstatus “Terhubung real-time”.
+- Klik tombol di `/hello-a` mengubah teks `/hello-b` tanpa refresh (real-time terukur 584 ms).
+- Layout ponsel 390×844 dan tablet 1024×768: tidak ada overflow horizontal.
+- `npm run build` + `npm run lint` sukses.
 
 ## 2026-12-15 — TS-01 · Task 5: verifikasi real-time (selesai)
 

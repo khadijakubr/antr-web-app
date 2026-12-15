@@ -2,6 +2,8 @@
 
 Aplikasi web antrean restoran dine-in berbasis QR code dengan pre-order. MVP memakai satu restoran contoh (**Salted**).
 
+**Demo publik:** <https://antr-web-app.netlify.app>
+
 - Pelanggan (ponsel): `/r/salted`, tanpa akun. Notifikasi hanya sticky status dan pop-up di aplikasi.
 - Staf (tablet lanskap): `/staff`, login sederhana.
 - Pembayaran hanya di kasir; tidak ada pembayaran di aplikasi.
@@ -195,6 +197,7 @@ Konfigurasi build ada di `netlify.toml`: `npm run build`, publish `dist`, Node 2
 | Muncul “Supabase belum dikonfigurasi” | Env belum diisi, salah nama, atau scope bukan **Builds**; isi lalu redeploy |
 | Build gagal karena versi Node | Cek `NODE_VERSION = "22"` di `netlify.toml` |
 | Realtime tidak jalan | Cek project Supabase tidak dijeda dan env menunjuk project yang benar |
+| Semua URL 401 “Login Redirect” | Project masih **Private**; buka **Project configuration → General → Visitor access → Project visibility → Public** |
 
 ## Sumber
 
