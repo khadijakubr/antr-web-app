@@ -242,7 +242,7 @@ async function main() {
       '1A join_queue membuat antrean MENUNGGU',
       entryA?.status === 'MENUNGGU' && Number.isInteger(entryA?.queue_number),
       `status=${entryA?.status} queue_number=${entryA?.queue_number}`,
-      `nomor simpan=${entryA.queue_number}, tampil=${displayNumber(entryA.queue_number)}, status=${entryA.status}`,
+      `nomor simpan=${entryA?.queue_number}, tampil=${displayNumber(entryA?.queue_number)}, status=${entryA?.status}`,
     )
   } catch (error) {
     fail('1A join_queue membuat antrean MENUNGGU', errText(error) || error.message)
@@ -271,7 +271,7 @@ async function main() {
       '1B sistem: MENUNGGU -> KONFIRMASI',
       !error && data?.status === 'KONFIRMASI' && Boolean(data?.confirm_deadline_at),
       `error=${errText(error)} status=${data?.status}`,
-      `confirm_deadline_at=${data.confirm_deadline_at}`,
+      `confirm_deadline_at=${data?.confirm_deadline_at}`,
     )
     if (systemOk) entryA = data
   } else {
@@ -286,7 +286,7 @@ async function main() {
         '1C pelanggan: KONFIRMASI -> TERKONFIRMASI',
         data?.status === 'TERKONFIRMASI',
         `status=${data?.status}`,
-        `status=${data.status}`,
+        `status=${data?.status}`,
       )
       if (confirmOk) entryA = data
     } catch (error) {
@@ -315,7 +315,7 @@ async function main() {
         '1D staf: TERKONFIRMASI -> DIPANGGIL',
         data?.status === 'DIPANGGIL' && Boolean(data?.arrive_deadline_at),
         `status=${data?.status} arrive_deadline_at=${data?.arrive_deadline_at}`,
-        `arrive_deadline_at=${data.arrive_deadline_at}`,
+        `arrive_deadline_at=${data?.arrive_deadline_at}`,
       )
       if (callOk) entryA = data
     } catch (error) {
@@ -344,7 +344,7 @@ async function main() {
         '1E staf: DIPANGGIL -> SEDANG_MAKAN',
         data?.status === 'SEDANG_MAKAN' && Boolean(data?.seated_at),
         `status=${data?.status} seated_at=${data?.seated_at}`,
-        `seated_at=${data.seated_at}`,
+        `seated_at=${data?.seated_at}`,
       )
       if (seatOk) entryA = data
     } catch (error) {
@@ -361,7 +361,7 @@ async function main() {
         '1F staf: SEDANG_MAKAN -> SELESAI',
         data?.status === 'SELESAI' && Boolean(data?.finished_at) && data?.end_reason === 'selesai',
         `status=${data?.status} finished_at=${data?.finished_at} end_reason=${data?.end_reason}`,
-        `finished_at=${data.finished_at} end_reason=${data.end_reason}`,
+        `finished_at=${data?.finished_at} end_reason=${data?.end_reason}`,
       )
     } catch (error) {
       fail('1F staf: SEDANG_MAKAN -> SELESAI', errText(error) || error.message)
