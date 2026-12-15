@@ -2,7 +2,7 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
-## 2026-12-15 — TS-02 · Task 3: seed data demo Salted (siap dijalankan)
+## 2026-12-15 — TS-02 · Task 3: seed data demo Salted (selesai)
 
 **File:** `supabase/seed/seed.sql` (baru), `docs/SETUP-SUPABASE.md`, `docs/PROGRESS.md`
 
@@ -13,9 +13,11 @@ Catatan perubahan per task. Entri terbaru di atas.
 - Semua insert memakai `on conflict do update` → aman dijalankan berulang dan tidak menghapus antrean.
 - Panduan membuat 1 akun staf demo: buat user di Supabase Auth, lalu satu baris `staff_members` memakai UID-nya.
 
-**Status:** SQL belum dijalankan ke project Supabase.
-
-**Cara uji:** jalankan `supabase/seed/seed.sql` di SQL Editor. Hasil benar: satu baris `Salted | salted | 8 | 1 | 45 | 6 | 10 | 5 | 15`.
+**Hasil verifikasi (anon key, 15 Des 2026):**
+- `restaurants`: Salted, aktif.
+- `app_config`: 45 / 6 / 10 / 5 / 15 sesuai rencana.
+- `menu_items`: 8 baris, 1 habis (Almond Croissant).
+- `anon` membaca `queue_entries` → ditolak `42501 permission denied` (sesuai desain: antrean hanya lewat sesi pelanggan).
 
 ## 2026-12-15 — TS-02 · Task 2: skema data + RLS (SQL siap, menunggu dijalankan)
 
@@ -29,7 +31,7 @@ Catatan perubahan per task. Entri terbaru di atas.
 - RLS: pelanggan hanya melihat/mengubah antrean miliknya (`owner_id = auth.uid()`), staf (`staff_members`) akses penuh lewat `is_staff_of()`, katalog publik hanya baca, `queue_counters` tanpa akses langsung.
 - Publication Realtime: `queue_entries`, `menu_items`, `app_config`, `orders`, `order_items`.
 
-**Status:** SQL belum dijalankan ke project Supabase. Belum ada uji RLS (menunggu task 4).
+**Status:** sudah dijalankan ke project Supabase; muncul 8 tabel baru (ditambah `hello` = 9). Uji RLS dibuktikan di task 4.
 
 **Cara uji:** buka Supabase → SQL Editor → tempel seluruh isi file migrasi → Run. Hasil benar: “Success. No rows returned”.
 
