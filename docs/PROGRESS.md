@@ -26,7 +26,12 @@ Progres: **3 dari 24 story selesai** (TS-01, TS-02, TS-03).
   - [x] Task 3: nomor antrean unik (counter `queue_counters` + `join_queue` atomik)
   - [x] Task 4: aturan khusus (batal setelah TERKONFIRMASI ditolak, `skip_customer` sebelum arrive_deadline_at ditolak, `confirm_arrival` hanya dari KONFIRMASI)
   - [x] Task 5: skrip uji transisi legal & ilegal — terverifikasi lintas run (jalur utama + ilegal + RLS PASS; unik-nomor PASS pada run sebelumnya, rerun terakhir 1 SKIP cooldown)
-- [ ] **TS-04**
+- [ ] **TS-04** — Penjadwal waktu server-side dan estimasi antrean
+  - [x] Task 1: tenggat server (`confirm_deadline_at` saat KONFIRMASI, `arrive_deadline_at` saat DIPANGGIL) — sudah ditegakkan trigger TS-02/03, terverifikasi di kode
+  - [x] Task 2: RPC posisi & estimasi — `get_queue_info(entry_id)`, `get_queue_summary()`
+  - [x] Task 3: job tiap 60 detik `MENUNGGU → KONFIRMASI` saat estimasi ≤ `near_turn_minutes` — `job_mark_near_turn()` + pg_cron
+  - [x] Task 4: job batal otomatis `KONFIRMASI → DIBATALKAN_OTOMATIS` — `job_cancel_expired()` + pg_cron
+  - [ ] Task 5: mode cepat + uji end-to-end + batasan README — file siap, menunggu migrasi diterapkan & cron aktif lalu uji status berubah sendiri
 - [ ] **US-01**
 - [ ] **US-02**
 - [ ] **US-12**

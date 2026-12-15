@@ -125,7 +125,7 @@ Diuji dari REST API memakai dua sesi anonim (A dan B):
 
 ## 7. Batasan saat ini
 
-- Belum ada job terjadwal otomatis: `MENUNGGU → KONFIRMASI` dan `KONFIRMASI → DIBATALKAN_OTOMATIS` belum berjalan di database (hanya didokumentasikan sebagai aturan sistem).
+- Job terjadwal TS-04 berjalan lewat fungsi `job_mark_near_turn()` dan `job_cancel_expired()` yang dijadwalkan pg_cron tiap 60 detik bila ekstensi aktif; keduanya idempoten (hanya menyentuh status yang cocok) dan bisa dipanggil manual dari SQL Editor untuk uji.
 - Belum ada UI antrean/menu; `docs/schema.md` baru kontrak datanya.
 - Akun staf demo belum dibuat; dibutuhkan saat menguji layar staf.
 - Dua user anonim sisa pengujian ada di `auth.users` (tidak mengganggu).

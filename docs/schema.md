@@ -151,6 +151,11 @@ Catatan penting:
 | Fungsi | Kegunaan |
 | --- | --- |
 | `create_queue_entry(slug, name, party_size, phone, note, items)` | Mendaftar antrean + pre-order sekaligus. Menolak jika pelanggan masih punya antrean aktif, item habis, atau menu dari restoran lain. |
+| `join_queue(...)`, `cancel_queue(id)`, `confirm_arrival(id)`, `call_customer(id)`, `seat_customer(id)`, `skip_customer(id)`, `finish_customer(id)` | Aksi inti antrean TS-03 dengan validasi aktor + status asal di server. |
+| `get_queue_info(entry_id)` | Posisi, grup di depan, dan estimasi menit satu antrean (TS-04). Hanya pemilik/staf/service_role. |
+| `get_queue_summary()` | Total antrean aktif hari ini + estimasi pendaftar baru untuk landing (TS-04). Boleh anon. |
+| `job_mark_near_turn()` | Job sistem: `MENUNGGU → KONFIRMASI` bila estimasi ≤ `near_turn_minutes`. Hanya service_role/pemilik DB. |
+| `job_cancel_expired()` | Job sistem: `KONFIRMASI → DIBATALKAN_OTOMATIS` bila `confirm_deadline_at` lewat. |
 | `replace_order_items(queue_entry_id, items, note)` | Mengganti seluruh isi pre-order milik sendiri selama status `MENUNGGU`/`KONFIRMASI`. |
 | `is_staff_of(restaurant_id)` | Cek apakah user login adalah staf restoran tersebut. Dipakai policy RLS. |
 | `validate_queue_transition()` | Trigger yang menegakkan tabel transisi, tenggat, dan mengisi timestamp. |
@@ -198,7 +203,7 @@ Diuji dari REST API memakai dua sesi anonim (A dan B):
 ## 10. Batasan saat ini
 
 - Belum ada UI yang memakai tabel ini (story UI menyusul).
-- Belum ada job terjadwal untuk `MENUNGGU → KONFIRMASI` dan `DIBATALKAN_OTOMATIS`.
+- Job terjadwal TS-04 perlu ekstensi `pg_cron` aktif di project; bila belum aktif, `job_mark_near_turn()` dan `job_cancel_expired()` tetap bisa dipanggil manual dari SQL Editor.
 - Akun staf belum punya halaman login.
 - Sesi anonim hilang jika penyimpanan browser dibersihkan.
 - `hello` masih ada sebagai tabel uji TS-01.

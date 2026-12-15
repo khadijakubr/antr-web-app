@@ -2,6 +2,24 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-15 — TS-04 · Penjadwal waktu & estimasi (kode siap, menunggu terpasang di DB)
+
+**File:** `supabase/migrations/20261215000000_schema.sql`, `supabase/seed/fast-mode.sql` (baru), `README.md`, `docs/schema.md`, `docs/status-machine.md`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Task 1 terverifikasi tanpa ubah kode: trigger TS-02 mengisi `confirm_deadline_at = now() + confirm_minutes` saat `KONFIRMASI` dan `arrive_deadline_at = now() + arrive_minutes` saat `DIPANGGIL` dari `app_config`.
+- Task 2: `get_queue_info(entry_id)` mengembalikan posisi, grup di depan, estimasi `ceil(grup_di_depan / active_tables) × dine_in_minutes`, status, nomor tampil `A-...`, dan tenggat. `get_queue_summary()` untuk landing: total aktif hari ini + estimasi pendaftar baru.
+- Task 3–4: `job_mark_near_turn()` (`MENUNGGU → KONFIRMASI` bila estimasi ≤ `near_turn_minutes`) dan `job_cancel_expired()` (`KONFIRMASI → DIBATALKAN_OTOMATIS` bila lewat tenggat). Keduanya idempoten dan dijadwalkan pg_cron tiap 60 detik bila ekstensi aktif; blok jadwal dibungkus exception agar migrasi tidak gagal total.
+- Task 5: `supabase/seed/fast-mode.sql` (near 2 / confirm 1 / arrive 2), batasan paket gratis + langkah uji end-to-end dicatat di README. Reset demo mengembalikan config 45/6/10/5/15.
+
+**Status:** SQL belum dijalankan ke project Supabase pada commit ini; uji otomatis status berubah sendiri menunggu pg_cron aktif + mode cepat.
+
+**Cara uji:**
+1. Jalankan migrasi terbaru di SQL Editor, lalu `supabase/seed/reset-demo.sql` dan `supabase/seed/fast-mode.sql`.
+2. `select jobname, schedule, active from cron.job;` — harus ada `antre_mark_near_turn` & `antre_cancel_expired` tiap menit.
+3. Daftar 1 antrean, tunggu ≤ 60 detik, cek status berubah sendiri ke `KONFIRMASI`. Bila pg_cron belum aktif, panggil manual `select public.job_mark_near_turn();`.
+4. `get_queue_summary()` sebagai anon harus membalas total + estimasi, bukan error.
+
 ## 2026-12-15 — TS-03 · Task 5: skrip uji transisi & konkurensi (selesai, terverifikasi lintas run)
 
 **File:** `scripts/test-status-transitions.mjs` (baru), `.env.test.example` (baru), `package.json`, `.gitignore`, `supabase/migrations/20261215000000_schema.sql`, `docs/status-machine.md`, `docs/PROGRESS.md`

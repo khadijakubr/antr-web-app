@@ -52,6 +52,20 @@ Perkiraan pemakaian: 1 restoran dengan ±60 perangkat aktif dan ±500 perubahan 
 6. **Tidak ada backup di paket Free.** Simpan `schema.sql` dan `seed.sql` di repo agar data demo bisa dibuat ulang.
 7. **Batas hosting gratis.** Netlify Free memberi 300 kredit/bulan; satu deploy produksi = 15 kredit, jadi sekitar 20 deploy produksi/bulan. Mitigasi: deploy hanya saat perlu, atau pakai Cloudflare Pages (gratis, bandwidth tak terbatas) bila kredit habis. Vercel Hobby **tidak boleh** untuk proyek komersial menurut ToS Vercel.
 
+### TS-04: penjadwal waktu & uji mode cepat
+
+- Tenggat selalu diisi server lewat trigger: `confirm_deadline_at` saat `KONFIRMASI`, `arrive_deadline_at` saat `DIPANGGIL`.
+- Estimasi dihitung server: `ceil(grup di depan / active_tables) × dine_in_minutes` lewat `get_queue_info(entry_id)` dan `get_queue_summary()` (landing).
+- Job `job_mark_near_turn()` dan `job_cancel_expired()` dijadwalkan pg_cron **tiap 60 detik** bila ekstensi `pg_cron` aktif. Keduanya idempoten: aman dijalankan ulang manual dari SQL Editor (`select public.job_mark_near_turn();`) tanpa merusak data.
+- Uji end-to-end mode cepat:
+  1. Jalankan migrasi terbaru di SQL Editor, lalu `supabase/seed/reset-demo.sql`.
+  2. Jalankan `supabase/seed/fast-mode.sql` (near 2, confirm 1, arrive 2 menit).
+  3. Daftar antrean dari aplikasi/uji, tunggu ≤ 60 detik: status harus berubah sendiri `MENUNGGU → KONFIRMASI`.
+  4. Bila tidak berubah, cek ekstensi pg_cron aktif atau panggil `select public.job_mark_near_turn();` manual. Cek job terdaftar: `select jobname, schedule, active from cron.job;`
+  5. Kembalikan config normal dengan `supabase/seed/reset-demo.sql`.
+
+**Batasan paket gratis yang relevan:** project Free yang dijeda akan menghentikan cron dan Realtime (unpause sebelum demo); pg_cron tersedia di semua paket tetapi harus diaktifkan sebagai ekstensi; jadwal cron memakai GMT, sedangkan tenggat disimpan `timestamptz` sehingga aman lintas zona waktu.
+
 ## Arsitektur singkat
 
 ```text
