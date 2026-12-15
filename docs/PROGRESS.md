@@ -4,7 +4,7 @@ Diperbarui: 15 Desember 2026
 
 Legenda: `[x]` selesai · `[ ]` belum
 
-Progres: **1 dari 24 story selesai** (TS-01 selesai, 6 dari 6 task).
+Progres: **2 dari 24 story selesai** (TS-01, TS-02).
 
 ## Status story
 
@@ -15,11 +15,11 @@ Progres: **1 dari 24 story selesai** (TS-01 selesai, 6 dari 6 task).
   - [x] Task 4: React Router untuk `/r/salted` dan `/staff`
   - [x] Task 5: Supabase tabel `hello`, halaman `/hello-a` dan `/hello-b` real-time — terukur 584 ms
   - [x] Task 6: deploy hosting gratis + URL publik — <https://antr-web-app.netlify.app>
-- [ ] **TS-02** — Skema data dan seed restoran
+- [x] **TS-02** — Skema data dan seed restoran
   - [x] Task 1: rancangan entitas dan relasi (disetujui)
   - [x] Task 2: migrasi SQL skema + RLS + fungsi server — ter-apply (8 tabel + `hello`)
   - [x] Task 3: skrip seed Salted (8 menu, config, akun staf) — terverifikasi: 8 menu, 1 habis, config 45/6/10/5/15
-  - [ ] Task 4: skrip reset + uji RLS + `docs/schema.md`
+  - [x] Task 4: skrip reset + uji RLS + `docs/schema.md` — 13 uji lolos, dokumentasi lengkap
 - [ ] **TS-03**
 - [ ] **TS-04**
 - [ ] **US-01**
@@ -47,4 +47,5 @@ Progres: **1 dari 24 story selesai** (TS-01 selesai, 6 dari 6 task).
 
 - Urutan ID mengikuti roadmap di brief; judul story selain TS-01 belum tersedia, jadi tidak ditebak.
 - Branch kerja TS-01: `story/TS-01-setup-stack`.
+- Branch kerja TS-02: `story/TS-02-schema-seed` (dibuat dari TS-01, belum di-merge ke `main`).
 - Story dianggap selesai (dicentang) setelah semua task-nya lulus uji.

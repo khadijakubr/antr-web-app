@@ -127,7 +127,7 @@ Penjelasan singkat:
 
 ## Setup Supabase
 
-Langkah lengkap ada di **[docs/SETUP-SUPABASE.md](docs/SETUP-SUPABASE.md)**: membuat project, menjalankan SQL, mengisi `.env`, dan menguji real-time.
+Langkah lengkap ada di **[docs/SETUP-SUPABASE.md](docs/SETUP-SUPABASE.md)**: membuat project, menjalankan SQL, mengisi `.env`, dan menguji real-time. Penjelasan tabel, relasi, dan aturan akses ada di **[docs/schema.md](docs/schema.md)**.
 
 Ringkas:
 
