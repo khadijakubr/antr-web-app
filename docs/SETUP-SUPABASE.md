@@ -127,17 +127,16 @@ Yang dibuat file itu:
 
 Isi seed: restoran `salted`, 8 menu (Almond Croissant ditandai **habis**), serta konfigurasi 45 menit makan / 6 meja / 10 menit mendekati giliran / 5 menit konfirmasi / 15 menit kedatangan.
 
-`seed.sql` sekarang membungkus data ke fungsi `public.seed_demo_data()` lalu menjalankannya. Tujuannya: `reset-demo.sql` memanggil fungsi yang sama, jadi daftar menu hanya ditulis di satu tempat. Fungsi itu tidak bisa dipanggil lewat API (grant-nya dicabut).
-
 ### Reset data demo
 
-Jalankan `supabase/seed/reset-demo.sql` di SQL Editor. Skrip:
+Jalankan `supabase/seed/reset-demo.sql` di SQL Editor. Skrip ini **mandiri** (tidak memanggil file lain) dan:
 
 1. menghapus semua antrean, pesanan, item pesanan (cascade), dan penghitung nomor harian;
-2. memulihkan restoran, menu, dan konfigurasi ke kondisi seed;
-3. menampilkan ringkasan: `antrean_tersisa`, `pesanan_tersisa`, `item_tersisa`, `counter_tersisa` harus **0**; `jumlah_menu` **8**; `menu_habis` **1**.
+2. mengembalikan konfigurasi ke 45 / 6 / 10 / 5 / 15;
+3. mengembalikan ketersediaan menu (hanya Almond Croissant habis);
+4. menampilkan ringkasan: `antrean_tersisa`, `pesanan_tersisa`, `item_tersisa`, `counter_tersisa` harus **0**; `jumlah_menu` **8**; `menu_habis` **1**.
 
-Akun staf tidak dihapus. Reset memakai fungsi dari `seed.sql`, jadi jalankan `seed.sql` minimal sekali lebih dulu — setelah pembaruan ini, jalankan ulang sekali agar fungsinya terbentuk.
+Akun staf tidak dihapus. Nama/harga/deskripsi menu tidak diubah; kalau sempat diubah manual, jalankan `seed.sql` setelah reset.
 
 ### Buat 1 akun staf demo
 
