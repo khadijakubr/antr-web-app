@@ -18,7 +18,7 @@ Progres: **1 dari 24 story selesai** (TS-01 selesai, 6 dari 6 task).
 - [ ] **TS-02** — Skema data dan seed restoran
   - [x] Task 1: rancangan entitas dan relasi (disetujui)
   - [x] Task 2: migrasi SQL skema + RLS + fungsi server — file siap, belum dijalankan ke Supabase
-  - [ ] Task 3: skrip seed Salted (8 menu, config, akun staf)
+  - [x] Task 3: skrip seed Salted (8 menu, config, akun staf) — file siap, menunggu dijalankan
   - [ ] Task 4: skrip reset + uji RLS + `docs/schema.md`
 - [ ] **TS-03**
 - [ ] **TS-04**

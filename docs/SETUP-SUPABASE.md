@@ -117,6 +117,42 @@ Yang dibuat file itu:
 - RLS: pelanggan hanya barisnya sendiri, staf akses penuh, `anon` hanya baca katalog;
 - tabel antrean/menu/config/pesanan masuk publication Realtime.
 
-## 10. Catatan keamanan
+## 10. Data demo dan akun staf
+
+### Jalankan seed
+
+1. **SQL Editor → New query**, tempel seluruh isi `supabase/seed/seed.sql`, klik **Run**.
+2. Hasilnya satu baris ringkasan: `Salted | salted | 8 | 1 | 45 | 6 | 10 | 5 | 15`.
+3. Seed aman dijalankan berulang (upsert berdasarkan id tetap) dan tidak menghapus antrean.
+
+Isi seed: restoran `salted`, 8 menu (Almond Croissant ditandai **habis**), serta konfigurasi 45 menit makan / 6 meja / 10 menit mendekati giliran / 5 menit konfirmasi / 15 menit kedatangan.
+
+### Buat 1 akun staf demo
+
+1. **Authentication → Users → Add user**:
+   - **Email:** `staf@salted.test`
+   - **Password:** minimal 6 karakter (catat di tempat aman)
+   - Centang **Auto Confirm User**
+2. Salin **UID** user tersebut, lalu jalankan di SQL Editor:
+
+   ```sql
+   insert into public.staff_members (id, restaurant_id, name, role)
+   values (
+     '<UID-DARI-AUTH-USERS>',
+     'a0000000-0000-4000-8000-000000000001',
+     'Staf Demo',
+     'staff'
+   )
+   on conflict (id) do update
+   set restaurant_id = excluded.restaurant_id,
+       name = excluded.name,
+       role = excluded.role;
+   ```
+
+3. Cek dengan `select id, email from auth.users;` bila lupa UID.
+
+Tanpa baris `staff_members`, akun itu hanya bisa login tetapi **tidak** dianggap staf (`is_staff_of()` selalu false).
+
+## 11. Catatan keamanan
 
 Tabel `hello` sengaja boleh diubah siapa pun yang punya anon key — hanya untuk uji. Jangan menaruh data pelanggan atau pesanan di tabel ini. Tabel produksi nanti harus punya RLS ketat dan aturan transisi status di server.

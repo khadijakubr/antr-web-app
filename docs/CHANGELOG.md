@@ -2,6 +2,21 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-15 — TS-02 · Task 3: seed data demo Salted (siap dijalankan)
+
+**File:** `supabase/seed/seed.sql` (baru), `docs/SETUP-SUPABASE.md`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Restoran `salted` dengan id tetap `a0000000-…-0001` agar reset & seed staf punya rujukan stabil.
+- 8 menu: Kouign-Amann, Chocolate Soufflé, Butter Croissant, Almond Croissant (**habis**), Pain au Chocolat, Cinnamon Roll, Iced Americano, Chocolate Danish. Harga masih placeholder (Rp28.000–65.000).
+- `app_config`: 45 menit makan, 6 meja, 10/5/15 menit.
+- Semua insert memakai `on conflict do update` → aman dijalankan berulang dan tidak menghapus antrean.
+- Panduan membuat 1 akun staf demo: buat user di Supabase Auth, lalu satu baris `staff_members` memakai UID-nya.
+
+**Status:** SQL belum dijalankan ke project Supabase.
+
+**Cara uji:** jalankan `supabase/seed/seed.sql` di SQL Editor. Hasil benar: satu baris `Salted | salted | 8 | 1 | 45 | 6 | 10 | 5 | 15`.
+
 ## 2026-12-15 — TS-02 · Task 2: skema data + RLS (SQL siap, menunggu dijalankan)
 
 **File:** `supabase/migrations/20261215000000_schema.sql` (baru), `docs/PROGRESS.md`
