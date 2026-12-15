@@ -26,6 +26,7 @@ SQL itu membuat:
 
 - tabel `hello` (`id`, `text`, `updated_at`);
 - trigger yang mengisi `updated_at` otomatis;
+- grant SELECT/UPDATE untuk role `anon` dan `authenticated`;
 - RLS: anon boleh baca dan ubah **hanya** baris `id = 1`;
 - tabel dimasukkan ke publication Realtime `supabase_realtime`.
 
@@ -73,7 +74,18 @@ Vite hanya membaca `.env` saat start.
 5. Teks di Halaman B harus berubah **tanpa refresh**, target < 2 detik.
 6. Klik beberapa kali; waktu `updated_at` juga harus ikut berubah.
 
-## 7. Jika bermasalah
+## 7. Cara kerja real-time
+
+1. **Halaman A** mengirim `update` ke baris `hello` lewat PostgREST memakai anon key.
+2. Database mengubah baris, trigger mengisi `updated_at`, lalu perubahan masuk WAL.
+3. Tabel `hello` ada di publication `supabase_realtime`, jadi server Realtime menerima perubahan.
+4. **Halaman B** sudah berlangganan channel `postgres_changes` (event `UPDATE`, filter `id = 1`) sejak halaman dibuka.
+5. Payload tiba lewat WebSocket → `setHello()` → React render ulang. Tidak ada polling atau refresh.
+6. Grant memberi role `anon` izin menyentuh tabel; RLS SELECT/UPDATE membatasi baris yang boleh dibaca/diubah. Tanpa grant, error `permission denied`; tanpa policy, update ditolak RLS.
+
+Uji 15 Desember 2026: event `UPDATE` diterima dalam **584 ms** setelah tombol ditekan.
+
+## 8. Jika bermasalah
 
 | Gejala | Kemungkinan penyebab | Perbaikan |
 | --- | --- | --- |
@@ -82,11 +94,12 @@ Vite hanya membaca `.env` saat start.
 | Error `Invalid API key` | Key salah atau terpotong | Salin ulang publishable/anon key, tanpa spasi |
 | Error `relation "hello" does not exist` | SQL dijalankan di project yang salah | Pilih project yang benar, jalankan SQL lagi |
 | Error `PGRST116` / tidak ada baris | Seed belum masuk | Jalankan ulang bagian `insert into public.hello` |
+| Error `permission denied for table hello` | Role `anon` belum punya grant tabel | Jalankan `grant usage on schema public to anon, authenticated;` lalu `grant select, update on table public.hello to anon, authenticated;` |
 | Update ditolak RLS | Policy belum dibuat | Jalankan ulang bagian policy di SQL |
 | Teks berubah tapi B tidak ikut | Realtime belum aktif untuk tabel | Cek **Database → Replication** / `pg_publication_tables` |
 
 Buka Console browser (F12) untuk melihat pesan error yang lebih lengkap.
 
-## 8. Catatan keamanan
+## 9. Catatan keamanan
 
 Tabel `hello` sengaja boleh diubah siapa pun yang punya anon key — hanya untuk uji. Jangan menaruh data pelanggan atau pesanan di tabel ini. Tabel produksi nanti harus punya RLS ketat dan aturan transisi status di server.

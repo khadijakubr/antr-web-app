@@ -46,6 +46,10 @@ to anon, authenticated
 using (id = 1)
 with check (id = 1);
 
+-- Izin tabel untuk role API. RLS tetap membatasi baris yang boleh diakses.
+grant usage on schema public to anon, authenticated;
+grant select, update on table public.hello to anon, authenticated;
+
 -- Masukkan tabel ke publication Realtime (aman dijalankan berulang).
 do $$
 begin

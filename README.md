@@ -135,6 +135,15 @@ Ringkas:
 
 Tabel `hello` hanya untuk uji. Jangan menyimpan data pelanggan di sana.
 
+### Cara kerja real-time
+
+1. `/hello-a` meng-update baris `hello` lewat Supabase (anon key).
+2. Trigger database mengisi `updated_at`, lalu perubahan masuk publication Realtime.
+3. `/hello-b` berlangganan event `UPDATE` lewat WebSocket.
+4. Payload masuk → state React berubah → teks tampil tanpa refresh.
+
+Anon key adalah key **publik**; keamanan datang dari grant + RLS, bukan dari merahasiakan key. `service_role`/secret key tidak boleh masuk frontend.
+
 ## Rute
 
 | URL | Halaman | Status |

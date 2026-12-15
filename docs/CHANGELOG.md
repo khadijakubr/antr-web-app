@@ -2,6 +2,18 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-15 — TS-01 · Task 5: verifikasi real-time (selesai)
+
+**File:** `supabase/migrations/20261214000000_hello.sql`, `docs/SETUP-SUPABASE.md`, `README.md`, `docs/PROGRESS.md`
+
+**Ringkasan:** Menambahkan `grant` SELECT/UPDATE untuk `anon` dan `authenticated` ke migrasi (penyebab error `permission denied for table hello`), menulis alur kerja real-time, dan menambahkan baris troubleshooting. Uji end-to-end dengan anon key berhasil: event `UPDATE` diterima **584 ms** setelah update, di bawah target 2 detik. Teks uji dikembalikan ke nilai sebelumnya.
+
+**Cara uji:**
+1. `npm run dev`, buka `/hello-a` dan `/hello-b` di dua jendela.
+2. Status B “Terhubung real-time”; klik tombol di A.
+3. Teks B berubah tanpa refresh. Hasil ukur: 584 ms.
+4. `npm run build` dan `npm run lint` → sukses.
+
 ## 2026-12-14 — TS-01 · Task 5: integrasi Supabase + halaman hello (kode selesai)
 
 **File:** `package.json`, `package-lock.json`, `src/lib/supabase.js`, `src/lib/hello.js`, `src/lib/format.js`, `src/components/SupabaseNotice.jsx`, `src/components/HelloDemoLayout.jsx`, `src/pages/HelloAPage.jsx`, `src/pages/HelloBPage.jsx`, `src/App.jsx`, `supabase/migrations/20261214000000_hello.sql`, `docs/SETUP-SUPABASE.md`, `README.md`, `.gitkeep` di `components/` dan `lib/` (dihapus)
