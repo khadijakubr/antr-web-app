@@ -15,7 +15,11 @@ Progres: **1 dari 24 story selesai** (TS-01 selesai, 6 dari 6 task).
   - [x] Task 4: React Router untuk `/r/salted` dan `/staff`
   - [x] Task 5: Supabase tabel `hello`, halaman `/hello-a` dan `/hello-b` real-time — terukur 584 ms
   - [x] Task 6: deploy hosting gratis + URL publik — <https://antr-web-app.netlify.app>
-- [ ] **TS-02**
+- [ ] **TS-02** — Skema data dan seed restoran
+  - [x] Task 1: rancangan entitas dan relasi (disetujui)
+  - [x] Task 2: migrasi SQL skema + RLS + fungsi server — file siap, belum dijalankan ke Supabase
+  - [ ] Task 3: skrip seed Salted (8 menu, config, akun staf)
+  - [ ] Task 4: skrip reset + uji RLS + `docs/schema.md`
 - [ ] **TS-03**
 - [ ] **TS-04**
 - [ ] **US-01**

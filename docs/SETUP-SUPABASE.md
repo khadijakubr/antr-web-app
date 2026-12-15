@@ -100,6 +100,23 @@ Uji 15 Desember 2026: event `UPDATE` diterima dalam **584 ms** setelah tombol di
 
 Buka Console browser (F12) untuk melihat pesan error yang lebih lengkap.
 
-## 9. Catatan keamanan
+## 9. Skema restoran, menu, dan antrean (TS-02)
+
+1. **Nyalakan anonymous sign-in:** **Authentication → Sign In / Providers → Anonymous sign-ins → Enable**.
+   Tanpa ini pelanggan tidak punya identitas, sehingga `owner_id` tidak bisa diisi dan RLS tidak bisa membandingkan pemilik antrean.
+2. Buka **SQL Editor → New query**, tempel seluruh isi `supabase/migrations/20261215000000_schema.sql`, klik **Run**.
+   Hasil benar: **“Success. No rows returned”**. File ini aman dijalankan berulang.
+3. Cek di **Table Editor**: `restaurants`, `staff_members`, `app_config`, `menu_items`, `queue_entries`, `orders`, `order_items`, `queue_counters`.
+4. `queue_counters` sengaja tanpa akses langsung; nomor antrean hanya dibuat lewat fungsi `create_queue_entry()`.
+
+Yang dibuat file itu:
+- enum `queue_status` dengan 9 status sesuai AGENTS.md;
+- `queue_number` unik per restoran per tanggal, dihitung atomik di server;
+- trigger `validate_queue_transition`: transisi status, tenggat 5 menit konfirmasi, tenggat 15 menit kedatangan, semua dihitung server;
+- RPC `create_queue_entry()` dan `replace_order_items()` untuk pendaftaran dan ubah pre-order;
+- RLS: pelanggan hanya barisnya sendiri, staf akses penuh, `anon` hanya baca katalog;
+- tabel antrean/menu/config/pesanan masuk publication Realtime.
+
+## 10. Catatan keamanan
 
 Tabel `hello` sengaja boleh diubah siapa pun yang punya anon key — hanya untuk uji. Jangan menaruh data pelanggan atau pesanan di tabel ini. Tabel produksi nanti harus punya RLS ketat dan aturan transisi status di server.

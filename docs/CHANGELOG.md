@@ -2,6 +2,22 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-15 — TS-02 · Task 2: skema data + RLS (SQL siap, menunggu dijalankan)
+
+**File:** `supabase/migrations/20261215000000_schema.sql` (baru), `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Enum `queue_status` (9 status) dan tabel `restaurants`, `staff_members`, `app_config`, `menu_items`, `queue_entries`, `orders`, `order_items`, `queue_counters`.
+- `queue_number` unik per `(restaurant_id, queue_date)`; penghitung harian di `queue_counters` dinaikkan atomik lewat RPC.
+- Trigger `validate_queue_transition` menegakkan seluruh transisi status, tenggat konfirmasi 5 menit, tenggat kedatangan 15 menit, dan mengisi `confirm_deadline_at`/`arrive_deadline_at`/`called_at`/`seated_at`/`finished_at`/`end_reason` di server.
+- RPC `create_queue_entry()` dan `replace_order_items()`: nomor antrean, harga (`price_snapshot`), dan total dihitung server.
+- RLS: pelanggan hanya melihat/mengubah antrean miliknya (`owner_id = auth.uid()`), staf (`staff_members`) akses penuh lewat `is_staff_of()`, katalog publik hanya baca, `queue_counters` tanpa akses langsung.
+- Publication Realtime: `queue_entries`, `menu_items`, `app_config`, `orders`, `order_items`.
+
+**Status:** SQL belum dijalankan ke project Supabase. Belum ada uji RLS (menunggu task 4).
+
+**Cara uji:** buka Supabase → SQL Editor → tempel seluruh isi file migrasi → Run. Hasil benar: “Success. No rows returned”.
+
 ## 2026-12-15 — TS-01 · Task 6: deploy Netlify (selesai)
 
 **File:** `netlify.toml` (baru), `package.json`, `README.md`, `docs/PROGRESS.md`
