@@ -2,7 +2,7 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
-## 2026-12-15 — TS-04 · Penjadwal waktu & estimasi (kode siap, menunggu terpasang di DB)
+## 2026-12-15 — TS-04 · Penjadwal waktu & estimasi (selesai, terverifikasi end-to-end)
 
 **File:** `supabase/migrations/20261215000000_schema.sql`, `supabase/seed/fast-mode.sql` (baru), `README.md`, `docs/schema.md`, `docs/status-machine.md`, `docs/PROGRESS.md`
 
@@ -12,7 +12,10 @@ Catatan perubahan per task. Entri terbaru di atas.
 - Task 3–4: `job_mark_near_turn()` (`MENUNGGU → KONFIRMASI` bila estimasi ≤ `near_turn_minutes`) dan `job_cancel_expired()` (`KONFIRMASI → DIBATALKAN_OTOMATIS` bila lewat tenggat). Keduanya idempoten dan dijadwalkan pg_cron tiap 60 detik bila ekstensi aktif; blok jadwal dibungkus exception agar migrasi tidak gagal total.
 - Task 5: `supabase/seed/fast-mode.sql` (near 2 / confirm 1 / arrive 2), batasan paket gratis + langkah uji end-to-end dicatat di README. Reset demo mengembalikan config 45/6/10/5/15.
 
-**Status:** SQL belum dijalankan ke project Supabase pada commit ini; uji otomatis status berubah sendiri menunggu pg_cron aktif + mode cepat.
+**Hasil verifikasi (15 Des 2026):**
+- `cron.job` memuat `antre_mark_near_turn` dan `antre_cancel_expired` dengan jadwal `* * * * *`, aktif.
+- Uji cron sungguhan (mode cepat 2/1/2, antrean uji `A-101`): `MENUNGGU` → `KONFIRMASI` setelah ±62 detik (`confirm_deadline_at` terisi +60 detik) → `DIBATALKAN_OTOMATIS` (`end_reason=konfirmasi_lewat`) setelah ±124 detik, tanpa campur tangan perangkat.
+- `get_queue_summary()` sebagai anon membalas total + estimasi (setelah perbaikan ambiguitas `restaurant_id`); config DB kembali normal 45/6/10/5/15 via reset demo.
 
 **Cara uji:**
 1. Jalankan migrasi terbaru di SQL Editor, lalu `supabase/seed/reset-demo.sql` dan `supabase/seed/fast-mode.sql`.

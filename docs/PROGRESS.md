@@ -4,7 +4,7 @@ Diperbarui: 15 Desember 2026
 
 Legenda: `[x]` selesai · `[ ]` belum
 
-Progres: **3 dari 24 story selesai** (TS-01, TS-02, TS-03).
+Progres: **4 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04).
 
 ## Status story
 
@@ -26,12 +26,12 @@ Progres: **3 dari 24 story selesai** (TS-01, TS-02, TS-03).
   - [x] Task 3: nomor antrean unik (counter `queue_counters` + `join_queue` atomik)
   - [x] Task 4: aturan khusus (batal setelah TERKONFIRMASI ditolak, `skip_customer` sebelum arrive_deadline_at ditolak, `confirm_arrival` hanya dari KONFIRMASI)
   - [x] Task 5: skrip uji transisi legal & ilegal — terverifikasi lintas run (jalur utama + ilegal + RLS PASS; unik-nomor PASS pada run sebelumnya, rerun terakhir 1 SKIP cooldown)
-- [ ] **TS-04** — Penjadwal waktu server-side dan estimasi antrean
+- [x] **TS-04** — Penjadwal waktu server-side dan estimasi antrean
   - [x] Task 1: tenggat server (`confirm_deadline_at` saat KONFIRMASI, `arrive_deadline_at` saat DIPANGGIL) — sudah ditegakkan trigger TS-02/03, terverifikasi di kode
   - [x] Task 2: RPC posisi & estimasi — `get_queue_info(entry_id)`, `get_queue_summary()`
   - [x] Task 3: job tiap 60 detik `MENUNGGU → KONFIRMASI` saat estimasi ≤ `near_turn_minutes` — `job_mark_near_turn()` + pg_cron
   - [x] Task 4: job batal otomatis `KONFIRMASI → DIBATALKAN_OTOMATIS` — `job_cancel_expired()` + pg_cron
-  - [ ] Task 5: mode cepat + uji end-to-end + batasan README — file siap, menunggu migrasi diterapkan & cron aktif lalu uji status berubah sendiri
+  - [x] Task 5: mode cepat + uji end-to-end + batasan README — cron terbukti: `KONFIRMASI` ±62 dtk, batal otomatis ±124 dtk (mode 2/1/2); `get_queue_summary()` anon PASS; config kembali normal 10/5/15
 - [ ] **US-01**
 - [ ] **US-02**
 - [ ] **US-12**
@@ -59,4 +59,5 @@ Progres: **3 dari 24 story selesai** (TS-01, TS-02, TS-03).
 - Branch kerja TS-01: `story/TS-01-setup-stack`.
 - Branch kerja TS-02: `story/TS-02-schema-seed` (dibuat dari TS-01, belum di-merge ke `main`).
 - Branch kerja TS-03: `story/TS-03-status-machine` (dibuat dari TS-02, belum di-merge ke `main`).
+- Branch kerja TS-04: `story/TS-04-scheduler-estimasi` (dibuat dari TS-03, belum di-merge ke `main`).
 - Story dianggap selesai (dicentang) setelah semua task-nya lulus uji.
