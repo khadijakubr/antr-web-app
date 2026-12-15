@@ -667,6 +667,12 @@ grant execute on function public.is_staff_of(uuid) to anon, authenticated;
 grant execute on function public.create_queue_entry(text, text, integer, text, text, jsonb) to authenticated;
 grant execute on function public.replace_order_items(uuid, jsonb, text) to authenticated;
 
+-- service_role (sb_secret_...) dipakai job sistem & skrip uji lokal.
+-- Tanpa grant ini PostgREST menolak dengan 42501 permission denied.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on all tables in schema public to service_role;
+grant execute on all functions in schema public to service_role;
+
 -- ============================================================
 -- 8. Realtime
 -- ============================================================
@@ -1099,4 +1105,11 @@ grant execute on function public.call_customer(uuid) to authenticated;
 grant execute on function public.seat_customer(uuid) to authenticated;
 grant execute on function public.skip_customer(uuid) to authenticated;
 grant execute on function public.finish_customer(uuid) to authenticated;
+grant execute on function public.join_queue(text, text, integer, text, text, jsonb) to service_role;
+grant execute on function public.cancel_queue(uuid) to service_role;
+grant execute on function public.confirm_arrival(uuid) to service_role;
+grant execute on function public.call_customer(uuid) to service_role;
+grant execute on function public.seat_customer(uuid) to service_role;
+grant execute on function public.skip_customer(uuid) to service_role;
+grant execute on function public.finish_customer(uuid) to service_role;
 

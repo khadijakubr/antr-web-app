@@ -61,6 +61,10 @@ function errText(error) {
   return `${error.code ?? ''} ${error.message ?? error}`.trim()
 }
 
+function isRateLimit(error) {
+  return /rate limit/i.test(errText(error) || String(error ?? ''))
+}
+
 async function expectRpcError(name, promise, messageIncludes = '') {
   const { error } = await promise
   if (!error) {
@@ -178,7 +182,11 @@ async function main() {
     sessionB = await anonSession('B')
     pass('Setup sesi anonim A/B', `A=${sessionA.user.id.slice(0, 8)} B=${sessionB.user.id.slice(0, 8)}`)
   } catch (error) {
-    fail('Setup sesi anonim A/B', errText(error) || String(error))
+    if (isRateLimit(error)) {
+      skip('Setup sesi anonim A/B', `${errText(error)} — tunggu cooldown rate limit, lalu jalankan ulang`)
+    } else {
+      fail('Setup sesi anonim A/B', errText(error) || String(error))
+    }
     skip('Uji 1 jalur utama', 'sesi anonim gagal dibuat')
     skip('Uji 2 jalur ilegal', 'sesi anonim gagal dibuat')
     skip('Uji 3 konkurensi nomor', 'sesi anonim gagal dibuat')
@@ -425,11 +433,12 @@ async function main() {
   }
 
   // ---------------------------------------------------------------------------
-  // UJI 3: konkurensi nomor antrean (12 pendaftaran paralel)
+  // UJI 3: konkurensi nomor antrean (4 pendaftaran paralel: pakai ulang sesi B
+  // agar tidak cepat kena rate limit anonymous sign-in).
   // ---------------------------------------------------------------------------
   try {
-    const sessions = []
-    for (let i = 0; i < 12; i += 1) {
+    const sessions = [sessionB]
+    for (let i = 0; i < 3; i += 1) {
       sessions.push(await anonSession(`U${i + 1}`))
     }
 
@@ -448,7 +457,12 @@ async function main() {
 
     const errors = settled.filter((r) => r.error)
     if (errors.length > 0) {
-      fail('3 nomor antrean unik saat daftar bersamaan', errors.map((r) => errText(r.error)).join(' | '))
+      const detail = errors.map((r) => errText(r.error)).join(' | ')
+      if (errors.some((r) => isRateLimit(r.error))) {
+        skip('3 nomor antrean unik saat daftar bersamaan', `${detail} — tunggu cooldown rate limit, lalu jalankan ulang`)
+      } else {
+        fail('3 nomor antrean unik saat daftar bersamaan', detail)
+      }
     } else {
       const rows = settled.map((r) => r.data)
       const numbers = rows.map((r) => r.queue_number)
@@ -460,7 +474,7 @@ async function main() {
         '3 nomor antrean unik saat daftar bersamaan',
         uniqueNumbers && uniqueDisplays && formatOk,
         `numbers=${numbers.join(',')}`,
-        `12 nomor unik, contoh ${displays.slice(0, 3).join(', ')} ... ${displays.slice(-1)[0]}`,
+        `${rows.length} nomor unik, contoh ${displays.slice(0, 3).join(', ')} ... ${displays.slice(-1)[0]}`,
       )
     }
 
@@ -471,7 +485,11 @@ async function main() {
       }
     }
   } catch (error) {
-    fail('3 nomor antrean unik saat daftar bersamaan', errText(error) || String(error))
+    if (isRateLimit(error)) {
+      skip('3 nomor antrean unik saat daftar bersamaan', `${errText(error)} — tunggu cooldown rate limit, lalu jalankan ulang`)
+    } else {
+      fail('3 nomor antrean unik saat daftar bersamaan', errText(error) || String(error))
+    }
   }
 
   // Pembersihan entry utama bila belum terminal (best-effort, sebagai pemilik A).
