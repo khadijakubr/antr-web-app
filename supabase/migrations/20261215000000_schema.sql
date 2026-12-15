@@ -706,7 +706,7 @@ create or replace function public.join_queue(
 returns public.queue_entries
 language plpgsql
 security definer
-set search_path as ''
+set search_path = ''
 as $$
 declare
   v_uid uuid := auth.uid();
@@ -801,12 +801,11 @@ create or replace function public.cancel_queue(p_queue_entry_id uuid)
 returns text
 language plpgsql
 security definer
-set search_path as ''
+set search_path = ''
 as $$
 declare
   v_uid uuid := auth.uid();
   v_entry public.queue_entries;
-  v_status public.queue_status;
 begin
   if v_uid is null then
     raise exception 'Harus masuk sebagai pengunjung (anonymous sign-in)';
@@ -824,9 +823,9 @@ begin
     raise exception 'Antrean bukan punya kamu' using errcode = '42501';
   end if;
 
-  -- Pelanggan tidak boleh batal setelah TERKONFIRMASI
+  -- Pelanggan tidak boleh batal setelah TERKONFIRMASI.
   if v_entry.status in ('TERKONFIRMASI', 'DIPANGGIL', 'SEDANG_MAKAN', 'SELESAI', 'DIBATALKAN', 'DIBATALKAN_OTOMATIS', 'DILEWATI') then
-    raise exception 'Tidak dapat membatalkan antrean saat status %', v_status using errcode = '42501';
+    raise exception 'Tidak dapat membatalkan antrean saat status %', v_entry.status using errcode = '42501';
   end if;
 
   update public.queue_entries
@@ -837,18 +836,18 @@ begin
 end;
 $$;
 
--- Konfirmasi kedatangann pelanggan (MENUNGGU → KONFIRMASI).
--- Dipanggil pelanggan atau sistem. Server mengisi confirm_deadline_at.
+-- Konfirmasi kedatangan pelanggan (KONFIRMASI → TERKONFIRMASI).
+-- Hanya pemilik antrean, hanya dari KONFIRMASI, hanya sebelum confirm_deadline_at.
+-- Transisi MENUNGGU → KONFIRMASI dilakukan sistem/job saat giliran mendekati.
 create or replace function public.confirm_arrival(p_queue_entry_id uuid)
 returns public.queue_entries
 language plpgsql
 security definer
-set search_path as ''
+set search_path = ''
 as $$
 declare
   v_uid uuid := auth.uid();
   v_entry public.queue_entries;
-  v_config public.app_config;
 begin
   if v_uid is null then
     raise exception 'Harus masuk sebagai pengunjung (anonymous sign-in)';
@@ -862,19 +861,19 @@ begin
     raise exception 'Antrean tidak ditemukan atau bukan milik kamu' using errcode = '42501';
   end if;
 
-  -- Hanya boleh konfirmasi dari status MENUNGGU
-  if v_entry.status <> 'MENUNGGU' then
-    raise exception 'Bisa dikonfirmasi hanya dari status MENUNGGU, bukan %', v_entry.status using errcode = '42501';
+  -- Hanya boleh konfirmasi dari status KONFIRMASI.
+  if v_entry.status <> 'KONFIRMASI' then
+    raise exception 'Bisa dikonfirmasi hanya dari status KONFIRMASI, bukan %', v_entry.status using errcode = '42501';
   end if;
 
-  select * into v_config
-  from public.app_config
-  where restaurant_id = v_entry.restaurant_id;
+  if v_entry.confirm_deadline_at is null or now() > v_entry.confirm_deadline_at then
+    raise exception 'Batas waktu konfirmasi sudah lewat' using errcode = '42501';
+  end if;
 
   update public.queue_entries
-  set status = 'KONFIRMASI',
-      confirm_deadline_at = now() + make_interval(mins => v_config.confirm_minutes)
-  where id = p_queue_entry_id;
+  set status = 'TERKONFIRMASI'
+  where id = p_queue_entry_id
+  returning * into v_entry;
 
   return v_entry;
 end;
@@ -885,20 +884,16 @@ create or replace function public.call_customer(p_queue_entry_id uuid)
 returns public.queue_entries
 language plpgsql
 security definer
-set search_path as ''
+set search_path = ''
 as $$
 declare
   v_uid uuid := auth.uid();
   v_entry public.queue_entries;
   v_config public.app_config;
-  v_is_staff boolean := public.is_staff_of(v_entry.restaurant_id);
+  v_is_staff boolean;
 begin
   if v_uid is null then
     raise exception 'Harus login sebagai staf';
-  end if;
-
-  if not v_is_staff then
-    raise exception 'Anda bukan staf restoran ini';
   end if;
 
   select * into v_entry
@@ -907,6 +902,11 @@ begin
 
   if v_entry.id is null then
     raise exception 'Antrean tidak ditemukan';
+  end if;
+
+  v_is_staff := public.is_staff_of(v_entry.restaurant_id);
+  if not v_is_staff then
+    raise exception 'Anda bukan staf restoran ini' using errcode = '42501';
   end if;
 
   -- Hanya boleh panggil dari TERKONFIRMASI
@@ -922,7 +922,8 @@ begin
   set status = 'DIPANGGIL',
       called_at = now(),
       arrive_deadline_at = now() + make_interval(mins => v_config.arrive_minutes)
-  where id = p_queue_entry_id;
+  where id = p_queue_entry_id
+  returning * into v_entry;
 
   return v_entry;
 end;
@@ -933,20 +934,16 @@ create or replace function public.seat_customer(p_queue_entry_id uuid)
 returns public.queue_entries
 language plpgsql
 security definer
-set search_path as ''
+set search_path = ''
 as $$
 declare
   v_uid uuid := auth.uid();
   v_entry public.queue_entries;
   v_config public.app_config;
-  v_is_staff boolean := public.is_staff_of(v_entry.restaurant_id);
+  v_is_staff boolean;
 begin
   if v_uid is null then
     raise exception 'Harus login sebagai staf';
-  end if;
-
-  if not v_is_staff then
-    raise exception 'Anda bukan staf restoran ini';
   end if;
 
   select * into v_entry
@@ -955,6 +952,11 @@ begin
 
   if v_entry.id is null then
     raise exception 'Antrean tidak ditemukan';
+  end if;
+
+  v_is_staff := public.is_staff_of(v_entry.restaurant_id);
+  if not v_is_staff then
+    raise exception 'Anda bukan staf restoran ini' using errcode = '42501';
   end if;
 
   -- Hanya boleh dari DIPANGGIL
@@ -969,7 +971,8 @@ begin
   update public.queue_entries
   set status = 'SEDANG_MAKAN',
       seated_at = now()
-  where id = p_queue_entry_id;
+  where id = p_queue_entry_id
+  returning * into v_entry;
 
   return v_entry;
 end;
@@ -981,20 +984,16 @@ create or replace function public.skip_customer(p_queue_entry_id uuid)
 returns text
 language plpgsql
 security definer
-set search_path as ''
+set search_path = ''
 as $$
 declare
   v_uid uuid := auth.uid();
   v_entry public.queue_entries;
   v_config public.app_config;
-  v_is_staff boolean := public.is_staff_of(v_entry.restaurant_id);
+  v_is_staff boolean;
 begin
   if v_uid is null then
     raise exception 'Harus login sebagai staf';
-  end if;
-
-  if not v_is_staff then
-    raise exception 'Anda bukan staf restoran ini';
   end if;
 
   select * into v_entry
@@ -1003,6 +1002,11 @@ begin
 
   if v_entry.id is null then
     raise exception 'Antrean tidak ditemukan';
+  end if;
+
+  v_is_staff := public.is_staff_of(v_entry.restaurant_id);
+  if not v_is_staff then
+    raise exception 'Anda bukan staf restoran ini' using errcode = '42501';
   end if;
 
   -- Hanya boleh dari DIPANGGIL
@@ -1033,20 +1037,16 @@ create or replace function public.finish_customer(p_queue_entry_id uuid)
 returns public.queue_entries
 language plpgsql
 security definer
-set search_path as ''
+set search_path = ''
 as $$
 declare
   v_uid uuid := auth.uid();
   v_entry public.queue_entries;
   v_config public.app_config;
-  v_is_staff boolean := public.is_staff_of(v_entry.restaurant_id);
+  v_is_staff boolean;
 begin
   if v_uid is null then
     raise exception 'Harus login sebagai staf';
-  end if;
-
-  if not v_is_staff then
-    raise exception 'Anda bukan staf restoran ini';
   end if;
 
   select * into v_entry
@@ -1055,6 +1055,11 @@ begin
 
   if v_entry.id is null then
     raise exception 'Antrean tidak ditemukan';
+  end if;
+
+  v_is_staff := public.is_staff_of(v_entry.restaurant_id);
+  if not v_is_staff then
+    raise exception 'Anda bukan staf restoran ini' using errcode = '42501';
   end if;
 
   -- Hanya boleh dari SEDANG_MAKAN
@@ -1070,8 +1075,28 @@ begin
   set status = 'SELESAI',
       finished_at = now(),
       end_reason = 'selesai'
-  where id = p_queue_entry_id;
+  where id = p_queue_entry_id
+  returning * into v_entry;
 
   return v_entry;
 end;
 $$;
+
+-- Izin eksekusi RPC TS-03. Pelanggan & staf sama-sama role authenticated;
+-- anon tanpa sesi tidak boleh memanggil. Otorisasi per fungsi tetap dicek di dalam fungsi + RLS + trigger.
+revoke execute on function public.join_queue(text, text, integer, text, text, jsonb) from public, anon;
+revoke execute on function public.cancel_queue(uuid) from public, anon;
+revoke execute on function public.confirm_arrival(uuid) from public, anon;
+revoke execute on function public.call_customer(uuid) from public, anon;
+revoke execute on function public.seat_customer(uuid) from public, anon;
+revoke execute on function public.skip_customer(uuid) from public, anon;
+revoke execute on function public.finish_customer(uuid) from public, anon;
+
+grant execute on function public.join_queue(text, text, integer, text, text, jsonb) to authenticated;
+grant execute on function public.cancel_queue(uuid) to authenticated;
+grant execute on function public.confirm_arrival(uuid) to authenticated;
+grant execute on function public.call_customer(uuid) to authenticated;
+grant execute on function public.seat_customer(uuid) to authenticated;
+grant execute on function public.skip_customer(uuid) to authenticated;
+grant execute on function public.finish_customer(uuid) to authenticated;
+

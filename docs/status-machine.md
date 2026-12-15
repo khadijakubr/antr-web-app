@@ -9,8 +9,8 @@ Tabel `queue_entries.status` bertipe `public.queue_status` dengan 9 nilai:
 | Nilai | Teks | Deskripsi |
 | --- | --- | --- |
 | `MENUNGGU` | Menunggu | Pelanggan baru mendaftar, belum konfirmasi |
-| `KONFIRMASI` | Konfirmasi | Pelanggan telah mengkonfirmasi datang |
-| `TERKONFIRMASI` | Terkonfirmasi | Staf telah menerima antrean |
+| `KONFIRMASI` | Konfirmasi | Giliran pelanggan mendekati; pelanggan diminta konfirmasi kedatangan |
+| `TERKONFIRMASI` | Terkonfirmasi | Pelanggan telah mengkonfirmasi kedatangan |
 | `DIPANGGIL` | Dipanggil | Staf telah memanggil pelanggan |
 | `SEDANG_MAKAN` | Sedang Makan | Pelanggan sedang makan |
 | `SELESAI` | Selesai | Selesai makan, antrean selesai |
@@ -26,10 +26,9 @@ Setiap transisi di bawah ini **wajib** melalui trigger `public.validate_queue_tr
 
 | Dari | Ke | Catatan |
 | --- | --- | --- |
-| `MENUNGGU` | `KONFIRMASI` | Sistem mengisi `confirm_deadline_at = now() + confirm_minutes`. Hanya jika sisa tunggu ≤ `near_turn_minutes`. |
 | `MENUNGGU` | `DIBATALKAN` | Sistem mengisi `end_reason = 'dibatalkan_pelanggan'`. |
-| `KONFIRMASI` | `DIBATALKAN` | **Ditolak** oleh trigger. Pelanggan tidak boleh membatalkan antreannya setelah sudah mengkonfirmasi. |
-| `TERKONFIRMASI` | `DIBATALKAN` | Sistem mengisi `end_reason = 'dibatalkan_pelanggan'` (hanya untuk kasus pengembalian data eksplisit oleh admin). |
+| `KONFIRMASI` | `DIBATALKAN` | Sistem mengisi `end_reason = 'dibatalkan_pelanggan'`. |
+| `KONFIRMASI` | `TERKONFIRMASI` | Pelanggan menekan konfirmasi hanya sebelum `confirm_deadline_at`. Setelah `TERKONFIRMASI`, pelanggan tidak dapat membatalkan. |
 
 ### 2.2 Dari sisi staf (login Supabase Auth)
 
@@ -44,7 +43,7 @@ Setiap transisi di bawah ini **wajib** melalui trigger `public.validate_queue_tr
 
 | Dari | Ke | Catatan |
 | --- | --- | --- |
-| `MENUNGGU` | `DIBATALKAN_OTOMATIS` | Jika `now() > confirm_deadline_at` dan status masih `KONFIRMASI`. |
+| `MENUNGGU` | `KONFIRMASI` | Saat estimasi tunggu ≤ `near_turn_minutes`. Server mengisi `confirm_deadline_at = now() + confirm_minutes`. |
 | `KONFIRMASI` | `DIBATALKAN_OTOMATIS` | Jika `now() > confirm_deadline_at` dan pelanggan belum konfirmasi. |
 
 ### 2.4 Transisi "ke tempat lain"
@@ -62,8 +61,8 @@ Setiap transisi di bawah ini **wajib** melalui trigger `public.validate_queue_tr
 
 ### 3.1 Pelanggan tidak dapat batal setelah `TERKONFIRMASI`
 
-- `KONFIRMASI` → `DIBATALKAN` **ditolak** oleh trigger.
-- `TERKONFIRMASI` → `DIBATALKAN` **diterima** (hanya untuk kasus pengembalian data, misalnya admin eksplisit).
+- `MENUNGGU` → `DIBATALKAN` dan `KONFIRMASI` → `DIBATALKAN` **diterima** (pelanggan pemilik antrean).
+- `TERKONFIRMASI` → `DIBATALKAN` **ditolak** oleh trigger/RPC.
 - Selama status `TERKONFIRMASI`, `DIPANGGIL`, `SEDANG_MAKAN`, `SELESAI`, `DIBATALKAN`, `DIBATALKAN_OTOMATIS`, `DILEWATI`, pelanggan tidak boleh mengubah apa-apa di antreannya. Updateranya akan dilembar error `42501`.
 
 ### 3.2 `skip_customer` dilarang sebelum `arrive_deadline_at` lewat
@@ -83,6 +82,7 @@ Setiap transisi di bawah ini **wajib** melalui trigger `public.validate_queue_tr
 | --- | --- | --- | --- |
 | MENUNGGU | KONFIRMASI | sistem | `confirm_deadline_at` diisi |
 | MENUNGGU | DIBATALKAN | pelanggan | — |
+| KONFIRMASI | DIBATALKAN | pelanggan | — |
 | KONFIRMASI | DIBATALKAN_OTOMATIS | sistem | `now() > confirm_deadline_at` |
 | KONFIRMASI | TERKONFIRMASI | pelanggan | `now() <= confirm_deadline_at` |
 | TERKONFIRMASI | DIPANGGIL | staf | — |

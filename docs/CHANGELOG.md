@@ -2,6 +2,23 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-15 — TS-03 · Task 5: skrip uji transisi & konkurensi (siap, menunggu terpasang di DB)
+
+**File:** `scripts/test-status-transitions.mjs` (baru), `.env.test.example` (baru), `package.json`, `.gitignore`, `supabase/migrations/20261215000000_schema.sql`, `docs/status-machine.md`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Skrip Node `npm run test:transitions` menjalankan: jalur utama legal `MENUNGGU → KONFIRMASI (sistem) → TERKONFIRMASI → DIPANGGIL → SEDANG_MAKAN → SELESAI`; uji ilegal (batal setelah `TERKONFIRMASI`, `confirm_arrival` dari `MENUNGGU`, `skip_customer` sebelum tenggat, B membaca/mengubah antrean A, B insert langsung); dan 12 pendaftaran paralel untuk membuktikan nomor unik (`A-...` dari `100 + queue_number`). Setiap uji mencetak `PASS`/`FAIL`/`SKIP` beserta pesan error.
+- Semantik dikunci mengikuti AGENTS.md + trigger TS-02: pelanggan boleh batal dari `MENUNGGU`/`KONFIRMASI`, tidak setelah `TERKONFIRMASI`; `confirm_arrival` hanya `KONFIRMASI → TERKONFIRMASI`.
+- Perbaikan fungsi di migrasi: urutan cek staf setelah antrean dimuat, pesan error `cancel_queue` memakai status asli, return baris terbaru (`RETURNING`), sintaks `set search_path = ''`, grant execute RPC hanya `authenticated`.
+- `supabase/test_transitions.sql` lama (placeholder SQL) diganti skrip Node yang benar-benar executable lewat REST.
+
+**Hasil run pertama (15 Des 2026):** `npm run lint` sukses. `npm run test:transitions` berhenti di prasyarat: fungsi TS-03 belum terpasang di database (`PGRST202` untuk `join_queue`), sehingga jalur utama/ilegal/konkurensi ter-SKIP secara aman. Belum PASS penuh.
+
+**Agar lulus penuh:**
+1. Jalankan `supabase/migrations/20261215000000_schema.sql` terbaru di Supabase SQL Editor.
+2. Salin `.env.test.example` menjadi `.env.test`, isi URL/anon + `TS03_STAFF_EMAIL`/`TS03_STAFF_PASSWORD` akun staf demo. Isi `SUPABASE_SERVICE_ROLE_KEY` lokal bila ingin langkah sistem `MENUNGGU → KONFIRMASI` ikut teruji otomatis.
+3. Jalankan `npm run test:transitions` sampai `SEMUA UJI LULUS`.
+
 ## 2026-12-15 — TS-02 · Task 4: reset demo, uji RLS, dan dokumentasi skema (selesai)
 
 **File:** `supabase/seed/reset-demo.sql`, `docs/schema.md` (baru), `docs/SETUP-SUPABASE.md`, `docs/PROGRESS.md`
