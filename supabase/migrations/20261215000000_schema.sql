@@ -1131,7 +1131,7 @@ returns table (
   queue_number integer,
   display_number text,
   groups_in_front integer,
-  position integer,
+  position_number integer,
   estimate_minutes integer,
   active_tables integer,
   dine_in_minutes integer,
