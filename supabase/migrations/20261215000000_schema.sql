@@ -1113,3 +1113,289 @@ grant execute on function public.seat_customer(uuid) to service_role;
 grant execute on function public.skip_customer(uuid) to service_role;
 grant execute on function public.finish_customer(uuid) to service_role;
 
+
+-- ============================================================
+-- 10. Posisi, estimasi, dan job penjadwal (TS-04)
+-- ============================================================
+
+-- Posisi & estimasi satu antrean.
+-- Hanya pemilik antrean, staf restorannya, atau service_role (job/uji lokal).
+-- groups_in_front = antrean aktif (MENUNGGU/KONFIRMASI/TERKONFIRMASI/DIPANGGIL)
+-- yang dibuat lebih dulu pada tanggal yang sama.
+-- estimate = ceil(groups_in_front / active_tables) * dine_in_minutes, dengan
+-- integer arithmetic; 0 bila tidak ada grup di depan atau antrean sudah lewat.
+create or replace function public.get_queue_info(p_entry_id uuid)
+returns table (
+  entry_id uuid,
+  status public.queue_status,
+  queue_number integer,
+  display_number text,
+  groups_in_front integer,
+  position integer,
+  estimate_minutes integer,
+  active_tables integer,
+  dine_in_minutes integer,
+  confirm_deadline_at timestamptz,
+  arrive_deadline_at timestamptz
+)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_entry public.queue_entries;
+  v_config public.app_config;
+  v_in_front integer := 0;
+  v_position integer := 0;
+  v_estimate integer := 0;
+begin
+  select * into v_entry
+  from public.queue_entries
+  where id = p_entry_id;
+
+  if v_entry.id is null then
+    raise exception 'Antrean tidak ditemukan' using errcode = '42501';
+  end if;
+
+  if not (
+    auth.role() = 'service_role'
+    or (v_uid is not null and (v_uid = v_entry.owner_id or public.is_staff_of(v_entry.restaurant_id)))
+  ) then
+    raise exception 'Antrean bukan milik kamu' using errcode = '42501';
+  end if;
+
+  select * into v_config
+  from public.app_config
+  where restaurant_id = v_entry.restaurant_id;
+
+  if v_config.restaurant_id is null then
+    raise exception 'Konfigurasi restoran belum ada';
+  end if;
+
+  select count(*) into v_in_front
+  from public.queue_entries a
+  where a.restaurant_id = v_entry.restaurant_id
+    and a.queue_date = v_entry.queue_date
+    and a.status in ('MENUNGGU', 'KONFIRMASI', 'TERKONFIRMASI', 'DIPANGGIL')
+    and (a.created_at, a.queue_number) < (v_entry.created_at, v_entry.queue_number);
+
+  if v_entry.status in ('MENUNGGU', 'KONFIRMASI', 'TERKONFIRMASI', 'DIPANGGIL') then
+    v_position := v_in_front + 1;
+    if v_in_front > 0 then
+      v_estimate := ((v_in_front + v_config.active_tables - 1) / v_config.active_tables) * v_config.dine_in_minutes;
+    end if;
+  end if;
+
+  return query
+  select
+    v_entry.id,
+    v_entry.status,
+    v_entry.queue_number,
+    'A-' || (100 + v_entry.queue_number),
+    v_in_front,
+    v_position,
+    v_estimate,
+    v_config.active_tables,
+    v_config.dine_in_minutes,
+    v_entry.confirm_deadline_at,
+    v_entry.arrive_deadline_at;
+end;
+$$;
+
+-- Ringkasan landing untuk restoran MVP (salted): total antrean aktif hari ini
+-- dan estimasi tunggu bagi pendaftar baru (semua antrean aktif ada di depannya).
+create or replace function public.get_queue_summary()
+returns table (
+  restaurant_id uuid,
+  total_active integer,
+  total_menunggu integer,
+  total_konfirmasi integer,
+  estimate_minutes integer,
+  active_tables integer,
+  dine_in_minutes integer,
+  near_turn_minutes integer
+)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_restaurant public.restaurants;
+  v_config public.app_config;
+  v_today date := (now() at time zone 'Asia/Jakarta')::date;
+  v_active integer := 0;
+  v_menunggu integer := 0;
+  v_konfirmasi integer := 0;
+  v_estimate integer := 0;
+begin
+  select * into v_restaurant
+  from public.restaurants
+  where slug = 'salted' and is_active;
+
+  if v_restaurant.id is null then
+    select * into v_restaurant
+    from public.restaurants
+    where is_active
+    order by created_at
+    limit 1;
+  end if;
+
+  if v_restaurant.id is null then
+    return query select null::uuid, 0, 0, 0, 0, 0, 0, 0;
+    return;
+  end if;
+
+  select * into v_config
+  from public.app_config
+  where restaurant_id = v_restaurant.id;
+
+  if v_config.restaurant_id is null then
+    v_config.active_tables := 6;
+    v_config.dine_in_minutes := 45;
+    v_config.near_turn_minutes := 10;
+  end if;
+
+  select count(*) into v_active
+  from public.queue_entries
+  where restaurant_id = v_restaurant.id
+    and queue_date = v_today
+    and status in ('MENUNGGU', 'KONFIRMASI', 'TERKONFIRMASI', 'DIPANGGIL');
+
+  select count(*) into v_menunggu
+  from public.queue_entries
+  where restaurant_id = v_restaurant.id
+    and queue_date = v_today
+    and status = 'MENUNGGU';
+
+  select count(*) into v_konfirmasi
+  from public.queue_entries
+  where restaurant_id = v_restaurant.id
+    and queue_date = v_today
+    and status = 'KONFIRMASI';
+
+  if v_active > 0 then
+    v_estimate := ((v_active + v_config.active_tables - 1) / v_config.active_tables) * v_config.dine_in_minutes;
+  end if;
+
+  return query
+  select
+    v_restaurant.id,
+    v_active,
+    v_menunggu,
+    v_konfirmasi,
+    v_estimate,
+    v_config.active_tables,
+    v_config.dine_in_minutes,
+    v_config.near_turn_minutes;
+end;
+$$;
+
+-- Job 1: tandai giliran mendekati.
+-- MENUNGGU -> KONFIRMASI hanya bila estimasi <= near_turn_minutes.
+-- Trigger mengisi confirm_deadline_at (konteks job tanpa JWT = sistem).
+create or replace function public.job_mark_near_turn()
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_count integer := 0;
+begin
+  with ranked as (
+    select
+      q.id,
+      c.active_tables,
+      c.dine_in_minutes,
+      c.near_turn_minutes,
+      (
+        select count(*)
+        from public.queue_entries a
+        where a.restaurant_id = q.restaurant_id
+          and a.queue_date = q.queue_date
+          and a.status in ('MENUNGGU', 'KONFIRMASI', 'TERKONFIRMASI', 'DIPANGGIL')
+          and (a.created_at, a.queue_number) < (q.created_at, q.queue_number)
+      ) as in_front
+    from public.queue_entries q
+    join public.app_config c on c.restaurant_id = q.restaurant_id
+    where q.status = 'MENUNGGU'
+  ),
+  eligible as (
+    select id
+    from ranked
+    where (
+      case
+        when in_front = 0 then 0
+        else ((in_front + active_tables - 1) / active_tables) * dine_in_minutes
+      end
+    ) <= near_turn_minutes
+  )
+  update public.queue_entries q
+  set status = 'KONFIRMASI'
+  from eligible e
+  where q.id = e.id;
+
+  get diagnostics v_count = row_count;
+  return v_count;
+end;
+$$;
+
+-- Job 2: batalkan otomatis bila tenggat konfirmasi lewat.
+create or replace function public.job_cancel_expired()
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_count integer := 0;
+begin
+  update public.queue_entries
+  set status = 'DIBATALKAN_OTOMATIS'
+  where status = 'KONFIRMASI'
+    and confirm_deadline_at is not null
+    and confirm_deadline_at < now();
+
+  get diagnostics v_count = row_count;
+  return v_count;
+end;
+$$;
+
+-- Izin eksekusi TS-04.
+revoke execute on function public.get_queue_info(uuid) from public, anon;
+grant execute on function public.get_queue_info(uuid) to authenticated;
+grant execute on function public.get_queue_info(uuid) to service_role;
+
+revoke execute on function public.get_queue_summary() from public;
+grant execute on function public.get_queue_summary() to anon, authenticated, service_role;
+
+revoke execute on function public.job_mark_near_turn() from public, anon, authenticated;
+revoke execute on function public.job_cancel_expired() from public, anon, authenticated;
+grant execute on function public.job_mark_near_turn() to service_role;
+grant execute on function public.job_cancel_expired() to service_role;
+
+-- Jadwalkan kedua job tiap 60 detik bila pg_cron tersedia.
+-- Dibungkus exception agar migrasi tidak gagal total di project yang
+-- ekstensinya belum diaktifkan; fungsi job tetap bisa dipanggil manual:
+--   select public.job_mark_near_turn();
+--   select public.job_cancel_expired();
+do $do$
+begin
+  create extension if not exists pg_cron;
+
+  perform cron.schedule(
+    'antre_mark_near_turn',
+    '* * * * *',
+    $job$select public.job_mark_near_turn();$job$
+  );
+
+  perform cron.schedule(
+    'antre_cancel_expired',
+    '* * * * *',
+    $job$select public.job_cancel_expired();$job$
+  );
+exception when others then
+  raise notice 'pg_cron belum aktif: % (%) — aktifkan ekstensi pg_cron lalu jalankan ulang blok jadwal.', sqlstate, sqlerrm;
+end
+$do$;
