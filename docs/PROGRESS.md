@@ -32,7 +32,11 @@ Progres: **4 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04).
   - [x] Task 3: job tiap 60 detik `MENUNGGU → KONFIRMASI` saat estimasi ≤ `near_turn_minutes` — `job_mark_near_turn()` + pg_cron
   - [x] Task 4: job batal otomatis `KONFIRMASI → DIBATALKAN_OTOMATIS` — `job_cancel_expired()` + pg_cron
   - [x] Task 5: mode cepat + uji end-to-end + batasan README — cron terbukti: `KONFIRMASI` ±62 dtk, batal otomatis ±124 dtk (mode 2/1/2); `get_queue_summary()` anon PASS; config kembali normal 10/5/15
-- [ ] **US-01**
+- [ ] **US-01** — Landing dan pendaftaran antrean dalam 1 laman
+  - [x] Task 1: layout landing mobile-first `/r/salted` — logo, nama restoran, jumlah antrean & estimasi dari `get_queue_summary()`
+  - [ ] Task 2: formulir nama (wajib), stepper jumlah orang 1–10, WhatsApp `08xx`/`+62` + validasi
+  - [ ] Task 3: kalimat persetujuan WhatsApp + tombol utama "Gabung Antrean"
+  - [ ] Task 4: submit `join_queue`, simpan id di browser, redirect halaman Menu placeholder, refresh tetap ingat antrean
 - [ ] **US-02**
 - [ ] **US-12**
 - [ ] **US-13**
@@ -60,4 +64,5 @@ Progres: **4 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04).
 - Branch kerja TS-02: `story/TS-02-schema-seed` (dibuat dari TS-01, belum di-merge ke `main`).
 - Branch kerja TS-03: `story/TS-03-status-machine` (dibuat dari TS-02, belum di-merge ke `main`).
 - Branch kerja TS-04: `story/TS-04-scheduler-estimasi` (dibuat dari TS-03, belum di-merge ke `main`).
+- Branch kerja US-01: `story/US-01-landing-pendaftaran` (dibuat dari TS-04, belum di-merge ke `main`).
 - Story dianggap selesai (dicentang) setelah semua task-nya lulus uji.

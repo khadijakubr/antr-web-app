@@ -2,6 +2,28 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-16 — US-01 · Task 1: layout landing & ringkasan antrean (selesai)
+
+**File:** `src/pages/customer/CustomerPage.jsx`, `src/components/SaltedLogo.jsx` (baru), `src/lib/summary.js` (baru), `src/index.css`, `tests/summary.test.mjs` (baru), `package.json`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Ganti placeholder `/r/salted` menjadi layout landing mobile-first mengikuti desain HiFi: header logo + nama `salted`, logo besar dengan titik hijau, kartu ringkasan putih berisi "Waktu estimasi" dan "Jumlah antrian".
+- Tambah token warna brand navy/bg/muted di Tailwind (`@theme`) agar konsisten dengan layar berikutnya.
+- Data ringkasan diambil dari RPC `get_queue_summary()` lewat `fetchQueueSummary()`; hasil dinormalisasi (`total_active`, `estimate_minutes`) dan estimasi ditampilkan format durasi (`40:00`).
+- Ada state memuat (skeleton), pesan error + tombol "Coba lagi" bila RPC gagal atau Supabase belum dikonfigurasi.
+- Tambah uji unit Node bawaan (`npm run test:unit`) untuk normalisasi, format estimasi, dan pemanggilan RPC.
+
+**Bukti verifikasi:**
+- `npm run lint` — bersih tanpa warning.
+- `npm run test:unit` — 8 PASS / 0 FAIL.
+- `npm run build` — sukses.
+- Data `get_queue_summary()` sebagai anon sudah diverifikasi membalas `total_active` dan `estimate_minutes`.
+
+**Cara uji:**
+1. Jalankan `npm run dev`, buka `http://localhost:5173/r/salted` di tampilan ponsel (390×844).
+2. Pastikan logo, nama Salted, kartu "Waktu estimasi" dan "Jumlah antrian" tampil di satu layar tanpa overflow horizontal.
+3. Nilai mengikuti data DB (`get_queue_summary()`); bila Supabase mati, muncul pesan error dan tombol "Coba lagi".
+
 ## 2026-12-15 — TS-04 · Penjadwal waktu & estimasi (selesai, terverifikasi end-to-end)
 
 **File:** `supabase/migrations/20261215000000_schema.sql`, `supabase/seed/fast-mode.sql` (baru), `README.md`, `docs/schema.md`, `docs/status-machine.md`, `docs/PROGRESS.md`

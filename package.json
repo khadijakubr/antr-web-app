@@ -8,6 +8,7 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
+    "test:unit": "node --test tests/*.test.mjs",
     "test:transitions": "node scripts/test-status-transitions.mjs"
   },
   "dependencies": {

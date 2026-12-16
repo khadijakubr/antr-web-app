@@ -1,5 +1,12 @@
 @import 'tailwindcss';
 
+@theme {
+  --color-brand-navy: #1b2559;
+  --color-brand-ink: #1b2559;
+  --color-brand-muted: #6f7b93;
+  --color-brand-bg: #f5f7fb;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
 }
