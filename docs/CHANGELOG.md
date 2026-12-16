@@ -2,6 +2,32 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-16 — US-13 · Task 2: chip ringkasan dashboard staf (selesai)
+
+**File:** `src/lib/staffDashboard.js` (baru), `src/components/staff/StaffSummaryChips.jsx` (baru), `tests/staffDashboard.test.mjs` (baru), `src/pages/staff/StaffQueuePage.jsx`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Tiga chip ringkasan berbentuk kartu putih di atas dashboard (grid 3 kolom di tablet):
+  - **Jumlah Antrean** — `total_active` dari `get_queue_summary()` (MENUNGGU/KONFIRMASI/TERKONFIRMASI/DIPANGGIL hari ini), ikon daftar, aksen navy.
+  - **Estimasi Tunggu** — `estimate_minutes` dari RPC yang sama, satuan "menit", ikon jam, aksen amber `#F5A623`.
+  - **Sedang Makan** — hitungan baris `queue_entries` status `SEDANG_MAKAN` hari ini (tanggal WIB `getJakartaDateString`), ikon cangkir, aksen teal `#26A69A`.
+- `fetchStaffOverview(client)` menjalankan `get_queue_summary`, lalu query `count` `queue_entries` dengan filter `restaurant_id`, `queue_date` hari ini WIB, `status = SEDANG_MAKAN` (dilindungi RLS staf).
+- `StaffSummaryChips`: skeleton saat memuat, angka `tabular-nums`, pesan error + tombol **Coba lagi** (memuat ulang).
+- `StaffQueuePage`: judul "Antrean", subjudul, chip ringkasan; placeholder tabel dipertahankan untuk Task 3.
+
+**Bukti verifikasi:**
+- `npm run lint` — bersih.
+- `npm run test:unit` — 51 PASS / 0 FAIL (4 uji baru: tanggal WIB, normalisasi, query, error).
+- `npm run build` — sukses.
+- Uji langsung Supabase (staf login): sebelum daftar `{totalActive:0, estimateMinutes:0, diningCount:0}`; setelah pelanggan uji daftar `{totalActive:1, estimateMinutes:45, diningCount:0}`; setelah `cancel_queue` kembali `0/0/0`.
+
+**Cara uji:**
+1. Login staf di `/staff/login`, buka `/staff` pada jendela tablet lanskap.
+2. Tiga chip tampil: Jumlah Antrean, Estimasi Tunggu (menit), Sedang Makan.
+3. Daftar antrean baru dari ponsel (atau tab lain) → kembali ke `/staff` / tekan Coba lagi setelah error; angka Jumlah Antrean naik dan estimasi menyesuaikan.
+4. Bila query gagal (mis. jaringan putus), muncul kotak error merah + **Coba lagi**.
+5. Catatan: pembaruan chip tanpa refresh menyusul bersama tabel real-time di Task 3.
+
 ## 2026-12-16 — US-13 · Task 1: layout tablet lanskap dashboard staf (selesai)
 
 **File:** `src/pages/staff/StaffDashboardLayout.jsx` (baru), `src/pages/staff/StaffQueuePage.jsx` (baru), `src/pages/staff/StaffHistoryPage.jsx` (baru), `src/components/staff/StaffSidebar.jsx` (baru), `src/components/staff/StaffTopbar.jsx` (baru), `src/components/staff/StaffDetailPanel.jsx` (baru), `src/lib/format.js`, `tests/format.test.mjs` (baru), `src/App.jsx`, `src/pages/staff/StaffPage.jsx` (dihapus), `docs/PROGRESS.md`
