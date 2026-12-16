@@ -2,6 +2,32 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-05 · Task 1: pop-up global konfirmasi kedatangan saat status KONFIRMASI (selesai)
+
+**File:** `src/lib/arrival.js`, `src/components/customer/ArrivalConfirmPopup.jsx`, `src/pages/customer/CustomerLayout.jsx`, `src/components/customer/QueueStatusCard.jsx`, `tests/arrival.test.mjs`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- `shouldShowArrivalPopup(info)` hanya bernilai true saat status `KONFIRMASI` dan `confirmDeadlineAt` dari server tersedia.
+- `ArrivalConfirmPopup` adalah dialog modal global berisi judul **"Giliran hampir tiba!"**, satu kalimat penjelasan, badge status + nomor antrean, hitung mundur dari `confirm_deadline_at`, tombol utama **Konfirmasi Kedatangan**, tombol **Batalkan antrean**, dan tombol tutup (X / Escape). Selama terbuka, scroll halaman dikunci dan fokus awal di tombol konfirmasi.
+- `CustomerLayout` mengangkat state `useQueueStatus` ke level layout dan membagikannya ke `QueueStatusCard`, sehingga pop-up dapat dirender di rute pelanggan mana pun tanpa langganan ganda.
+- Tombol konfirmasi/batal masih berupa callback kosong (`onConfirm`/`onCancel`) — fungsi server dikerjakan di Task 3–4. Tombol tutup baru menyembunyikan pop-up; sticky amber + hitung mundur sudah tetap berjalan (perilaku pengecilan penuh di Task 2).
+- `QueueStatusCard` kini menerima `queueState` dari layout, bukan membuat hook sendiri.
+
+**Bukti verifikasi:**
+- `npm run lint` bersih; `npm run test:unit` **81 PASS / 0 FAIL**; `npm run build` sukses.
+- Uji browser ponsel 390×844 dengan status server `KONFIRMASI` (`confirm_deadline_at` terisi):
+  - `/r/salted/menu`: pop-up muncul otomatis dalam **568 ms**, judul, penjelasan, badge `KONFIRMASI`, `#A-153`, tombol `Konfirmasi Kedatangan`, `Batalkan antrean`, dan tombol tutup tampil; timer `04:59` berjalan ke `04:58`; scroll terkunci; tanpa overflow (`390 = 390`).
+  - `/r/salted/pesanan`: pop-up muncul otomatis dalam **191 ms**, timer `04:58`, tombol sama.
+  - Klik tutup: pop-up hilang (0 ms), scroll pulih, sticky tetap `KONFIRMASI` dengan border amber `rgb(245, 166, 35)` dan teks `Konfirmasi dalam 04:58`, timer sticky berjalan ke `04:57`.
+  - Escape saat pop-up dibuka ulang menutup pop-up dalam **4 ms**; tidak ada exception.
+- Baris antrean uji sudah dibersihkan.
+
+**Cara uji manual:**
+1. Daftar/masuk sebagai pelanggan, lalu ubah status antrean uji ke `KONFIRMASI` dengan `confirm_deadline_at` di server (atau tunggu scheduler).
+2. Buka `/r/salted/menu` → pop-up **"Giliran hampir tiba!"** muncul otomatis dengan hitung mundur 5 menit.
+3. Pindah ke `/r/salted/pesanan` → pop-up tetap muncul otomatis.
+4. Tekan X atau Escape → pop-up tertutup, sticky amber tetap menampilkan hitung mundur yang terus berjalan.
+
 ## 2026-12-17 — Perbaikan bug: sticky status & navbar bawah tampil tanpa refresh setelah daftar (selesai)
 
 **File:** `src/pages/customer/CustomerLayout.jsx`, `src/pages/customer/CustomerPage.jsx`, `docs/PROGRESS.md`

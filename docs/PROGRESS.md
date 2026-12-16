@@ -64,7 +64,11 @@ Progres: **11 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02,
   - [x] Task 2: tambah item dengan jumlah (stepper) dan catatan opsional lewat lembar tambah ke keranjang (foto, nama, deskripsi, harga, tombol dengan total) — `AddToCartSheet` + `cart.js` + `CartContext`; terverifikasi 390×844 (total Rp45.000 → Rp135.000 → Rp90.000, lembar tertutup 7 ms)
   - [x] Task 3: keranjang simpan isi di browser dan tampilkan jumlah item di navbar — `localStorage` `antre:cart:salted` + `readCart`/`saveCart`/`cartItemCount`; badge tab Pesanan tetap **3** setelah refresh (80 unit test PASS)
   - [x] Task 4: uji menambah item di ponsel — 390×844 (2 item, catatan, badge 4, refresh bertahan, sticky tetap, kartu terakhir di atas dock) + 360×640 (lembar bisa digulir, tombol total terjangkau), tanpa overflow; Habis tidak membuka lembar
-- [ ] **US-05**
+- [ ] **US-05** — Pop-up konfirmasi kedatangan (6 jam)
+  - [x] Task 1: komponen pop-up global di layout yang muncul otomatis saat status KONFIRMASI di halaman mana pun (judul "Giliran hampir tiba!", penjelasan, hitung mundur dari `confirm_deadline_at`, tombol Konfirmasi Kedatangan, Batalkan antrean, dan tutup) — `ArrivalConfirmPopup` + `arrival.js`; muncul di Menu (568 ms) dan Pesanan (191 ms), 390×844 tanpa overflow
+  - [ ] Task 2: hitung mundur 5 menit dari `confirm_deadline_at`; tombol tutup mengecilkan pop-up ke sticky amber tanpa menghentikan hitung mundur
+  - [ ] Task 3: tombol konfirmasi memanggil `confirm_arrival`: KONFIRMASI → TERKONFIRMASI; sticky biru dan tombol batal hilang
+  - [ ] Task 4: hubungkan tombol batal (dialog US-06) dan tangani DIBATALKAN_OTOMATIS saat waktu habis
 - [ ] **US-06**
 - [ ] **US-07**
 - [ ] **US-16**

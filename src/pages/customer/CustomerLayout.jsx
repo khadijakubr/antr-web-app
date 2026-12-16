@@ -1,8 +1,11 @@
 import { useCallback, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
+import ArrivalConfirmPopup from '../../components/customer/ArrivalConfirmPopup.jsx'
 import CustomerBottomNav from '../../components/customer/CustomerBottomNav.jsx'
 import QueueStatusCard from '../../components/customer/QueueStatusCard.jsx'
 import { CartProvider } from '../../context/CartContext.jsx'
+import { useQueueStatus } from '../../hooks/useQueueStatus.js'
+import { shouldShowArrivalPopup } from '../../lib/arrival.js'
 import { clearQueueEntryId, readQueueEntryId } from '../../lib/queue.js'
 
 // Layout global semua halaman pelanggan: kartu status + navbar bawah.
@@ -22,6 +25,9 @@ function CustomerLayout() {
     if (id) setEntryId(String(id))
   }, [])
 
+  const queueState = useQueueStatus(entryId, handleQueueEnded)
+  const showArrivalPopup = Boolean(entryId) && shouldShowArrivalPopup(queueState.info)
+
   const showDock =
     Boolean(entryId) && location.pathname !== '/r/salted/status'
 
@@ -33,13 +39,14 @@ function CustomerLayout() {
         {showDock && (
           <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[430px] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             <div className="pointer-events-auto space-y-2">
-              <QueueStatusCard
-                entryId={entryId}
-                onEnded={handleQueueEnded}
-              />
+              <QueueStatusCard entryId={entryId} queueState={queueState} />
               <CustomerBottomNav />
             </div>
           </div>
+        )}
+
+        {showArrivalPopup && (
+          <ArrivalConfirmPopup info={queueState.info} />
         )}
       </div>
     </CartProvider>

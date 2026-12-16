@@ -1,13 +1,12 @@
 import { useNavigate } from 'react-router'
-import { useQueueStatus } from '../../hooks/useQueueStatus.js'
 import { getQueueStatusMeta } from '../../lib/queueStatus.js'
 import { formatEstimateMinutes } from '../../lib/summary.js'
 import Countdown from '../Countdown.jsx'
 
 // Kartu mengambang di atas navbar. Ketuk untuk membuka halaman status.
-function QueueStatusCard({ entryId, onEnded = () => {} }) {
+function QueueStatusCard({ entryId, queueState }) {
   const navigate = useNavigate()
-  const { info, status, errorMessage, retry } = useQueueStatus(entryId, onEnded)
+  const { info, status, errorMessage, retry } = queueState
 
   if (!entryId || status === 'idle' || status === 'ended') return null
 
