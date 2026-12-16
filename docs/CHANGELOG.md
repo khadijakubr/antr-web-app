@@ -2,6 +2,35 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-08 · Task 3: keranjang tersimpan di browser + jumlah item di navbar (selesai)
+
+**File:** `src/lib/cart.js`, `src/context/CartContext.jsx`, `src/components/customer/CustomerBottomNav.jsx`, `tests/cart.test.mjs`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- `CART_STORAGE_KEY = 'antre:cart:salted'`; `saveCart` menyimpan JSON baris keranjang ke `localStorage` (menghapus kunci saat kosong) dan `readCart` membaca ulang dengan aman — data rusak/baris tidak valid dibuang, bukan membuat aplikasi error.
+- `cartItemCount` menjumlahkan kuantitas semua baris untuk badge navbar.
+- `CartProvider` membaca keranjang dari browser saat mount dan menyimpannya setiap isi berubah, sehingga keranjang bertahan setelah refresh.
+- Navbar: tab **Pesanan** menampilkan badge jumlah item (mis. `3`) saat keranjang berisi; badge menyesuaikan warna tab aktif/nonaktif dan `aria-label` menyebut jumlah item. Angka di atas 99 ditampilkan `99+`.
+- Tidak ada perubahan pada lembar tambah maupun halaman Menu dari Task 1–2.
+
+**Bukti verifikasi:**
+- Unit test `npm run test:unit`: **80 PASS / 0 FAIL**; `npm run lint` bersih; `npm run build` sukses.
+- Uji browser ponsel 390×844:
+  - Awal: tidak ada badge keranjang.
+  - Tambah **2 × Kouign-Amann** (catatan `Bungkus terpisah`) → badge **2**; `localStorage['antre:cart:salted']` berisi 1 baris dengan `quantity: 2` dan catatan tersimpan.
+  - Tambah **1 × Iced Americano** → badge **3** dalam **1 ms**; storage berisi 2 baris.
+  - Refresh halaman `/r/salted/menu` → badge tetap **3** dan sticky status tetap tampil.
+  - Pindah ke tab **Pesanan** → badge tetap **3**, `aria-label` tab `Pesanan, 3 item di keranjang`, tanpa overflow horizontal (`390 = 390`).
+- Baris uji sudah dibersihkan.
+
+**Cara uji manual:**
+1. Di `/r/salted/menu`, tambah item lewat lembar tambah (mis. 2 × Kouign-Amann).
+2. Pastikan badge angka **2** muncul di tab **Pesanan** navbar.
+3. Tambah item lain, mis. 1 × Iced Americano → badge menjadi **3**.
+4. Refresh halaman → badge tetap **3** (keranjang tersimpan di browser).
+5. Pindah ke tab **Pesanan** lalu kembali ke **Menu** → badge tetap tampil.
+6. Buka DevTools → Application → Local Storage → `antre:cart:salted` berisi JSON item, jumlah, dan catatan.
+
 ## 2026-12-17 — US-08 · Task 2: lembar tambah ke keranjang dengan stepper dan catatan (selesai)
 
 **File:** `src/lib/cart.js` (baru), `tests/cart.test.mjs` (baru), `src/components/customer/AddToCartSheet.jsx` (baru), `src/context/CartContext.jsx` (baru), `src/context/cartContext.js` (baru), `src/hooks/useCart.js` (baru), `src/pages/customer/MenuPage.jsx`, `src/pages/customer/CustomerLayout.jsx`, `docs/PROGRESS.md`

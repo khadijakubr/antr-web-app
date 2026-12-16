@@ -62,6 +62,7 @@ Progres: **10 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02,
 - [ ] **US-08** — Melihat menu dan menambahkan item ke keranjang (4 jam)
   - [x] Task 1: halaman Menu dari data seed dengan navbar dua tab (Menu dan Pesanan), termasuk penanda item Habis (tidak dapat ditambahkan) — `menu.js` + `MenuPage` (8 item, Almond Croissant Habis nonaktif, tanpa overflow di 390 px)
   - [x] Task 2: tambah item dengan jumlah (stepper) dan catatan opsional lewat lembar tambah ke keranjang (foto, nama, deskripsi, harga, tombol dengan total) — `AddToCartSheet` + `cart.js` + `CartContext`; terverifikasi 390×844 (total Rp45.000 → Rp135.000 → Rp90.000, lembar tertutup 7 ms)
+  - [x] Task 3: keranjang simpan isi di browser dan tampilkan jumlah item di navbar — `localStorage` `antre:cart:salted` + `readCart`/`saveCart`/`cartItemCount`; badge tab Pesanan tetap **3** setelah refresh (80 unit test PASS)
 - [ ] **US-05**
 - [ ] **US-06**
 - [ ] **US-07**

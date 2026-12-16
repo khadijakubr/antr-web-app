@@ -1,7 +1,50 @@
 // Aturan keranjang pelanggan yang dipakai bersama oleh UI dan penyimpanan.
 
+export const CART_STORAGE_KEY = 'antre:cart:salted'
 export const MIN_ITEM_QUANTITY = 1
 export const MAX_ITEM_QUANTITY = 30
+
+function defaultStorage() {
+  try {
+    return globalThis.localStorage ?? null
+  } catch {
+    return null
+  }
+}
+
+function normalizeStoredLine(value) {
+  if (!value || typeof value !== 'object') return null
+
+  const menuItemId = typeof value.menuItemId === 'string' ? value.menuItemId.trim() : ''
+  const name = typeof value.name === 'string' ? value.name.trim() : ''
+  const price = Number(value.price)
+  const quantity = Number(value.quantity)
+
+  if (
+    !menuItemId ||
+    !name ||
+    !Number.isFinite(price) ||
+    price < 0 ||
+    !Number.isInteger(quantity) ||
+    quantity < MIN_ITEM_QUANTITY ||
+    quantity > MAX_ITEM_QUANTITY
+  ) {
+    return null
+  }
+
+  return {
+    menuItemId,
+    name,
+    price: Math.trunc(price),
+    imageUrl:
+      typeof value.imageUrl === 'string' && value.imageUrl.trim()
+        ? value.imageUrl
+        : null,
+    category: typeof value.category === 'string' ? value.category : '',
+    quantity,
+    note: typeof value.note === 'string' ? value.note.trim() : '',
+  }
+}
 
 export function stepQuantity(current, delta) {
   const value = Number(current)
@@ -40,5 +83,53 @@ export function createCartLine(item, quantity, note = '') {
     category: item.category ?? '',
     quantity: qty,
     note: String(note ?? '').trim(),
+  }
+}
+
+export function cartItemCount(items = []) {
+  if (!Array.isArray(items)) return 0
+  return items.reduce((total, line) => {
+    const quantity = Number(line?.quantity)
+    if (!Number.isFinite(quantity) || quantity <= 0) return total
+    return total + Math.trunc(quantity)
+  }, 0)
+}
+
+export function readCart(storage = defaultStorage()) {
+  if (!storage) return []
+
+  let raw
+  try {
+    raw = storage.getItem(CART_STORAGE_KEY)
+  } catch {
+    return []
+  }
+  if (!raw) return []
+
+  try {
+    const parsed = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed.map(normalizeStoredLine).filter(Boolean)
+  } catch {
+    return []
+  }
+}
+
+export function saveCart(items = [], storage = defaultStorage()) {
+  if (!storage) return false
+
+  const clean = (Array.isArray(items) ? items : [])
+    .map(normalizeStoredLine)
+    .filter(Boolean)
+
+  try {
+    if (clean.length === 0) {
+      storage.removeItem(CART_STORAGE_KEY)
+    } else {
+      storage.setItem(CART_STORAGE_KEY, JSON.stringify(clean))
+    }
+    return true
+  } catch {
+    return false
   }
 }
