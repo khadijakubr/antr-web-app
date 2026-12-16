@@ -79,6 +79,24 @@ function PlusIcon() {
   )
 }
 
+function ShieldCheckIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-5 w-5"
+    >
+      <path d="M12 3 5 6v5.2c0 4.3 2.8 7.9 7 9.8 4.2-1.9 7-5.5 7-9.8V6l-7-3Z" />
+      <path d="m9 12 2 2 4-4.5" />
+    </svg>
+  )
+}
+
 function FieldError({ id, message }) {
   if (!message) return null
   return (
@@ -259,6 +277,16 @@ function RegistrationForm({ formId = 'registration-form', onSubmit = () => {} })
         </div>
         <FieldError id="guest-phone-error" message={errors.phone} />
       </div>
+
+      <p className="flex items-start gap-2.5 text-[13px] leading-relaxed text-brand-muted">
+        <span className="mt-0.5 shrink-0 text-emerald-700">
+          <ShieldCheckIcon />
+        </span>
+        <span>
+          Kami hanya memakai nomor ini untuk memberi tahu giliranmu tiba. Tanpa
+          pesan spam.
+        </span>
+      </p>
     </form>
   )
 }

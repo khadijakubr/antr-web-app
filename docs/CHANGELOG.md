@@ -2,6 +2,25 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-16 — US-01 · Task 3: persetujuan WhatsApp & tombol gabung (selesai)
+
+**File:** `src/components/RegistrationForm.jsx`, `src/pages/customer/CustomerPage.jsx`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Tambah kalimat persetujuan di bawah field WhatsApp dengan ikon perisai centang: "Kami hanya memakai nomor ini untuk memberi tahu giliranmu tiba. Tanpa pesan spam." (di atas tombol).
+- Tambah satu tombol utama full-width navy **"Gabung Antrean"** + ikon panah kanan di bawah kartu form, terhubung ke form lewat `form="registration-form"` dan `type="submit"`.
+- Klik tombol saat ada input salah akan memunculkan pesan error; saat valid belum memanggil server (submit `join_queue` menyusul Task 4).
+
+**Bukti verifikasi:**
+- `npm run lint` — bersih.
+- `npm run test:unit` — 17 PASS / 0 FAIL.
+- `npm run build` — sukses.
+
+**Cara uji:**
+1. Buka `/r/salted` di ponsel; kalimat persetujuan tampil di dalam kartu form, tombol **Gabung Antrean** di bawahnya.
+2. Kosongkan nama lalu klik tombol → muncul error "Nama wajib diisi".
+3. Isi data valid lalu klik tombol → belum ada navigasi (menunggu Task 4), tetapi tidak ada error validasi.
+
 ## 2026-12-16 — US-01 · Task 2: formulir & validasi pendaftaran (selesai)
 
 **File:** `src/components/RegistrationForm.jsx` (baru), `src/lib/validation.js` (baru), `src/pages/customer/CustomerPage.jsx`, `tests/validation.test.mjs` (baru), `docs/PROGRESS.md`

@@ -42,6 +42,24 @@ function PeopleIcon() {
   )
 }
 
+function ArrowRightIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-5 w-5"
+    >
+      <path d="M5 12h14" />
+      <path d="m13 6 6 6-6 6" />
+    </svg>
+  )
+}
+
 function UserIcon() {
   return (
     <svg
@@ -176,6 +194,15 @@ function CustomerPage() {
         </section>
 
         <RegistrationForm />
+
+        <button
+          type="submit"
+          form="registration-form"
+          className="mt-6 flex h-14 w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl bg-brand-navy px-5 text-base font-semibold text-white shadow-[0_12px_24px_rgba(27,37,89,0.25)] transition hover:bg-brand-navy/95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.99]"
+        >
+          Gabung Antrean
+          <ArrowRightIcon />
+        </button>
       </div>
     </main>
   )

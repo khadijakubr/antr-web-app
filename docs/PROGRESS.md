@@ -35,7 +35,7 @@ Progres: **4 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04).
 - [ ] **US-01** — Landing dan pendaftaran antrean dalam 1 laman
   - [x] Task 1: layout landing mobile-first `/r/salted` — logo, nama restoran, jumlah antrean & estimasi dari `get_queue_summary()`
   - [x] Task 2: formulir nama (wajib), stepper jumlah orang 1–10, WhatsApp `08xx`/`+62` + validasi — `RegistrationForm` + `validation.js` + unit test
-  - [ ] Task 3: kalimat persetujuan WhatsApp + tombol utama "Gabung Antrean"
+  - [x] Task 3: kalimat persetujuan WhatsApp + tombol utama "Gabung Antrean" — tombol submit terhubung ke form `registration-form`
   - [ ] Task 4: submit `join_queue`, simpan id di browser, redirect halaman Menu placeholder, refresh tetap ingat antrean
 - [ ] **US-02**
 - [ ] **US-12**
