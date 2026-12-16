@@ -2,6 +2,31 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-16 — US-02 · Task 3: posisi/estimasi atau hitung mundur dari tenggat server (selesai)
+
+**File:** `src/lib/countdown.js` (baru), `tests/countdown.test.mjs` (baru), `src/components/Countdown.jsx` (baru), `src/lib/queue.js`, `tests/queue.test.mjs`, `src/components/customer/QueueStatusCard.jsx`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- `normalizeQueueInfo` kini ikut membawa `confirmDeadlineAt` dan `arriveDeadlineAt` dari `get_queue_info`.
+- Komponen reusable `Countdown`: menerima `deadline` (timestamp ISO dari server), menghitung sisa waktu tiap detik, menampilkan `mm:ss`, berhenti di `00:00` (aria-label "Waktu habis"). Props opsional `expiredLabel` dan `className`.
+- Helper murni `getRemainingMs` + `formatCountdown` (dibulatkan ke atas, aman untuk nilai kosong/tidak valid).
+- Kartu mengambang:
+  - `MENUNGGU` / `TERKONFIRMASI` / lainnya → **posisi + estimasi** ("X antrean di depan · mm:ss").
+  - `KONFIRMASI` → "Konfirmasi dalam mm:ss" dari `confirm_deadline_at`.
+  - `DIPANGGIL` → "Datang dalam mm:ss" dari `arrive_deadline_at`.
+
+**Bukti verifikasi:**
+- `npm run lint` — bersih.
+- `npm run test:unit` — 33 PASS / 0 FAIL (3 uji countdown baru).
+- `npm run build` — sukses.
+
+**Cara uji:**
+1. Daftar → di `/r/salted/menu` kartu mengambang menampilkan posisi & estimasi.
+2. SQL Editor: `update public.queue_entries set status = 'KONFIRMASI' where id = '<id>';` → refresh → kartu menampilkan "Konfirmasi dalam 04:xx" dan turun tiap detik. Trigger server mengisi `confirm_deadline_at = now() + confirm_minutes`.
+3. Biarkan lewat 5 menit (atau percepat `confirm_minutes` di `app_config`) → hitung mundur mencapai `00:00`.
+4. `DIPANGGIL` (lewat alur staf) → kartu menampilkan "Datang dalam mm:ss" dari `arrive_deadline_at`.
+5. Catatan: hitung mundur memakai jam perangkat untuk mengukur selisih terhadap timestamp server; jam perangkat yang sangat meleset akan menggeser tampilan (validasi tetap di server).
+
 ## 2026-12-16 — US-02 · Task 2: empat varian warna status (selesai)
 
 **File:** `src/lib/queueStatus.js` (baru), `tests/queueStatus.test.mjs` (baru), `src/components/customer/QueueStatusCard.jsx`, `src/pages/customer/MenuPage.jsx`, `docs/PROGRESS.md`

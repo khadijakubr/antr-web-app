@@ -3,6 +3,7 @@ import { fetchQueueInfo } from '../../lib/queue.js'
 import { getQueueStatusMeta } from '../../lib/queueStatus.js'
 import { supabase } from '../../lib/supabase.js'
 import { formatEstimateMinutes } from '../../lib/summary.js'
+import Countdown from '../Countdown.jsx'
 
 // Kartu mengambang di atas navbar. Tampil hanya bila ada antrean tersimpan.
 function QueueStatusCard({ entryId }) {
@@ -66,6 +67,10 @@ function QueueStatusCard({ entryId }) {
   }
 
   const meta = getQueueStatusMeta(info.status)
+  const showConfirmCountdown =
+    info.status === 'KONFIRMASI' && Boolean(info.confirmDeadlineAt)
+  const showArriveCountdown =
+    info.status === 'DIPANGGIL' && Boolean(info.arriveDeadlineAt)
 
   return (
     <section
@@ -87,12 +92,41 @@ function QueueStatusCard({ entryId }) {
             />
             {meta.label}
           </span>
-          <p className="mt-1.5 truncate text-xs font-medium text-brand-muted">
-            {info.groupsInFront === 0
-              ? 'Urutan terdepan'
-              : `${info.groupsInFront} antrean di depan`}{' '}
-            · {formatEstimateMinutes(info.estimateMinutes)}
-          </p>
+
+          {showConfirmCountdown && (
+            <p
+              className="mt-1.5 truncate text-xs font-semibold"
+              style={{ color: meta.color }}
+            >
+              Konfirmasi dalam{' '}
+              <Countdown
+                deadline={info.confirmDeadlineAt}
+                className="font-bold"
+              />
+            </p>
+          )}
+
+          {showArriveCountdown && (
+            <p
+              className="mt-1.5 truncate text-xs font-semibold"
+              style={{ color: meta.color }}
+            >
+              Datang dalam{' '}
+              <Countdown
+                deadline={info.arriveDeadlineAt}
+                className="font-bold"
+              />
+            </p>
+          )}
+
+          {!showConfirmCountdown && !showArriveCountdown && (
+            <p className="mt-1.5 truncate text-xs font-medium text-brand-muted">
+              {info.groupsInFront === 0
+                ? 'Urutan terdepan'
+                : `${info.groupsInFront} antrean di depan`}{' '}
+              · {formatEstimateMinutes(info.estimateMinutes)}
+            </p>
+          )}
         </div>
         <p className="shrink-0 text-2xl font-extrabold tracking-tight text-brand-navy">
           #{info.displayNumber}

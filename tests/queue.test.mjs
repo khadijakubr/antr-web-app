@@ -142,6 +142,8 @@ test('normalizeQueueInfo mengambil baris pertama dan mengubah nama field', () =>
         groups_in_front: 3,
         position_number: 4,
         estimate_minutes: 45,
+        confirm_deadline_at: '2026-12-16T10:05:00+00:00',
+        arrive_deadline_at: null,
       },
     ]),
     {
@@ -152,6 +154,8 @@ test('normalizeQueueInfo mengambil baris pertama dan mengubah nama field', () =>
       groupsInFront: 3,
       positionNumber: 4,
       estimateMinutes: 45,
+      confirmDeadlineAt: '2026-12-16T10:05:00+00:00',
+      arriveDeadlineAt: null,
     },
   )
 })

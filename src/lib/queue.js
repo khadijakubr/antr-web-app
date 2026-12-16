@@ -72,6 +72,8 @@ export function normalizeQueueInfo(data) {
     groupsInFront: Number(row.groups_in_front ?? 0),
     positionNumber: Number(row.position_number ?? 0),
     estimateMinutes: Number(row.estimate_minutes ?? 0),
+    confirmDeadlineAt: row.confirm_deadline_at ?? null,
+    arriveDeadlineAt: row.arrive_deadline_at ?? null,
   }
 }
 
