@@ -1,12 +1,20 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import ArrivalConfirmPopup from '../../components/customer/ArrivalConfirmPopup.jsx'
 import CustomerBottomNav from '../../components/customer/CustomerBottomNav.jsx'
 import QueueStatusCard from '../../components/customer/QueueStatusCard.jsx'
 import { CartProvider } from '../../context/CartContext.jsx'
 import { useQueueStatus } from '../../hooks/useQueueStatus.js'
-import { shouldShowArrivalPopup } from '../../lib/arrival.js'
-import { clearQueueEntryId, confirmArrival, readQueueEntryId } from '../../lib/queue.js'
+import {
+  getQueueEndedNotice,
+  shouldShowArrivalPopup,
+} from '../../lib/arrival.js'
+import {
+  cancelQueue,
+  clearQueueEntryId,
+  confirmArrival,
+  readQueueEntryId,
+} from '../../lib/queue.js'
 import { supabase } from '../../lib/supabase.js'
 
 // Layout global semua halaman pelanggan: kartu status + navbar bawah.
@@ -14,11 +22,19 @@ import { supabase } from '../../lib/supabase.js'
 function CustomerLayout() {
   const location = useLocation()
   const [entryId, setEntryId] = useState(() => readQueueEntryId())
+  const [queueNotice, setQueueNotice] = useState('')
 
-  const handleQueueEnded = useCallback(() => {
+  const handleQueueEnded = useCallback((endedStatus) => {
     clearQueueEntryId()
     setEntryId('')
+    setQueueNotice(getQueueEndedNotice(endedStatus))
   }, [])
+
+  useEffect(() => {
+    if (!queueNotice) return undefined
+    const timer = setTimeout(() => setQueueNotice(''), 5000)
+    return () => clearTimeout(timer)
+  }, [queueNotice])
 
   // Layout tetap terpasang saat pindah rute; halaman pendaftaran mengabari
   // layout lewat Outlet context agar dock langsung tampil tanpa refresh.
@@ -39,13 +55,21 @@ function CustomerLayout() {
     refresh()
   }, [entryId, refresh])
 
+  const handleCancelArrival = useCallback(async () => {
+    if (!entryId) throw new Error('ID antrean tidak ditemukan')
+    await cancelQueue(supabase, entryId)
+    handleQueueEnded('DIBATALKAN')
+  }, [entryId, handleQueueEnded])
+
   const showDock =
     Boolean(entryId) && location.pathname !== '/r/salted/status'
 
   return (
     <CartProvider>
       <div className={`min-h-screen bg-brand-bg ${showDock ? 'pb-44' : ''}`}>
-        <Outlet context={{ onQueueRegistered: handleQueueRegistered }} />
+        <Outlet
+          context={{ onQueueRegistered: handleQueueRegistered, queueState }}
+        />
 
         {showDock && (
           <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[430px] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
@@ -60,7 +84,18 @@ function CustomerLayout() {
           <ArrivalConfirmPopup
             info={queueState.info}
             onConfirm={handleConfirmArrival}
+            onCancel={handleCancelArrival}
           />
+        )}
+
+        {queueNotice && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="pointer-events-none fixed inset-x-0 top-4 z-50 mx-auto w-fit max-w-[calc(100vw-2rem)] rounded-full bg-brand-navy px-4 py-2.5 text-center text-xs font-semibold text-white shadow-[0_10px_24px_rgba(27,37,89,0.28)]"
+          >
+            {queueNotice}
+          </div>
         )}
       </div>
     </CartProvider>

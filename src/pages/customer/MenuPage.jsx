@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useOutletContext } from 'react-router'
 import CustomerHeader from '../../components/CustomerHeader.jsx'
 import AddToCartSheet from '../../components/customer/AddToCartSheet.jsx'
 import { useCart } from '../../hooks/useCart.js'
@@ -10,11 +10,6 @@ import {
   formatRupiah,
   groupMenuItems,
 } from '../../lib/menu.js'
-import {
-  fetchQueueInfo,
-  readQueueEntryId,
-  subscribeToQueueEntry,
-} from '../../lib/queue.js'
 import { getQueueStatusMeta } from '../../lib/queueStatus.js'
 import { supabase } from '../../lib/supabase.js'
 import { formatEstimateMinutes } from '../../lib/summary.js'
@@ -217,11 +212,14 @@ function MenuList({
 
 function MenuPage() {
   const { addItem } = useCart()
-  const [entryId] = useState(() => readQueueEntryId())
-  const [info, setInfo] = useState(null)
-  const [status, setStatus] = useState(entryId ? 'loading' : 'empty')
-  const [errorMessage, setErrorMessage] = useState('')
-  const [reloadKey, setReloadKey] = useState(0)
+  const outletContext = useOutletContext()
+  const queueState = outletContext?.queueState
+  const info = queueState?.info
+  const status =
+    !queueState || ['idle', 'ended'].includes(queueState.status)
+      ? 'empty'
+      : queueState.status
+  const errorMessage = queueState?.errorMessage || ''
   const [menuItems, setMenuItems] = useState([])
   const [menuStatus, setMenuStatus] = useState('loading')
   const [menuError, setMenuError] = useState('')
@@ -247,33 +245,6 @@ function MenuPage() {
       setCartNotice(error.message || 'Gagal menambah ke keranjang')
     }
   }
-
-  useEffect(() => {
-    if (!entryId) return undefined
-    let ignore = false
-
-    function load() {
-      fetchQueueInfo(supabase, entryId)
-        .then((data) => {
-          if (ignore) return
-          setInfo(data)
-          setStatus('ready')
-        })
-        .catch((error) => {
-          if (ignore) return
-          setErrorMessage(error.message || 'Gagal memuat antrean')
-          setStatus('error')
-        })
-    }
-
-    load()
-    const unsubscribe = subscribeToQueueEntry(supabase, entryId, load)
-
-    return () => {
-      ignore = true
-      unsubscribe()
-    }
-  }, [entryId, reloadKey])
 
   useEffect(() => {
     let ignore = false
@@ -342,11 +313,7 @@ function MenuPage() {
             <div className="mt-4 flex flex-wrap items-center gap-4">
               <button
                 type="button"
-                onClick={() => {
-                  setStatus('loading')
-                  setErrorMessage('')
-                  setReloadKey((key) => key + 1)
-                }}
+                onClick={() => queueState?.retry?.()}
                 className="font-semibold underline underline-offset-4"
               >
                 Coba lagi

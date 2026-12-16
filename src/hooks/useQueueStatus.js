@@ -40,7 +40,7 @@ export function useQueueStatus(entryId, onEnded) {
         if (isTerminalQueueStatus(data.status)) {
           clearQueueEntryId()
           setStatus('ended')
-          onEndedRef.current?.()
+          onEndedRef.current?.(data.status)
           return
         }
 

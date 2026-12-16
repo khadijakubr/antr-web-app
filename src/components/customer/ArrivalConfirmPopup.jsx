@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { getQueueStatusMeta } from '../../lib/queueStatus.js'
+import { lockBodyScroll } from '../../lib/scrollLock.js'
 import Countdown from '../Countdown.jsx'
+import CancelQueueDialog from './CancelQueueDialog.jsx'
 
 function CloseIcon() {
   return (
@@ -44,22 +46,25 @@ function ArrivalConfirmPopup({
 }) {
   const [dismissed, setDismissed] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [showCancelDialog, setShowCancelDialog] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
 
   useEffect(() => {
     if (dismissed) return undefined
 
     function handleKeyDown(event) {
-      if (event.key === 'Escape') setDismissed(true)
+      if (event.key === 'Escape' && !showCancelDialog) setDismissed(true)
     }
 
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
     document.addEventListener('keydown', handleKeyDown)
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
-      document.body.style.overflow = previousOverflow
     }
+  }, [dismissed, showCancelDialog])
+
+  useEffect(() => {
+    if (dismissed) return undefined
+    return lockBodyScroll()
   }, [dismissed])
 
   async function handleConfirm() {
@@ -79,8 +84,9 @@ function ArrivalConfirmPopup({
   const meta = getQueueStatusMeta(info.status)
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-brand-navy/45 px-4 py-6">
-      <section
+    <>
+      <div className="fixed inset-0 z-40 flex items-center justify-center bg-brand-navy/45 px-4 py-6">
+        <section
         role="dialog"
         aria-modal="true"
         aria-labelledby="arrival-confirm-title"
@@ -167,7 +173,10 @@ function ArrivalConfirmPopup({
           </button>
           <button
             type="button"
-            onClick={onCancel}
+            onClick={() => {
+              setErrorMessage('')
+              setShowCancelDialog(true)
+            }}
             disabled={submitting}
             className="flex h-12 w-full cursor-pointer items-center justify-center rounded-2xl bg-[#E53935] px-5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(229,57,53,0.2)] transition hover:bg-[#d32f2f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E53935] disabled:cursor-not-allowed disabled:opacity-60"
           >
@@ -178,8 +187,17 @@ function ArrivalConfirmPopup({
         <p className="mt-3 text-center text-[11px] font-medium leading-relaxed text-brand-muted">
           Tanpa konfirmasi, antrean akan dibatalkan otomatis.
         </p>
-      </section>
-    </div>
+        </section>
+      </div>
+
+      {showCancelDialog && (
+        <CancelQueueDialog
+          displayNumber={info.displayNumber}
+          onClose={() => setShowCancelDialog(false)}
+          onConfirm={onCancel}
+        />
+      )}
+    </>
   )
 }
 

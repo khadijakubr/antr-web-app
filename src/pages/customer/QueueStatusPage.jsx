@@ -378,19 +378,23 @@ function QueueStatusPage() {
                 <ChevronRightIcon />
               </Link>
 
-              <p id="cancel-queue-note" className="sr-only">
-                Pembatalan antrean belum berfungsi pada versi ini.
-              </p>
-              <button
-                type="button"
-                disabled
-                aria-describedby="cancel-queue-note"
-                title="Segera hadir"
-                className="mt-5 flex h-12 w-full cursor-not-allowed items-center justify-center gap-2 rounded-2xl border border-red-200 bg-red-50 px-5 text-sm font-semibold text-[#E53935]"
-              >
-                <CancelIcon />
-                Batalkan Antrean
-              </button>
+              {['MENUNGGU', 'KONFIRMASI'].includes(info.status) && (
+                <>
+                  <p id="cancel-queue-note" className="sr-only">
+                    Pembatalan antrean belum berfungsi pada versi ini.
+                  </p>
+                  <button
+                    type="button"
+                    disabled
+                    aria-describedby="cancel-queue-note"
+                    title="Segera hadir"
+                    className="mt-5 flex h-12 w-full cursor-not-allowed items-center justify-center gap-2 rounded-2xl border border-red-200 bg-red-50 px-5 text-sm font-semibold text-[#E53935]"
+                  >
+                    <CancelIcon />
+                    Batalkan Antrean
+                  </button>
+                </>
+              )}
             </>
           )}
         </div>

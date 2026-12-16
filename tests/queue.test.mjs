@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   QUEUE_STORAGE_KEY,
+  cancelQueue,
   clearQueueEntryId,
   confirmArrival,
   ensureAnonymousSession,
@@ -313,6 +314,39 @@ test('confirmArrival menolak input kosong dan meneruskan error server', async ()
   await assert.rejects(
     () => confirmArrival(emptyClient, 'entry-123'),
     /Server tidak mengembalikan data antrean/,
+  )
+})
+
+test('cancelQueue memanggil RPC cancel_queue dan mengembalikan pesan server', async () => {
+  const rpcCalls = []
+  const client = clientWithSession()
+  client.rpc = async (name, args) => {
+    rpcCalls.push({ name, args })
+    return { data: 'Antrean dibatalkan', error: null }
+  }
+
+  const message = await cancelQueue(client, 'entry-123')
+  assert.deepEqual(rpcCalls, [
+    { name: 'cancel_queue', args: { p_queue_entry_id: 'entry-123' } },
+  ])
+  assert.equal(message, 'Antrean dibatalkan')
+})
+
+test('cancelQueue menolak input kosong dan meneruskan error server', async () => {
+  await assert.rejects(() => cancelQueue(null, 'entry-123'), /Supabase belum dikonfigurasi/)
+  await assert.rejects(() => cancelQueue({ rpc() {} }, ''), /ID antrean tidak ditemukan/)
+
+  const client = {
+    async rpc() {
+      return {
+        data: null,
+        error: { message: 'Tidak dapat membatalkan antrean saat status TERKONFIRMASI' },
+      }
+    },
+  }
+  await assert.rejects(
+    () => cancelQueue(client, 'entry-123'),
+    /Tidak dapat membatalkan antrean/,
   )
 })
 

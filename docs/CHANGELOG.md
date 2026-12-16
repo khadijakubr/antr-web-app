@@ -2,6 +2,40 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-05 · Task 4: tombol batal + penanganan waktu habis `DIBATALKAN_OTOMATIS` (selesai)
+
+**File:** `src/lib/queue.js`, `src/lib/arrival.js`, `src/lib/scrollLock.js`, `src/components/customer/CancelQueueDialog.jsx`, `src/components/customer/ArrivalConfirmPopup.jsx`, `src/hooks/useQueueStatus.js`, `src/pages/customer/CustomerLayout.jsx`, `src/pages/customer/MenuPage.jsx`, `src/pages/customer/QueueStatusPage.jsx`, `tests/queue.test.mjs`, `tests/arrival.test.mjs`, `tests/scrollLock.test.mjs`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- `cancelQueue(client, entryId)` memanggil RPC `cancel_queue` dan meneruskan pesan error server.
+- Karena dialog US-06 belum ada, dibuat komponen reusable `CancelQueueDialog`: dialog konfirmasi destruktif **"Batalkan antrean?"** (nomor antrean, peringatan tidak dapat diurungkan, tombol **Ya, batalkan antrean** dengan loading, tombol **Kembali** sebagai fokus awal, error server, Escape menutup dialog).
+- Tombol **Batalkan antrean** di pop-up kini membuka dialog tersebut; setelah sukses layout langsung membersihkan ID antrean, menutup pop-up/dock, dan menampilkan toast **"Antrean berhasil dibatalkan."**
+- `lockBodyScroll()` ber-ref-count menggantikan pengelolaan `overflow` manual di pop-up dan dialog, sehingga kunci scroll aman saat dua modal bertumpuk (bug scroll terkunci setelah batal sudah diperbaiki).
+- `useQueueStatus` meneruskan status akhir ke `onEnded`; `getQueueEndedNotice(status)` menampilkan toast **"Waktu konfirmasi habis. Antrean dibatalkan otomatis."** saat server mengubah status menjadi `DIBATALKAN_OTOMATIS`.
+- `MenuPage` kini memakai `queueState` dari `CustomerLayout` lewat Outlet context (bukan fetch + channel real-time sendiri), sehingga kartu antrean di Menu langsung hilang dan berganti state kosong saat antrean dibatalkan manual maupun otomatis; tidak ada lagi channel ganda per pelanggan.
+- `QueueStatusPage`: tombol **Batalkan Antrean** placeholder kini hanya dirender untuk status `MENUNGGU`/`KONFIRMASI` (hilang setelah `TERKONFIRMASI`).
+
+**Bukti verifikasi:**
+- `npm run lint` bersih; `npm run test:unit` **88 PASS / 0 FAIL**; `npm run build` sukses.
+- Uji browser ponsel 390×844 — batal manual:
+  - Klik **Batalkan antrean** di pop-up → dialog `Batalkan antrean?` muncul di atas pop-up (2 dialog), fokus awal di **Kembali**, tanpa overflow.
+  - Escape hanya menutup dialog batal; pop-up tetap, status DB masih `KONFIRMASI`.
+  - Klik **Ya, batalkan antrean** → pop-up + dialog + dock + navbar hilang dalam **351 ms**, `localStorage['antre:queue:salted']` kosong, toast `Antrean berhasil dibatalkan.`, `document.body.style.overflow` kembali kosong; DB `DIBATALKAN` / `dibatalkan_pelanggan`; tanpa exception.
+  - Di `/r/salted/menu`: setelah batal, kartu antrean Menu ikut hilang (609 ms) dan berganti pesan **"Belum ada antrean tersimpan"**, body scroll pulih.
+- Uji browser ponsel 390×844 — waktu habis (mode cepat):
+  - `app_config.confirm_minutes` sementara diubah `5 → 1`, status diubah sistem ke `KONFIRMASI` (tenggat server ±60 detik).
+  - Sebelum job: pop-up & sticky di `/r/salted/pesanan` sama-sama `00:00`.
+  - `job_cancel_expired()` mengembalikan `1`; **608 ms** kemudian pop-up, dock, dan navbar hilang, storage kosong, toast `Waktu konfirmasi habis. Antrean dibatalkan otomatis.`, tanpa overflow.
+  - DB `DIBATALKAN_OTOMATIS` / `konfirmasi_lewat`; konfigurasi dikembalikan ke `confirm_minutes = 5`; baris uji dibersihkan.
+  - Di `/r/salted/menu`: perubahan server ke `DIBATALKAN_OTOMATIS` membuat pop-up, kartu Menu, dock, dan navbar hilang dalam **538 ms**, storage kosong, toast waktu habis muncul, tanpa overflow/exception.
+- Unit test baru: `cancelQueue` (sukses/error), `getQueueEndedNotice`, dan kunci scroll bersarang.
+
+**Cara uji manual:**
+1. Dengan antrean `KONFIRMASI`, buka `/r/salted/menu` → pop-up muncul.
+2. Tekan **Batalkan antrean** → dialog konfirmasi muncul; tekan **Kembali** atau Escape → kembali ke pop-up tanpa membatalkan.
+3. Tekan **Batalkan antrean** lagi lalu **Ya, batalkan antrean** → pop-up dan dock hilang, muncul toast "Antrean berhasil dibatalkan.", halaman bisa digulir normal.
+4. Untuk waktu habis: percepat `confirm_minutes` di `app_config` (mis. 1 menit), buat antrean mencapai `KONFIRMASI`, biarkan sampai `00:00`, lalu jalankan `select public.job_cancel_expired();` (atau tunggu cron) → tanpa refresh pop-up/dock hilang, muncul toast "Waktu konfirmasi habis. Antrean dibatalkan otomatis.", status DB `DIBATALKAN_OTOMATIS`.
+
 ## 2026-12-17 — US-05 · Task 3: tombol konfirmasi memanggil `confirm_arrival` (KONFIRMASI → TERKONFIRMASI) (selesai)
 
 **File:** `src/lib/queue.js`, `src/hooks/useQueueStatus.js`, `src/pages/customer/CustomerLayout.jsx`, `src/components/customer/ArrivalConfirmPopup.jsx`, `src/pages/customer/MenuPage.jsx`, `tests/queue.test.mjs`, `docs/PROGRESS.md`

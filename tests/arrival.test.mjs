@@ -1,6 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { shouldShowArrivalPopup } from '../src/lib/arrival.js'
+import {
+  getQueueEndedNotice,
+  shouldShowArrivalPopup,
+} from '../src/lib/arrival.js'
 
 test('pop-up konfirmasi hanya tampil saat KONFIRMASI dengan tenggat server', () => {
   assert.equal(
@@ -25,4 +28,15 @@ test('pop-up konfirmasi hanya tampil saat KONFIRMASI dengan tenggat server', () 
     )
   }
   assert.equal(shouldShowArrivalPopup(null), false)
+})
+
+test('getQueueEndedNotice menjelaskan alasan antrean berakhir', () => {
+  assert.match(
+    getQueueEndedNotice('DIBATALKAN_OTOMATIS'),
+    /Waktu konfirmasi habis/,
+  )
+  assert.match(getQueueEndedNotice('DIBATALKAN'), /dibatalkan/i)
+  assert.equal(getQueueEndedNotice('SELESAI'), '')
+  assert.equal(getQueueEndedNotice('DILEWATI'), '')
+  assert.equal(getQueueEndedNotice(null), '')
 })

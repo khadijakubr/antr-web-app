@@ -144,6 +144,22 @@ export async function fetchQueueInfo(client, entryId) {
 }
 
 // Konfirmasi kedatangan: server memvalidasi pemilik, status, dan tenggat.
+// Batalkan antrean milik pelanggan (hanya dari MENUNGGU atau KONFIRMASI).
+export async function cancelQueue(client, entryId) {
+  if (!client) {
+    throw new Error('Supabase belum dikonfigurasi. Isi .env lalu jalankan ulang aplikasi.')
+  }
+  if (!entryId) throw new Error('ID antrean tidak ditemukan')
+
+  const { data, error } = await client.rpc('cancel_queue', {
+    p_queue_entry_id: entryId,
+  })
+  if (error) {
+    throw new Error(error.message || 'Gagal membatalkan antrean')
+  }
+  return data
+}
+
 export async function confirmArrival(client, entryId) {
   if (!client) {
     throw new Error('Supabase belum dikonfigurasi. Isi .env lalu jalankan ulang aplikasi.')
