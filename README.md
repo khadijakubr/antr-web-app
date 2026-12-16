@@ -176,7 +176,7 @@ Login staf ada di `/staff/login` memakai **Supabase Auth** (email + kata sandi).
 | `/` | Redirect ke `/r/salted` | Aktif |
 | `/r/salted` | Placeholder pelanggan | Placeholder |
 | `/staff/login` | Login staf (Supabase Auth) | Aktif |
-| `/staff` | Placeholder staf | Placeholder |
+| `/staff` | Dasbor staf (butuh login) | Terproteksi |
 | `/hello-a` | Ubah teks tabel `hello` | Butuh Supabase |
 | `/hello-b` | Tampilkan teks real-time | Butuh Supabase |
 | lainnya | Halaman 404 | Aktif |

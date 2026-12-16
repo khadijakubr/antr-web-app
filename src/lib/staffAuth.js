@@ -36,3 +36,30 @@ export async function signInStaff(client, values) {
   }
   return data
 }
+
+// Sesi pelanggan anonim bukan sesi staf; staf selalu punya email.
+export function isStaffAuthSession(session) {
+  const user = session?.user
+  return Boolean(user?.email) && user?.is_anonymous !== true
+}
+
+export async function getStaffSession(client) {
+  if (!client) {
+    throw new Error('Supabase belum dikonfigurasi. Isi .env lalu jalankan ulang aplikasi.')
+  }
+  const { data, error } = await client.auth.getSession()
+  if (error) {
+    throw new Error(error.message || 'Gagal memeriksa sesi staf.')
+  }
+  return isStaffAuthSession(data?.session) ? data.session : null
+}
+
+export async function signOutStaff(client) {
+  if (!client) {
+    throw new Error('Supabase belum dikonfigurasi. Isi .env lalu jalankan ulang aplikasi.')
+  }
+  const { error } = await client.auth.signOut()
+  if (error) {
+    throw new Error(error.message || 'Gagal keluar.')
+  }
+}

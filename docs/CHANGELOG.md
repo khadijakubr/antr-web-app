@@ -2,6 +2,32 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-16 — US-12 · Task 2: proteksi rute staf & tombol keluar (selesai)
+
+**File:** `src/components/staff/RequireStaffAuth.jsx` (baru), `src/pages/staff/StaffPage.jsx`, `src/lib/staffAuth.js`, `tests/staffAuth.test.mjs`, `src/App.jsx`, `README.md`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- `RequireStaffAuth` membungkus rute `/staff` dan turunannya (`<Route path="/staff" element={<RequireStaffAuth />}>` + `<Outlet />`): saat memeriksa sesi tampil "Memeriksa sesi staf…"; bila tidak ada sesi staf → `Navigate` ke `/staff/login` (`replace`); bila ada → tampilkan halaman.
+- Memantau `auth.onAuthStateChange` agar keluar dari tab lain / sesi berakhir langsung mengarahkan ke login; subscription dibersihkan saat unmount.
+- `getStaffSession` + `isStaffAuthSession`: sesi harus punya email dan bukan sesi anonim pelanggan — sesi anonim dari fitur daftar antrean tidak bisa dipakai membuka `/staff`.
+- `signOutStaff` memanggil `auth.signOut` (error diteruskan).
+- `StaffPage`: tombol **Keluar** di kanan atas (loading "Keluar…"), keluar sukses → `navigate('/staff/login', { replace: true })`; error tampil di kotak merah. Tampilan disamakan dengan tema pelanggan (navy/bg), teks placeholder diperbarui.
+- README: rute `/staff` ditandai terproteksi.
+
+**Bukti verifikasi:**
+- `npm run lint` — bersih.
+- `npm run test:unit` — 45 PASS / 0 FAIL (3 uji baru: sesi staf/anonim, `signOutStaff`).
+- `npm run build` — sukses.
+- Uji langsung Supabase (tanpa mencetak rahasia): sebelum login `getStaffSession` → **null**; setelah login → **sesi staf OK**; setelah keluar → **null**; sesi anonim pelanggan → **ditolak**.
+
+**Cara uji:**
+1. Pastikan belum login (atau klik Keluar). Buka `/staff` langsung → diarahkan ke `/staff/login`.
+2. Login dengan akun demo (`staf@salted.test`) → masuk `/staff`, tombol **Keluar** terlihat di kanan atas.
+3. Refresh `/staff` → tetap masuk (sesi tersimpan browser).
+4. Klik **Keluar** → kembali ke `/staff/login`; buka `/staff` lagi → diarahkan ke login.
+5. Buka `/staff/apa-saja` saat belum login → diarahkan ke login (semua turunan `/staff` ikut terlindungi).
+6. Uji silang: daftar antrean pelanggan di browser yang sama (sesi anonim), lalu buka `/staff` → tetap diminta login staf.
+
 ## 2026-12-16 — US-12 · Task 1: halaman login staf (selesai)
 
 **File:** `src/pages/staff/StaffLoginPage.jsx` (baru), `src/lib/staffAuth.js` (baru), `tests/staffAuth.test.mjs` (baru), `src/App.jsx`, `README.md`, `docs/PROGRESS.md`
