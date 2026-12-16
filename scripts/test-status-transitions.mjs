@@ -156,6 +156,20 @@ async function main() {
   }
   pass('Prasyarat data', `${restaurant.name} (${restaurant.slug})`)
 
+  // Konfigurasi menit kedatangan dipakai untuk memverifikasi tenggat call_customer.
+  const { data: appConfig, error: appConfigError } = await probe
+    .from('app_config')
+    .select('arrive_minutes')
+    .eq('restaurant_id', restaurant.id)
+    .maybeSingle()
+  const arriveMinutes = Number(appConfig?.arrive_minutes ?? 15)
+  check(
+    'Prasyarat konfigurasi tenggat kedatangan',
+    !appConfigError && Number.isFinite(arriveMinutes) && arriveMinutes > 0,
+    `error=${errText(appConfigError)} arrive_minutes=${appConfig?.arrive_minutes}`,
+    `arrive_minutes=${arriveMinutes}`,
+  )
+
   const { error: probeError } = await probe.rpc('join_queue', {
     p_restaurant_slug: 'salted',
     p_name: 'Probe',
@@ -267,6 +281,20 @@ async function main() {
     skip('2B confirm_arrival dari MENUNGGU ditolak', 'entry A tidak dibuat')
   }
 
+  // Panggil hanya legal dari TERKONFIRMASI; MENUNGGU harus ditolak server.
+  if (entryA && staffReady) {
+    await expectRpcError(
+      '2B call_customer dari MENUNGGU ditolak',
+      staff.client.rpc('call_customer', { p_queue_entry_id: entryA.id }),
+      'hanya dari status TERKONFIRMASI',
+    )
+  } else {
+    skip(
+      '2B call_customer dari MENUNGGU ditolak',
+      staffReady ? 'entry A tidak dibuat' : 'sesi staf belum siap',
+    )
+  }
+
   let systemOk = false
   if (entryA && system) {
     const { data, error } = await system
@@ -284,6 +312,20 @@ async function main() {
     if (systemOk) entryA = data
   } else {
     skip('1B sistem: MENUNGGU -> KONFIRMASI', entryA ? 'butuh SUPABASE_SERVICE_ROLE_KEY lokal' : 'entry A tidak dibuat')
+  }
+
+  // Panggil dari KONFIRMASI juga harus ditolak server.
+  if (entryA && systemOk && staffReady) {
+    await expectRpcError(
+      '2F call_customer dari KONFIRMASI ditolak',
+      staff.client.rpc('call_customer', { p_queue_entry_id: entryA.id }),
+      'hanya dari status TERKONFIRMASI',
+    )
+  } else {
+    skip(
+      '2F call_customer dari KONFIRMASI ditolak',
+      staffReady ? 'status KONFIRMASI belum tercapai' : 'sesi staf belum siap',
+    )
   }
 
   let confirmOk = false
@@ -319,18 +361,59 @@ async function main() {
   if (entryA && confirmOk && staffReady) {
     try {
       const data = await rpcOk(staff.client, 'call_customer', { p_queue_entry_id: entryA.id })
+      const calledMs = Date.parse(data?.called_at)
+      const deadlineMs = Date.parse(data?.arrive_deadline_at)
+      const diffMinutes = (deadlineMs - calledMs) / 60000
       callOk = check(
         '1D staf: TERKONFIRMASI -> DIPANGGIL',
-        data?.status === 'DIPANGGIL' && Boolean(data?.arrive_deadline_at),
-        `status=${data?.status} arrive_deadline_at=${data?.arrive_deadline_at}`,
-        `arrive_deadline_at=${data?.arrive_deadline_at}`,
+        data?.status === 'DIPANGGIL' &&
+          Boolean(data?.called_at) &&
+          Boolean(data?.arrive_deadline_at) &&
+          Math.abs(diffMinutes - arriveMinutes) < 0.01,
+        `status=${data?.status} called_at=${data?.called_at} arrive_deadline_at=${data?.arrive_deadline_at} selisih=${diffMinutes} menit`,
+        `called_at=${data?.called_at} arrive_deadline_at=${data?.arrive_deadline_at} (${diffMinutes} menit, app_config=${arriveMinutes})`,
       )
       if (callOk) entryA = data
+
+      // Sumber data sticky pelanggan harus melihat DIPANGGIL + tenggat yang sama.
+      const { data: infoRows, error: infoError } = await sessionA.client.rpc(
+        'get_queue_info',
+        { p_entry_id: entryA.id },
+      )
+      const info = Array.isArray(infoRows) ? infoRows[0] : infoRows
+      check(
+        '1D pelanggan melihat DIPANGGIL + arrive_deadline_at untuk sticky',
+        !infoError &&
+          info?.status === 'DIPANGGIL' &&
+          info?.arrive_deadline_at === data?.arrive_deadline_at,
+        `error=${errText(infoError)} status=${info?.status} arrive_deadline_at=${info?.arrive_deadline_at}`,
+        `status=${info?.status} arrive_deadline_at=${info?.arrive_deadline_at}`,
+      )
     } catch (error) {
       fail('1D staf: TERKONFIRMASI -> DIPANGGIL', errText(error) || error.message)
     }
   } else {
     skip('1D staf: TERKONFIRMASI -> DIPANGGIL', staffReady ? 'status TERKONFIRMASI belum tercapai' : 'sesi staf belum siap')
+  }
+
+  // Panggil ulang dari DIPANGGIL ditolak; pelanggan (bukan staf) juga ditolak.
+  if (entryA && callOk && staffReady) {
+    await expectRpcError(
+      '2G call_customer dari DIPANGGIL ditolak',
+      staff.client.rpc('call_customer', { p_queue_entry_id: entryA.id }),
+      'hanya dari status TERKONFIRMASI',
+    )
+    await expectRpcError(
+      '2H pelanggan tidak boleh call_customer',
+      sessionA.client.rpc('call_customer', { p_queue_entry_id: entryA.id }),
+      'bukan staf restoran ini',
+    )
+  } else {
+    skip(
+      '2G call_customer dari DIPANGGIL ditolak',
+      staffReady ? 'status DIPANGGIL belum tercapai' : 'sesi staf belum siap',
+    )
+    skip('2H pelanggan tidak boleh call_customer', 'status DIPANGGIL belum tercapai')
   }
 
   // Uji ilegal 2C: skip sebelum tenggat kedatangan (setelah 1D).

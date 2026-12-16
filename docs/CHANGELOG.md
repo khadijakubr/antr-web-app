@@ -2,6 +2,36 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-14 · Task 2: aksi server call_customer, tenggat 15 menit, sinkron sticky pelanggan (selesai)
+
+**File:** `scripts/test-status-transitions.mjs`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Aksi server `call_customer` (sudah ada di migrasi skema) diverifikasi ulang dan dikunci dengan uji transisi tambahan:
+  - `MENUNGGU`, `KONFIRMASI`, dan `DIPANGGIL` → `call_customer` ditolak server (`Bisa dipanggil hanya dari status TERKONFIRMASI, bukan ...`).
+  - Pelanggan biasa (bukan staf) ditolak saat memanggil `call_customer` (`Anda bukan staf restoran ini`).
+  - `TERKONFIRMASI → DIPANGGIL` sukses: `called_at` terisi, `arrive_deadline_at` = `called_at` + `arrive_minutes` dari `app_config` (15 menit).
+  - `get_queue_info` milik pelanggan mengembalikan status `DIPANGGIL` dan `arrive_deadline_at` yang sama — sumber data sticky pelanggan.
+- Sticky pelanggan sudah tersinkron real-time lewat `subscribeToQueueEntry` + `useQueueStatus`; tidak perlu perubahan kode produksi.
+- Catatan: kegagalan uji Task 2 sebelumnya berasal dari assertion uji browser yang mencari teks `Meja siap` case-sensitive, padahal CSS `uppercase` membuat `innerText` menjadi `MEJA SIAP`; assertion diperbaiki.
+
+**Bukti verifikasi:**
+- `npm run test:transitions`: **PASS 24 | FAIL 0 | SKIP 0**.
+- Uji browser dua perangkat (staf 1024×768 + pelanggan 390×844):
+  - Sebelum panggil: sticky `TERKONFIRMASI Urutan terdepan · 0:00 #A-124`.
+  - Klik **Panggil** di dashboard staf → sticky pelanggan berubah menjadi **`MEJA SIAP` + `Datang dalam 15:00`** dalam **370 ms**, countdown `[role="timer"]` tampil, tanpa reload (`window.__probe = 'tetap'` di kedua perangkat).
+  - Baris staf berubah menjadi **Dipanggil** dalam **556 ms** tanpa reload.
+  - DB: `called_at` terisi dan `arrive_deadline_at` tepat **15 menit** setelahnya.
+- `npm run lint` bersih; `npm run test:unit` **60 PASS / 0 FAIL**; `npm run build` sukses.
+- Baris uji sudah dibersihkan.
+
+**Cara uji manual:**
+1. Jalankan `npm run test:transitions` → semua PASS.
+2. Buka `/staff` di tablet dan `/r/salted/menu` di ponsel dengan antrean yang sama (status Terkonfirmasi).
+3. Tekan **Panggil** di tablet → sticky pelanggan berubah **Meja siap** + hitung mundur 15 menit tanpa refresh; baris staf menjadi **Dipanggil**.
+4. Cek DB `queue_entries`: `arrive_deadline_at - called_at` = 15 menit.
+5. Coba `call_customer` dari status lain lewat SQL/RPC → ditolak server.
+
 ## 2026-12-17 — US-14 · Task 1: tombol Panggil hanya untuk status TERKONFIRMASI (selesai)
 
 **File:** `src/lib/staffDashboard.js`, `src/pages/staff/StaffQueuePage.jsx`, `src/components/staff/StaffQueueTables.jsx`, `tests/staffDashboard.test.mjs`, `docs/PROGRESS.md`
