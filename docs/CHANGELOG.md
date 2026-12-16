@@ -2,6 +2,35 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-16 — US-13 · Task 4: komponen Badge status berwarna (selesai)
+
+**File:** `src/components/Badge.jsx` (baru), `src/lib/queueStatus.js`, `src/components/staff/StaffQueueTables.jsx`, `tests/queueStatus.test.mjs`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Komponen `Badge` reusable: pil status dengan titik warna, latar tint, dan border lembut; warna diambil dari metadata status (palet AGENTS.md), label staf dari `getStaffQueueStatusMeta`.
+- Warna & label lima status dashboard:
+  - Menunggu `#78909C`
+  - Konfirmasi `#F5A623`
+  - Terkonfirmasi `#4A90D9`
+  - Dipanggil `#43A047` (label staf "Dipanggil", pelanggan tetap "Meja siap")
+  - Sedang Makan `#26A69A`
+- `StaffQueueTables`: pill status inline diganti `<Badge status={entry.status} />`; header tabel Sedang Makan memakai `<Badge status="SEDANG_MAKAN" />` + chip jumlah tamu.
+- Metadata `QUEUE_STATUS_META` ditambah `staffLabel`; `getQueueStatusMeta` mengembalikan bentuk lama `{ label, color }` (tidak mengubah layar pelanggan).
+
+**Bukti verifikasi:**
+- `npm run lint` — bersih.
+- `npm run test:unit` — 57 PASS / 0 FAIL (uji baru: lima status staf, label & warna unik).
+- `npm run build` — sukses.
+
+**Cara uji:**
+1. Login staf, buka `/staff` di tablet lanskap.
+2. Daftar antrean baru dari pelanggan → baris muncul dengan badge **Menunggu** abu-biru.
+3. Ubah status di SQL Editor ke `KONFIRMASI` → badge berubah oranye **Konfirmasi** tanpa refresh.
+4. Ubah ke `TERKONFIRMASI` → badge biru **Terkonfirmasi**.
+5. Sebagai staf, panggil pelanggan (`call_customer`) → badge hijau **Dipanggil**.
+6. Dudukkan (`seat_customer`) → baris pindah ke tabel Sedang Makan; header menampilkan badge teal **Sedang Makan** dan jumlah tamu bertambah.
+7. Pastikan kelima warna berbeda jelas dan teks tetap terbaca di tablet.
+
 ## 2026-12-16 — US-13 · Task 3: tabel antrean & Sedang Makan real-time (selesai)
 
 **File:** `src/lib/staffDashboard.js`, `src/lib/format.js`, `src/components/staff/StaffQueueTables.jsx` (baru), `src/components/staff/StaffSummaryChips.jsx`, `src/pages/staff/StaffQueuePage.jsx`, `tests/staffDashboard.test.mjs`, `tests/format.test.mjs`, `docs/PROGRESS.md`

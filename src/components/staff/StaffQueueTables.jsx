@@ -1,13 +1,5 @@
+import Badge from '../Badge.jsx'
 import { formatWibTime } from '../../lib/format.js'
-import { getQueueStatusMeta } from '../../lib/queueStatus.js'
-
-const STAFF_STATUS_LABELS = {
-  DIPANGGIL: 'Dipanggil',
-}
-
-function getStatusLabel(status) {
-  return STAFF_STATUS_LABELS[status] ?? getQueueStatusMeta(status).label
-}
 
 function LoadingRows({ columns }) {
   return Array.from({ length: 3 }, (_, rowIndex) => (
@@ -96,7 +88,6 @@ function StaffQueueTables({ queueEntries = [], diningEntries = [], status }) {
 
               {!loading &&
                 queueEntries.map((entry) => {
-                  const meta = getQueueStatusMeta(entry.status)
                   return (
                     <tr
                       key={entry.id}
@@ -115,20 +106,7 @@ function StaffQueueTables({ queueEntries = [], diningEntries = [], status }) {
                         {formatWibTime(entry.createdAt)}
                       </td>
                       <td className="px-3 py-3.5 whitespace-nowrap">
-                        <span
-                          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold"
-                          style={{
-                            backgroundColor: `${meta.color}1F`,
-                            color: meta.color,
-                          }}
-                        >
-                          <span
-                            aria-hidden="true"
-                            className="h-1.5 w-1.5 rounded-full"
-                            style={{ backgroundColor: meta.color }}
-                          />
-                          {getStatusLabel(entry.status)}
-                        </span>
+                        <Badge status={entry.status} />
                       </td>
                       <td
                         className="px-3 py-3.5 text-brand-muted"
@@ -166,9 +144,12 @@ function StaffQueueTables({ queueEntries = [], diningEntries = [], status }) {
               Tamu yang sudah duduk dan sedang menikmati hidangan.
             </p>
           </div>
-          <span className="rounded-full bg-[#26A69A]/12 px-3 py-1 text-xs font-semibold text-[#1B7F76]">
-            {diningCount} sedang makan
-          </span>
+          <div className="flex items-center gap-2">
+            <Badge status="SEDANG_MAKAN" />
+            <span className="rounded-full bg-brand-bg px-3 py-1 text-xs font-semibold text-brand-navy">
+              {diningCount} tamu
+            </span>
+          </div>
         </header>
 
         <div className="overflow-x-auto">

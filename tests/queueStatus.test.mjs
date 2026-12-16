@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {
   QUEUE_STATUS_META,
   getQueueStatusMeta,
+  getStaffQueueStatusMeta,
   isTerminalQueueStatus,
 } from '../src/lib/queueStatus.js'
 
@@ -74,4 +75,36 @@ test('status asing/tidak dikenal memakai fallback aman', () => {
     label: 'Status antrean',
     color: '#78909C',
   })
+})
+
+test('lima status dashboard staf punya label dan warna berbeda sesuai palet', () => {
+  assert.deepEqual(getStaffQueueStatusMeta('MENUNGGU'), {
+    label: 'Menunggu',
+    color: '#78909C',
+  })
+  assert.deepEqual(getStaffQueueStatusMeta('KONFIRMASI'), {
+    label: 'Konfirmasi',
+    color: '#F5A623',
+  })
+  assert.deepEqual(getStaffQueueStatusMeta('TERKONFIRMASI'), {
+    label: 'Terkonfirmasi',
+    color: '#4A90D9',
+  })
+  assert.deepEqual(getStaffQueueStatusMeta('DIPANGGIL'), {
+    label: 'Dipanggil',
+    color: '#43A047',
+  })
+  assert.deepEqual(getStaffQueueStatusMeta('SEDANG_MAKAN'), {
+    label: 'Sedang Makan',
+    color: '#26A69A',
+  })
+
+  const colors = [
+    'MENUNGGU',
+    'KONFIRMASI',
+    'TERKONFIRMASI',
+    'DIPANGGIL',
+    'SEDANG_MAKAN',
+  ].map((status) => getStaffQueueStatusMeta(status).color)
+  assert.equal(new Set(colors).size, 5)
 })
