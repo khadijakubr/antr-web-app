@@ -2,6 +2,31 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-16 — US-01 · Task 2: formulir & validasi pendaftaran (selesai)
+
+**File:** `src/components/RegistrationForm.jsx` (baru), `src/lib/validation.js` (baru), `src/pages/customer/CustomerPage.jsx`, `tests/validation.test.mjs` (baru), `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Tambah kartu formulir di landing mengikuti desain: field **Nama Tamu** (ikon, placeholder "Contoh: Raka"), stepper **Jumlah Orang** 1–10 dengan tombol minus/plus yang nonaktif di batas, dan field **Nomor WhatsApp / HP** dengan label kecil "Notifikasi SMS/WA".
+- Validasi:
+  - Nama wajib diisi, maksimal 60 karakter (spasi saja ditolak).
+  - Jumlah orang hanya bilangan bulat 1–10.
+  - WhatsApp wajib diisi; menerima `08xx` atau `+62` (spasi/tanda hubung boleh), dinormalisasi ke digit sebelum dikirim; menolak awalan lain dan nomor terlalu pendek dengan pesan error jelas.
+- Pesan error tampil saat field kehilangan fokus atau form disubmit; input error diberi `aria-invalid` + `role="alert"` agar ramah pembaca layar.
+- Form memakai `id="registration-form"` dan menerima `onSubmit` agar tombol di Task 3/4 bisa memicu submit.
+
+**Bukti verifikasi:**
+- `npm run lint` — bersih.
+- `npm run test:unit` — 17 PASS / 0 FAIL (9 uji baru untuk validasi).
+- `npm run build` — sukses.
+
+**Cara uji:**
+1. Buka `/r/salted` di tampilan ponsel.
+2. Kosongkan Nama lalu pindah fokus → muncul "Nama wajib diisi".
+3. Tekan tombol `−`/`+` → jumlah berhenti di 1 dan 10.
+4. Isi WhatsApp `12345` lalu pindah fokus → muncul pesan awalan `08` atau `+62`; isi `0812` → muncul pesan format tidak valid.
+5. Isi `0812-3456-7890` atau `+62 812-3456-7890` → tidak ada error.
+
 ## 2026-12-16 — US-01 · Task 1: layout landing & ringkasan antrean (selesai)
 
 **File:** `src/pages/customer/CustomerPage.jsx`, `src/components/SaltedLogo.jsx` (baru), `src/lib/summary.js` (baru), `src/index.css`, `tests/summary.test.mjs` (baru), `package.json`, `docs/PROGRESS.md`

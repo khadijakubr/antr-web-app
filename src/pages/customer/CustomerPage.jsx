@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import RegistrationForm from '../../components/RegistrationForm.jsx'
 import SaltedLogo from '../../components/SaltedLogo.jsx'
 import { supabase } from '../../lib/supabase.js'
 import { fetchQueueSummary, formatEstimateMinutes } from '../../lib/summary.js'
@@ -173,6 +174,8 @@ function CustomerPage() {
             </div>
           )}
         </section>
+
+        <RegistrationForm />
       </div>
     </main>
   )
