@@ -2,6 +2,31 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-16 — US-02 · Task 1: layout global, kartu mengambang & navbar (selesai)
+
+**File:** `src/pages/customer/CustomerLayout.jsx` (baru), `src/components/customer/QueueStatusCard.jsx` (baru), `src/components/customer/CustomerBottomNav.jsx` (baru), `src/pages/customer/OrdersPage.jsx` (baru), `src/App.jsx`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Rute pelanggan (`/r/salted`, `/r/salted/menu`, `/r/salted/pesanan`) kini memakai `CustomerLayout` sebagai layout global.
+- Navbar bawah dua tab: **Menu** (`/r/salted/menu`) dan **Pesanan** (`/r/salted/pesanan`, halaman placeholder). Tab aktif ditandai navy.
+- Kartu status mengambang (`QueueStatusCard`) menempel di atas navbar, hanya tampil bila `localStorage` menyimpan id antrean. Kartu versi dasar memuat status, nomor `#A-xxx`, posisi, dan estimasi lewat `get_queue_info`; ada skeleton loading serta tombol "Coba lagi" saat error.
+- Semua halaman pelanggan diberi ruang bawah (`pb-44`) agar konten tidak tertutup dock.
+- Belum termasuk: varian warna status (Task 2), countdown (Task 3), real-time + sembunyi saat selesai (Task 4), lembar detail (Task 5).
+
+**Bukti verifikasi:**
+- `npm run lint` — bersih.
+- `npm run test:unit` — 27 PASS / 0 FAIL.
+- `npm run build` — sukses.
+
+**Cara uji:**
+1. Buka `/r/salted` di ponsel, daftar sampai pindah ke `/r/salted/menu`.
+2. Di bawah: navbar **Menu | Pesanan** dan kartu status mengambang di atasnya berisi status, nomor `#A-xxx`, posisi, estimasi.
+3. Ketuk **Pesanan** → pindah ke `/r/salted/pesanan`, kartu tetap ada, tab Pesanan aktif.
+4. Ketuk **Menu** → kembali ke `/r/salted/menu`, kartu tetap ada.
+5. Refresh di halaman mana pun → kartu & navbar tetap tampil.
+6. Buka DevTools → Application → Local Storage → hapus `antre:queue:salted` lalu refresh → kartu & navbar hilang (belum daftar).
+7. (Opsional) Ubah status baris di tabel `queue_entries` lewat SQL Editor lalu refresh → teks status di kartu ikut berubah (real-time otomatis menyusul Task 4).
+
 ## 2026-12-16 — US-01 · Task 4: simpan antrean & halaman Menu placeholder (selesai)
 
 **File:** `src/lib/queue.js` (baru), `tests/queue.test.mjs` (baru), `src/components/CustomerHeader.jsx` (baru), `src/pages/customer/MenuPage.jsx` (baru), `src/pages/customer/CustomerPage.jsx`, `src/components/RegistrationForm.jsx`, `src/App.jsx`, `docs/PROGRESS.md`

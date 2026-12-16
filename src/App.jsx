@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router'
+import CustomerLayout from './pages/customer/CustomerLayout.jsx'
 import CustomerPage from './pages/customer/CustomerPage.jsx'
 import MenuPage from './pages/customer/MenuPage.jsx'
+import OrdersPage from './pages/customer/OrdersPage.jsx'
 import HelloAPage from './pages/HelloAPage.jsx'
 import HelloBPage from './pages/HelloBPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
@@ -10,8 +12,11 @@ function App() {
   return (
     <Routes>
       <Route path="/" element={<Navigate to="/r/salted" replace />} />
-      <Route path="/r/salted" element={<CustomerPage />} />
-      <Route path="/r/salted/menu" element={<MenuPage />} />
+      <Route path="/r/salted" element={<CustomerLayout />}>
+        <Route index element={<CustomerPage />} />
+        <Route path="menu" element={<MenuPage />} />
+        <Route path="pesanan" element={<OrdersPage />} />
+      </Route>
       <Route path="/staff" element={<StaffPage />} />
       <Route path="/hello-a" element={<HelloAPage />} />
       <Route path="/hello-b" element={<HelloBPage />} />
