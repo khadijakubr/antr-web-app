@@ -2,6 +2,34 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — Perbaikan bug: sticky status & navbar bawah tampil tanpa refresh setelah daftar (selesai)
+
+**File:** `src/pages/customer/CustomerLayout.jsx`, `src/pages/customer/CustomerPage.jsx`, `docs/PROGRESS.md`
+
+**Penyebab:**
+- `CustomerLayout` membaca ID antrean dari `localStorage` hanya sekali lewat `useState(() => readQueueEntryId())`.
+- Layout tidak dipasang ulang saat pindah rute, jadi setelah `CustomerPage` menyimpan ID lalu `navigate('/r/salted/menu')`, state `entryId` di layout masih kosong → `showDock` tetap `false` sampai halaman di-refresh.
+
+**Perbaikan:**
+- `CustomerLayout` mengirim callback `onQueueRegistered` lewat `<Outlet context={...}>`; callback memperbarui `entryId` di layout.
+- `CustomerPage` memanggil `outletContext?.onQueueRegistered?.(entry.id)` tepat setelah `saveQueueEntryId(entry.id)` dan sebelum pindah ke halaman Menu.
+- Tidak ada perubahan pada real-time, penyimpanan browser, atau tampilan; dock langsung dirender tanpa refresh.
+
+**Bukti verifikasi:**
+- `npm run lint` bersih (tanpa warning); `npm run test:unit` **80 PASS / 0 FAIL**; `npm run build` sukses.
+- Uji browser ponsel 390×844 alur pendaftaran penuh dari `/r/salted`:
+  - Sebelum submit: tidak ada dock/nav, `localStorage` kosong.
+  - Isi nama + WhatsApp, klik **Gabung Antrean** → pindah ke `/r/salted/menu` setelah ±**1000 ms**.
+  - Sticky status (`MENUNGGU … #A-150`) dan navbar **Menu | Pesanan** muncul **267 ms** setelah pindah rute, tanpa reload (`window.__probe = 'tetap'`, tidak ada exception).
+  - 8 menu termuat, tanpa overflow horizontal (`390 = 390`).
+- Baris antrean uji sudah dibersihkan.
+
+**Cara uji manual:**
+1. Buka `/r/salted` di ponsel dengan `localStorage` bersih (belum punya antrean).
+2. Isi nama dan nomor WhatsApp, tekan **Gabung Antrean**.
+3. Setelah pindah ke `/r/salted/menu`, pastikan sticky status dan navbar **Menu | Pesanan** langsung tampil tanpa refresh.
+4. Refresh halaman → dock tetap tampil (perilaku lama tetap jalan).
+
 ## 2026-12-17 — US-08 · Task 4: uji menambah item di ponsel (selesai)
 
 **File:** `docs/CHANGELOG.md`, `docs/PROGRESS.md`

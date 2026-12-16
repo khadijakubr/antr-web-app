@@ -16,13 +16,19 @@ function CustomerLayout() {
     setEntryId('')
   }, [])
 
+  // Layout tetap terpasang saat pindah rute; halaman pendaftaran mengabari
+  // layout lewat Outlet context agar dock langsung tampil tanpa refresh.
+  const handleQueueRegistered = useCallback((id) => {
+    if (id) setEntryId(String(id))
+  }, [])
+
   const showDock =
     Boolean(entryId) && location.pathname !== '/r/salted/status'
 
   return (
     <CartProvider>
       <div className={`min-h-screen bg-brand-bg ${showDock ? 'pb-44' : ''}`}>
-        <Outlet />
+        <Outlet context={{ onQueueRegistered: handleQueueRegistered }} />
 
         {showDock && (
           <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[430px] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">

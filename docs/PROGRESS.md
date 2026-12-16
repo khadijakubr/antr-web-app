@@ -87,3 +87,4 @@ Progres: **11 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02,
 - Branch kerja TS-04: `story/TS-04-scheduler-estimasi` (dibuat dari TS-03, belum di-merge ke `main`).
 - Branch kerja US-01: `story/US-01-landing-pendaftaran` (dibuat dari TS-04, belum di-merge ke `main`).
 - Story dianggap selesai (dicentang) setelah semua task-nya lulus uji.
+- Perbaikan bug 17 Des 2026: sticky status & navbar bawah kini langsung tampil setelah pendaftaran sukses tanpa refresh (`onQueueRegistered` lewat Outlet context di `CustomerLayout`).

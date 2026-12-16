@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useOutletContext } from 'react-router'
 import CustomerHeader from '../../components/CustomerHeader.jsx'
 import RegistrationForm from '../../components/RegistrationForm.jsx'
 import SaltedLogo from '../../components/SaltedLogo.jsx'
@@ -87,6 +87,7 @@ function SummaryRow({ icon, label, value, loading }) {
 
 function CustomerPage() {
   const navigate = useNavigate()
+  const outletContext = useOutletContext()
   const [summary, setSummary] = useState(null)
   const [status, setStatus] = useState('loading')
   const [errorMessage, setErrorMessage] = useState('')
@@ -126,6 +127,7 @@ function CustomerPage() {
       const entry = await joinQueue(supabase, values)
       saveQueueEntryId(entry.id)
       setSavedQueueId(entry.id)
+      outletContext?.onQueueRegistered?.(entry.id)
       navigate('/r/salted/menu')
     } catch (error) {
       setSubmitError(error.message || 'Gagal bergabung ke antrean')
