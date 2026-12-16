@@ -2,6 +2,30 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-05 · Task 2: hitung mundur dari `confirm_deadline_at` + tutup pop-up mengecil ke sticky amber (selesai)
+
+**File:** `docs/CHANGELOG.md`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Tidak ada perubahan kode produksi; perilaku Task 2 sudah dipenuhi implementasi Task 1 dan `Countdown` yang ada.
+- Pop-up memakai `confirmDeadlineAt` dari server (`confirm_deadline_at`, diisi trigger `now() + confirm_minutes` = 5 menit) sebagai satu-satunya sumber hitung mundur; tidak ada timer 5 menit hardcoded di tampilan.
+- Tombol tutup (X / Escape) menyembunyikan modal (mengecil) dan membuka kunci scroll; sticky `KONFIRMASI` berwarna amber (`#F5A623`) tetap tampil dengan `Countdown` sendiri yang terus berjalan. State "dismissed" bertahan saat pindah tab SPA.
+
+**Bukti verifikasi:**
+- `npm run lint` bersih; `npm run test:unit` **81 PASS / 0 FAIL**; `npm run build` sukses.
+- Uji browser ponsel 390×844 dengan `confirm_deadline_at` dari server (`22:43:40 UTC`):
+  - Pop-up muncul dengan timer **05:00**; sisa waktu dari deadline server ±**299 detik** (cocok, bukan angka tetap).
+  - Klik tutup: pop-up hilang dalam **1 ms**, scroll body pulih, sticky `KONFIRMASI` border amber `rgb(245, 166, 35)` tampil `Konfirmasi dalam 05:00 #A-154`.
+  - Setelah 2,2 detik: timer sticky turun ke **04:58** (turun 2 detik, tidak berhenti).
+  - Pindah SPA ke `/r/salted/pesanan`: pop-up tetap tertutup, sticky amber tetap ada, timer turun `04:59 → 04:57` setelah 2,2 detik, tanpa overflow (`390 = 390`).
+- Baris antrean uji sudah dibersihkan.
+
+**Cara uji manual:**
+1. Dengan antrean berstatus `KONFIRMASI`, buka `/r/salted/menu` → pop-up menampilkan hitung mundur ±05:00.
+2. Tekan X (atau Escape) → pop-up mengecil; sticky amber `KONFIRMASI` tampil dengan hitung mundur yang terus turun tiap detik.
+3. Pindah ke tab **Pesanan** → pop-up tetap tertutup dan sticky amber tetap menghitung mundur.
+4. Bandingkan sisa waktu dengan `confirm_deadline_at` di database (server) — selisihnya sesuai.
+
 ## 2026-12-17 — US-05 · Task 1: pop-up global konfirmasi kedatangan saat status KONFIRMASI (selesai)
 
 **File:** `src/lib/arrival.js`, `src/components/customer/ArrivalConfirmPopup.jsx`, `src/pages/customer/CustomerLayout.jsx`, `src/components/customer/QueueStatusCard.jsx`, `tests/arrival.test.mjs`, `docs/PROGRESS.md`
