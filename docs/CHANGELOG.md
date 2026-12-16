@@ -2,6 +2,33 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-16 — US-02 · Task 5: lembar detail antrean + tempat tombol batal (selesai)
+
+**File:** `src/components/customer/QueueDetailSheet.jsx` (baru), `src/components/customer/QueueStatusCard.jsx`, `src/lib/queue.js`, `tests/queue.test.mjs`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Kartu mengambang kini tombol: ketuk → buka lembar detail (`QueueDetailSheet`, portal ke `document.body`, `role="dialog"` + `aria-modal`).
+- Lembar detail menampilkan: nama pelanggan (dari `fetchQueueName` → `select name from queue_entries`, dilindungi RLS baris sendiri), nomor besar `#A-xxx`, pill status berwarna, **Posisi** (`Urutan ke-N` + jumlah antrean di depan), **Estimasi** (`mm:ss`), dan baris hitung mundur `Countdown` bila `KONFIRMASI`/`DIPANGGIL`.
+- Tutup: tombol X, klik latar gelap, atau tombol Escape. Fokus awal ke tombol tutup; scroll halaman dikunci saat lembar terbuka dan dipulihkan saat ditutup.
+- Tombol **"Batalkan antrean"** disediakan dalam keadaan nonaktif (`disabled`) berwarna merah `#E53935` + catatan "Pembatalan antrean akan aktif pada pembaruan berikutnya" — fungsi sebenarnya di US-06.
+- Data di lembar ikut segar karena memakai `info` live dari kartu (real-time).
+- `fetchQueueName` + 2 uji unit.
+
+**Bukti verifikasi:**
+- `npm run lint` — bersih.
+- `npm run test:unit` — 38 PASS / 0 FAIL.
+- `npm run build` — sukses.
+- Uji langsung Supabase lewat Node: `fetchQueueName` → `"Uji Detail US-02"`, `get_queue_info` → `MENUNGGU`, posisi 2, estimasi 45; baris uji dibatalkan lewat `cancel_queue` (OK).
+
+**Cara uji:**
+1. Daftar dari `/r/salted`, masuk `/r/salted/menu`.
+2. Ketuk kartu mengambang di atas navbar → lembar detail muncul dari bawah: nama sesuai isian, `#A-xxx` besar, status **Menunggu**, **Urutan ke-N** + jumlah antrean di depan, **Estimasi** `mm:ss`.
+3. Tombol "Batalkan antrean" terlihat tetapi nonaktif; catatan kecil di bawahnya tampil.
+4. Tutup lewat X, ketuk latar gelap, atau tekan Escape → kembali ke halaman; navbar & kartu tetap ada.
+5. Ubah status via SQL Editor ke `KONFIRMASI` saat lembar terbuka → label, warna, dan baris "Batas konfirmasi" + hitung mundur ikut berubah tanpa refresh.
+6. Biarkan antrean selesai/dibatalkan dari DB → lembar & kartu menutup/hilang.
+7. Cek aksesibilitas: Tab ke tombol tutup, Escape menutup, `aria-modal="true"` pada dialog.
+
 ## 2026-12-16 — US-02 · Task 4: real-time + kartu hilang saat antrean berakhir (selesai)
 
 **File:** `src/lib/queue.js`, `src/lib/queueStatus.js`, `tests/queue.test.mjs`, `tests/queueStatus.test.mjs`, `src/components/customer/QueueStatusCard.jsx`, `src/pages/customer/CustomerLayout.jsx`, `docs/PROGRESS.md`

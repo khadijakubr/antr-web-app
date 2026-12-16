@@ -5,6 +5,7 @@ import {
   clearQueueEntryId,
   ensureAnonymousSession,
   fetchQueueInfo,
+  fetchQueueName,
   joinQueue,
   normalizeQueueInfo,
   readQueueEntryId,
@@ -237,6 +238,66 @@ test('subscribeToQueueEntry mendengarkan UPDATE baris sendiri dan bisa dilepas',
 
   unsubscribe()
   assert.deepEqual(events.at(-1), { step: 'remove', same: true })
+})
+
+test('fetchQueueName mengambil kolom name dari baris milik pelanggan', async () => {
+  const calls = []
+  const query = {
+    select(columns) {
+      calls.push({ step: 'select', columns })
+      return this
+    },
+    eq(column, value) {
+      calls.push({ step: 'eq', column, value })
+      return this
+    },
+    async single() {
+      calls.push({ step: 'single' })
+      return { data: { name: 'Raka' }, error: null }
+    },
+  }
+  const client = {
+    from(table) {
+      calls.push({ step: 'from', table })
+      return query
+    },
+  }
+
+  const name = await fetchQueueName(client, 'entry-123')
+  assert.equal(name, 'Raka')
+  assert.deepEqual(calls, [
+    { step: 'from', table: 'queue_entries' },
+    { step: 'select', columns: 'name' },
+    { step: 'eq', column: 'id', value: 'entry-123' },
+    { step: 'single' },
+  ])
+})
+
+test('fetchQueueName menolak id kosong dan meneruskan error server', async () => {
+  await assert.rejects(
+    () => fetchQueueName({ from() {} }, ''),
+    /ID antrean tidak ditemukan/,
+  )
+
+  const client = {
+    from() {
+      return {
+        select() {
+          return this
+        },
+        eq() {
+          return this
+        },
+        async single() {
+          return { data: null, error: { message: 'Antrean tidak ditemukan' } }
+        },
+      }
+    },
+  }
+  await assert.rejects(
+    () => fetchQueueName(client, 'entry-404'),
+    /Antrean tidak ditemukan/,
+  )
 })
 
 test('subscribeToQueueEntry aman bila client/id tidak ada', () => {

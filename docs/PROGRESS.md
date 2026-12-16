@@ -4,7 +4,7 @@ Diperbarui: 15 Desember 2026
 
 Legenda: `[x]` selesai · `[ ]` belum
 
-Progres: **5 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01).
+Progres: **6 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02).
 
 ## Status story
 
@@ -37,12 +37,12 @@ Progres: **5 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01).
   - [x] Task 2: formulir nama (wajib), stepper jumlah orang 1–10, WhatsApp `08xx`/`+62` + validasi — `RegistrationForm` + `validation.js` + unit test
   - [x] Task 3: kalimat persetujuan WhatsApp + tombol utama "Gabung Antrean" — tombol submit terhubung ke form `registration-form`
   - [x] Task 4: submit `join_queue`, simpan id di browser, redirect halaman Menu placeholder, refresh tetap ingat antrean — `/r/salted/menu` + `queue.js` (uji langsung Supabase OK)
-- [ ] **US-02** — Sticky status antrean mengambang + real-time (6 jam)
+- [x] **US-02** — Sticky status antrean mengambang + real-time (6 jam)
   - [x] Task 1: layout global pelanggan + kartu mengambang di atas navbar (tab Menu & Pesanan, Pesanan placeholder) tampil setelah daftar
   - [x] Task 2: empat varian warna (Menunggu, Konfirmasi, Terkonfirmasi, Meja siap/DIPANGGIL) — `queueStatus.js` + kartu & Menu
   - [x] Task 3: keterangan posisi & estimasi atau hitung mundur dari timestamp tenggat server (komponen `Countdown` reusable) — `countdown.js` + `Countdown.jsx`, tenggat `confirm`/`arrive` dibawa dari `get_queue_info`
   - [x] Task 4: langganan real-time perubahan antrean + kartu hilang saat status akhir (SELESAI/DIBATALKAN/DIBATALKAN_OTOMATIS/DILEWATI) — `subscribeToQueueEntry` + `isTerminalQueueStatus`; uji langsung Supabase OK tanpa refresh
-  - [ ] Task 5: lembar detail saat diketuk + tempat tombol "Batalkan antrean" (belum berfungsi)
+  - [x] Task 5: lembar detail saat diketuk (nomor besar, posisi, estimasi, nama) + tempat tombol "Batalkan antrean" nonaktif (fungsi di US-06) — `QueueDetailSheet` + `fetchQueueName`
 - [ ] **US-12**
 - [ ] **US-13**
 - [ ] **US-14**

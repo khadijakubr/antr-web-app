@@ -84,6 +84,24 @@ export function subscribeToQueueEntry(client, entryId, onChange) {
   }
 }
 
+export async function fetchQueueName(client, entryId) {
+  if (!client) {
+    throw new Error('Supabase belum dikonfigurasi. Isi .env lalu jalankan ulang aplikasi.')
+  }
+  if (!entryId) throw new Error('ID antrean tidak ditemukan')
+
+  const { data, error } = await client
+    .from('queue_entries')
+    .select('name')
+    .eq('id', entryId)
+    .single()
+
+  if (error) {
+    throw new Error(error.message || 'Gagal memuat nama antrean')
+  }
+  return data?.name ?? ''
+}
+
 export function normalizeQueueInfo(data) {
   const row = Array.isArray(data) ? data[0] : data
   if (!row) return null
