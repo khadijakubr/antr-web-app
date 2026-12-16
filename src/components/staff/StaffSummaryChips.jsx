@@ -86,8 +86,9 @@ const CHIP_STYLES = [
 ]
 
 // Tiga chip ringkasan di atas dashboard staf.
-function StaffSummaryChips({ overview, status, errorMessage, onRetry }) {
+function StaffSummaryChips({ overview, status }) {
   const loading = status === 'loading'
+  const failed = status === 'error'
 
   return (
     <section aria-label="Ringkasan antrean hari ini">
@@ -116,9 +117,9 @@ function StaffSummaryChips({ overview, status, errorMessage, onRetry }) {
                     className="text-2xl font-extrabold tracking-tight tabular-nums"
                     style={{ color: key === 'totalActive' ? '#1b2559' : color }}
                   >
-                    {overview?.[key] ?? 0}
+                    {failed ? '—' : (overview?.[key] ?? 0)}
                   </span>
-                  {unit && (
+                  {unit && !failed && (
                     <span className="text-xs font-semibold text-brand-muted">
                       {unit}
                     </span>
@@ -130,22 +131,6 @@ function StaffSummaryChips({ overview, status, errorMessage, onRetry }) {
           </article>
         ))}
       </div>
-
-      {status === 'error' && (
-        <div
-          role="alert"
-          className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700"
-        >
-          <span>{errorMessage}</span>
-          <button
-            type="button"
-            onClick={onRetry}
-            className="shrink-0 cursor-pointer font-semibold underline underline-offset-4"
-          >
-            Coba lagi
-          </button>
-        </div>
-      )}
     </section>
   )
 }

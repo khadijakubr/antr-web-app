@@ -2,6 +2,35 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-16 — US-13 · Task 3: tabel antrean & Sedang Makan real-time (selesai)
+
+**File:** `src/lib/staffDashboard.js`, `src/lib/format.js`, `src/components/staff/StaffQueueTables.jsx` (baru), `src/components/staff/StaffSummaryChips.jsx`, `src/pages/staff/StaffQueuePage.jsx`, `tests/staffDashboard.test.mjs`, `tests/format.test.mjs`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- `fetchStaffDashboard(client)` mengambil ringkasan (`get_queue_summary`) + baris `queue_entries` hari ini WIB untuk status antrean aktif dan `SEDANG_MAKAN`, lalu memisahkannya menjadi `queueEntries` dan `diningEntries` (urut `queue_number`).
+- `StaffQueueTables` menampilkan dua tabel dalam satu halaman:
+  - **Antrean** — kolom No (`A-xxx`), Nama, Jumlah, Jam daftar (WIB), Status (pill sementara), Pesanan (`—` placeholder), Aksi (`—` placeholder).
+  - **Sedang Makan** — kolom No, Nama, Jumlah, Pesanan (`—` placeholder), Aksi (`—` placeholder).
+  - Masing-masing punya badge jumlah, state loading skeleton, dan pesan kosong.
+- `subscribeToStaffQueue(client, onChange)` berlangganan `postgres_changes` (`event: '*'`, tabel `queue_entries`) dengan nama channel unik; setiap event memicu muat ulang dashboard (ringkasan + kedua tabel) tanpa refresh.
+- `StaffQueuePage`: satu error banner global + **Coba lagi**; muat ulang real-time tetap mempertahankan tabel yang sudah tampil bila terjadi error sementara.
+- `formatQueueDisplay(queueNumber)` → `A-101`, `A-102`, dst.
+- Error chip dipindah ke banner halaman; chip menampilkan `—` saat gagal.
+
+**Bukti verifikasi:**
+- `npm run lint` — bersih.
+- `npm run test:unit` — 56 PASS / 0 FAIL (uji baru: normalisasi baris, pemisahan tabel, query dashboard, langganan realtime, format nomor).
+- `npm run build` — sukses.
+- Uji langsung Supabase: staf login + `subscribeToStaffQueue`; pelanggan daftar → event realtime #1, `fetchStaffDashboard` menemukan `A-103 Uji Tabel US-13 MENUNGGU`; pelanggan batal → event #2, baris hilang dari antrean. Baris uji sudah dibatalkan.
+
+**Cara uji:**
+1. Login staf, buka `/staff` di tablet lanskap lebar (mis. 1280×800).
+2. Pastikan tabel **Antrean** memiliki kolom No, Nama, Jumlah, Jam daftar, Status, Pesanan, Aksi; di bawahnya tabel **Sedang Makan**.
+3. Dari ponsel/tab pelanggan, daftar antrean baru → baris baru muncul di tabel Antrean tanpa refresh; chip Jumlah Antrean ikut berubah.
+4. Batalkan antrean dari pelanggan (atau ubah status di SQL) → baris hilang/berpindah tanpa refresh.
+5. Saat data kosong tampil pesan "Belum ada antrean aktif hari ini." / "Belum ada tamu yang sedang makan."
+6. Perkecil lebar jendela → tabel bisa digeser horizontal tanpa merusak layout.
+
 ## 2026-12-16 — US-13 · Task 2: chip ringkasan dashboard staf (selesai)
 
 **File:** `src/lib/staffDashboard.js` (baru), `src/components/staff/StaffSummaryChips.jsx` (baru), `tests/staffDashboard.test.mjs` (baru), `src/pages/staff/StaffQueuePage.jsx`, `docs/PROGRESS.md`

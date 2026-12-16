@@ -49,7 +49,7 @@ Progres: **7 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02, 
 - [ ] **US-13** — Dashboard staf real-time: antrean & Sedang Makan dengan badge warna (5 jam)
   - [x] Task 1: layout tablet lanskap — sidebar kiri (Antrean & Riwayat, akun Waitstaff, tombol keluar), topbar jam WIB, area utama, panel kanan placeholder "Detail Pelanggan"
   - [x] Task 2: chip ringkasan — jumlah antrean, estimasi, jumlah sedang makan `StaffSummaryChips` + `staffDashboard.js`
-  - [ ] Task 3: tabel antrean real-time (No, Nama, Jumlah, Jam daftar, Status, Pesanan, Aksi) + tabel Sedang Makan dalam satu halaman (kolom Pesanan placeholder)
+  - [x] Task 3: tabel antrean real-time (No, Nama, Jumlah, Jam daftar, Status, Pesanan, Aksi) + tabel Sedang Makan dalam satu halaman (kolom Pesanan & Aksi placeholder) — `StaffQueueTables` + `subscribeToStaffQueue`
   - [ ] Task 4: komponen `Badge` warna per status (Menunggu, Konfirmasi, Terkonfirmasi, Dipanggil, Sedang Makan sesuai AGENTS.md)
   - [ ] Task 5: uji pembaruan real-time (daftar dari ponsel → tampil di tablet) + keterbacaan tablet
 - [ ] **US-14**

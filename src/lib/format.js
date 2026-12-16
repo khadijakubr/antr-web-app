@@ -22,3 +22,10 @@ export function formatWibTime(value = new Date()) {
   const minutes = String(wib.getUTCMinutes()).padStart(2, '0')
   return `${hours}:${minutes}`
 }
+
+// Nomor antrean tampilan staf: A-101, A-102, dst.
+export function formatQueueDisplay(queueNumber) {
+  const value = Number(queueNumber)
+  if (!Number.isFinite(value) || value <= 0) return '—'
+  return `A-${100 + Math.trunc(value)}`
+}

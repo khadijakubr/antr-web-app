@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { formatWibTime } from '../src/lib/format.js'
+import { formatQueueDisplay, formatWibTime } from '../src/lib/format.js'
 
 test('formatWibTime mengubah UTC ke WIB 24 jam', () => {
   assert.equal(formatWibTime('2026-12-16T05:45:00.000Z'), '12:45')
@@ -10,4 +10,11 @@ test('formatWibTime mengubah UTC ke WIB 24 jam', () => {
 
 test('formatWibTime aman untuk tanggal tidak valid', () => {
   assert.equal(formatWibTime('bukan-tanggal'), '--:--')
+})
+
+test('formatQueueDisplay menampilkan nomor antrean staf', () => {
+  assert.equal(formatQueueDisplay(1), 'A-101')
+  assert.equal(formatQueueDisplay(25), 'A-125')
+  assert.equal(formatQueueDisplay(0), '—')
+  assert.equal(formatQueueDisplay('bukan-angka'), '—')
 })

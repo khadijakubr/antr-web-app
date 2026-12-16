@@ -1,27 +1,41 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import StaffQueueTables from '../../components/staff/StaffQueueTables.jsx'
 import StaffSummaryChips from '../../components/staff/StaffSummaryChips.jsx'
-import { fetchStaffOverview } from '../../lib/staffDashboard.js'
+import {
+  fetchStaffDashboard,
+  subscribeToStaffQueue,
+} from '../../lib/staffDashboard.js'
 import { supabase } from '../../lib/supabase.js'
 
+const EMPTY_DASHBOARD = {
+  restaurantId: null,
+  overview: null,
+  queueEntries: [],
+  diningEntries: [],
+}
+
 function StaffQueuePage() {
-  const [overview, setOverview] = useState(null)
+  const [dashboard, setDashboard] = useState(EMPTY_DASHBOARD)
   const [status, setStatus] = useState('loading')
   const [errorMessage, setErrorMessage] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
+  const loadedRef = useRef(false)
 
   useEffect(() => {
     let ignore = false
 
-    fetchStaffOverview(supabase)
+    fetchStaffDashboard(supabase)
       .then((data) => {
         if (ignore) return
-        setOverview(data)
+        loadedRef.current = true
+        setDashboard(data)
+        setErrorMessage('')
         setStatus('ready')
       })
       .catch((error) => {
         if (ignore) return
-        setErrorMessage(error.message || 'Gagal memuat ringkasan antrean')
-        setStatus('error')
+        setErrorMessage(error.message || 'Gagal memuat data antrean')
+        setStatus(loadedRef.current ? 'ready' : 'error')
       })
 
     return () => {
@@ -29,8 +43,14 @@ function StaffQueuePage() {
     }
   }, [reloadKey])
 
+  useEffect(() => {
+    return subscribeToStaffQueue(supabase, () => {
+      setReloadKey((value) => value + 1)
+    })
+  }, [])
+
   function handleRetry() {
-    setStatus('loading')
+    if (status === 'error') setStatus('loading')
     setErrorMessage('')
     setReloadKey((value) => value + 1)
   }
@@ -46,17 +66,31 @@ function StaffQueuePage() {
         </p>
       </div>
 
-      <StaffSummaryChips
-        overview={overview}
-        status={status}
-        errorMessage={errorMessage}
-        onRetry={handleRetry}
-      />
+      <StaffSummaryChips overview={dashboard.overview} status={status} />
 
-      <section className="rounded-[22px] border border-dashed border-slate-300 bg-white/70 p-8 text-sm leading-relaxed text-brand-muted">
-        Tabel antrean dan tabel Sedang Makan akan tampil di sini pada task
-        berikutnya.
-      </section>
+      {errorMessage && status !== 'loading' && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700"
+        >
+          <span>{errorMessage}</span>
+          <button
+            type="button"
+            onClick={handleRetry}
+            className="shrink-0 cursor-pointer font-semibold underline underline-offset-4"
+          >
+            Coba lagi
+          </button>
+        </div>
+      )}
+
+      {(status === 'loading' || status === 'ready') && (
+        <StaffQueueTables
+          queueEntries={dashboard.queueEntries}
+          diningEntries={dashboard.diningEntries}
+          status={status}
+        />
+      )}
     </div>
   )
 }

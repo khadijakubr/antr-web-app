@@ -1,17 +1,26 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  ACTIVE_QUEUE_STATUSES,
+  fetchStaffDashboard,
   fetchStaffOverview,
   getJakartaDateString,
+  normalizeStaffEntry,
   normalizeStaffOverview,
+  splitStaffEntries,
+  subscribeToStaffQueue,
 } from '../src/lib/staffDashboard.js'
 
-function clientWith({ summary, count = 0, rpcError = null, countError = null }) {
+function clientWith({ summary, rows = [], rpcError = null, rowsError = null }) {
   const calls = []
   const filters = []
+  let ordering = null
   return {
     calls,
     filters,
+    get ordering() {
+      return ordering
+    },
     async rpc(name) {
       calls.push(name)
       return { data: summary, error: rpcError }
@@ -19,16 +28,24 @@ function clientWith({ summary, count = 0, rpcError = null, countError = null }) 
     from(table) {
       calls.push(`from:${table}`)
       const builder = {
-        select(_columns, options) {
-          calls.push(`select:${options?.count ?? ''}`)
+        select(columns) {
+          calls.push(`select:${columns}`)
           return builder
         },
         eq(column, value) {
-          filters.push([column, value])
+          filters.push(['eq', column, value])
+          return builder
+        },
+        in(column, values) {
+          filters.push(['in', column, values])
+          return builder
+        },
+        order(column, options) {
+          ordering = { column, options }
           return builder
         },
         then(resolve) {
-          resolve({ count, error: countError })
+          resolve({ data: rows, error: rowsError })
         },
       }
       return builder
@@ -50,10 +67,7 @@ test('getJakartaDateString memakai tanggal WIB (UTC+7)', () => {
 
 test('normalizeStaffOverview mengambil antrean aktif, estimasi, dan sedang makan', () => {
   assert.deepEqual(
-    normalizeStaffOverview(
-      { total_active: 5, estimate_minutes: 45 },
-      2,
-    ),
+    normalizeStaffOverview({ total_active: 5, estimate_minutes: 45 }, 2),
     { totalActive: 5, estimateMinutes: 45, diningCount: 2 },
   )
   assert.deepEqual(normalizeStaffOverview(null, null), {
@@ -63,40 +77,140 @@ test('normalizeStaffOverview mengambil antrean aktif, estimasi, dan sedang makan
   })
 })
 
-test('fetchStaffOverview mengambil ringkasan dan menghitung SEDANG_MAKAN hari ini', async () => {
+test('normalizeStaffEntry memetakan kolom baris antrean', () => {
+  assert.deepEqual(
+    normalizeStaffEntry({
+      id: 'entry-1',
+      queue_number: 3,
+      name: 'Raka',
+      party_size: 4,
+      status: 'MENUNGGU',
+      created_at: '2026-12-16T05:45:00.000Z',
+      seated_at: null,
+    }),
+    {
+      id: 'entry-1',
+      queueNumber: 3,
+      displayNumber: 'A-103',
+      name: 'Raka',
+      partySize: 4,
+      status: 'MENUNGGU',
+      createdAt: '2026-12-16T05:45:00.000Z',
+      seatedAt: null,
+    },
+  )
+})
+
+test('splitStaffEntries memisahkan antrean aktif dan sedang makan lalu mengurutkan', () => {
+  const entries = [
+    normalizeStaffEntry({ id: 'b', queue_number: 5, status: 'SEDANG_MAKAN' }),
+    normalizeStaffEntry({ id: 'a', queue_number: 4, status: 'DIPANGGIL' }),
+    normalizeStaffEntry({ id: 'c', queue_number: 1, status: 'MENUNGGU' }),
+    normalizeStaffEntry({ id: 'd', queue_number: 2, status: 'SELESAI' }),
+    normalizeStaffEntry({ id: 'e', queue_number: 3, status: 'SEDANG_MAKAN' }),
+  ]
+
+  const { queueEntries, diningEntries } = splitStaffEntries(entries)
+
+  assert.deepEqual(
+    queueEntries.map((entry) => entry.id),
+    ['c', 'a'],
+  )
+  assert.deepEqual(
+    diningEntries.map((entry) => entry.id),
+    ['e', 'b'],
+  )
+})
+
+test('fetchStaffDashboard mengambil ringkasan dan baris antrean hari ini', async () => {
   const client = clientWith({
     summary: [
       {
         restaurant_id: 'resto-1',
-        total_active: 4,
+        total_active: 2,
         estimate_minutes: 45,
       },
     ],
-    count: 3,
+    rows: [
+      {
+        id: 'entry-2',
+        queue_number: 2,
+        name: 'Sari',
+        party_size: 2,
+        status: 'KONFIRMASI',
+        created_at: '2026-12-16T05:50:00.000Z',
+        seated_at: null,
+      },
+      {
+        id: 'entry-1',
+        queue_number: 1,
+        name: 'Raka',
+        party_size: 4,
+        status: 'MENUNGGU',
+        created_at: '2026-12-16T05:45:00.000Z',
+        seated_at: null,
+      },
+      {
+        id: 'entry-3',
+        queue_number: 3,
+        name: 'Bima',
+        party_size: 2,
+        status: 'SEDANG_MAKAN',
+        created_at: '2026-12-16T05:40:00.000Z',
+        seated_at: '2026-12-16T06:00:00.000Z',
+      },
+    ],
   })
 
-  const result = await fetchStaffOverview(client)
+  const result = await fetchStaffDashboard(client)
 
-  assert.deepEqual(result, {
-    totalActive: 4,
+  assert.equal(result.restaurantId, 'resto-1')
+  assert.deepEqual(result.overview, {
+    totalActive: 2,
     estimateMinutes: 45,
-    diningCount: 3,
+    diningCount: 1,
   })
+  assert.deepEqual(
+    result.queueEntries.map((entry) => entry.displayNumber),
+    ['A-101', 'A-102'],
+  )
+  assert.deepEqual(
+    result.diningEntries.map((entry) => entry.name),
+    ['Bima'],
+  )
   assert.deepEqual(client.calls.slice(0, 2), [
     'get_queue_summary',
     'from:queue_entries',
   ])
   assert.deepEqual(client.filters, [
-    ['restaurant_id', 'resto-1'],
-    ['queue_date', getJakartaDateString()],
-    ['status', 'SEDANG_MAKAN'],
+    ['eq', 'restaurant_id', 'resto-1'],
+    ['eq', 'queue_date', getJakartaDateString()],
+    ['in', 'status', [...ACTIVE_QUEUE_STATUSES, 'SEDANG_MAKAN']],
   ])
+  assert.deepEqual(client.ordering, {
+    column: 'queue_number',
+    options: { ascending: true },
+  })
 })
 
-test('fetchStaffOverview melempar error RPC dan error hitung', async () => {
+test('fetchStaffOverview mengembalikan ringkasan saja', async () => {
+  const result = await fetchStaffOverview(
+    clientWith({
+      summary: { restaurant_id: 'resto-1', total_active: 1, estimate_minutes: 45 },
+      rows: [],
+    }),
+  )
+  assert.deepEqual(result, {
+    totalActive: 1,
+    estimateMinutes: 45,
+    diningCount: 0,
+  })
+})
+
+test('fetchStaffDashboard melempar error RPC dan error daftar', async () => {
   await assert.rejects(
     () =>
-      fetchStaffOverview(
+      fetchStaffDashboard(
         clientWith({ summary: null, rpcError: { message: 'rpc gagal' } }),
       ),
     /rpc gagal/,
@@ -104,13 +218,58 @@ test('fetchStaffOverview melempar error RPC dan error hitung', async () => {
 
   await assert.rejects(
     () =>
-      fetchStaffOverview(
+      fetchStaffDashboard(
         clientWith({
           summary: { restaurant_id: 'resto-1', total_active: 1 },
-          countError: { message: 'hitung gagal' },
+          rowsError: { message: 'daftar gagal' },
         }),
       ),
-    /hitung gagal/,
+    /daftar gagal/,
   )
-  await assert.rejects(() => fetchStaffOverview(null), /Supabase belum dikonfigurasi/)
+  await assert.rejects(() => fetchStaffDashboard(null), /Supabase belum dikonfigurasi/)
+})
+
+test('subscribeToStaffQueue berlangganan perubahan queue_entries dan bisa dilepas', () => {
+  const events = []
+  const removed = []
+  const client = {
+    channel(name) {
+      events.push(`channel:${name}`)
+      const channel = {
+        on(type, config, callback) {
+          events.push({ type, config, callback })
+          return channel
+        },
+        subscribe() {
+          events.push('subscribe')
+          return channel
+        },
+      }
+      return channel
+    },
+    removeChannel(channel) {
+      removed.push(channel)
+    },
+  }
+
+  let changed = 0
+  const unsubscribe = subscribeToStaffQueue(client, () => {
+    changed += 1
+  })
+
+  assert.match(events[0], /^channel:staff-queue-\d+$/)
+  assert.equal(events[1].type, 'postgres_changes')
+  assert.deepEqual(events[1].config, {
+    event: '*',
+    schema: 'public',
+    table: 'queue_entries',
+  })
+  assert.equal(events[2], 'subscribe')
+
+  events[1].callback()
+  assert.equal(changed, 1)
+
+  unsubscribe()
+  assert.equal(removed.length, 1)
+  assert.equal(subscribeToStaffQueue(null, () => {})(), undefined)
 })

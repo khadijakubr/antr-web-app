@@ -1,7 +1,17 @@
+import { formatQueueDisplay } from './format.js'
 import { normalizeQueueSummary } from './summary.js'
 
+export const ACTIVE_QUEUE_STATUSES = [
+  'MENUNGGU',
+  'KONFIRMASI',
+  'TERKONFIRMASI',
+  'DIPANGGIL',
+]
+
+const DASHBOARD_STATUSES = [...ACTIVE_QUEUE_STATUSES, 'SEDANG_MAKAN']
+
 // Tanggal hari ini menurut WIB (UTC+7) dalam format YYYY-MM-DD.
-// Dipakai untuk menyaring antrean yang sedang makan pada hari yang sama.
+// Dipakai untuk menyaring antrean yang tampil di dashboard staf.
 export function getJakartaDateString(now = new Date()) {
   const date = new Date(now)
   if (Number.isNaN(date.getTime())) return ''
@@ -22,8 +32,35 @@ export function normalizeStaffOverview(summaryData, diningCount = 0) {
   }
 }
 
-// Ambil ringkasan dashboard: antrean aktif, estimasi tunggu, dan jumlah sedang makan.
-export async function fetchStaffOverview(client) {
+// Bentuk satu baris antrean untuk tabel staf.
+export function normalizeStaffEntry(row) {
+  return {
+    id: row.id,
+    queueNumber: Number(row.queue_number ?? 0),
+    displayNumber: formatQueueDisplay(row.queue_number),
+    name: row.name ?? '',
+    partySize: Number(row.party_size ?? 0),
+    status: row.status ?? '',
+    createdAt: row.created_at ?? null,
+    seatedAt: row.seated_at ?? null,
+  }
+}
+
+// Pisahkan baris hari ini menjadi tabel antrean aktif dan tabel sedang makan.
+export function splitStaffEntries(entries = []) {
+  const queueEntries = entries
+    .filter((entry) => ACTIVE_QUEUE_STATUSES.includes(entry.status))
+    .sort((a, b) => a.queueNumber - b.queueNumber)
+
+  const diningEntries = entries
+    .filter((entry) => entry.status === 'SEDANG_MAKAN')
+    .sort((a, b) => a.queueNumber - b.queueNumber)
+
+  return { queueEntries, diningEntries }
+}
+
+// Ambil seluruh data dashboard staf: ringkasan, antrean aktif, dan sedang makan.
+export async function fetchStaffDashboard(client) {
   if (!client) {
     throw new Error('Supabase belum dikonfigurasi. Isi .env lalu jalankan ulang aplikasi.')
   }
@@ -34,21 +71,63 @@ export async function fetchStaffOverview(client) {
   }
 
   const row = Array.isArray(data) ? data[0] : data
-  let diningCount = 0
+  let entries = []
 
   if (row?.restaurant_id) {
-    const { count, error: countError } = await client
+    const { data: rows, error: entriesError } = await client
       .from('queue_entries')
-      .select('id', { count: 'exact', head: true })
+      .select(
+        'id, queue_number, name, party_size, status, created_at, seated_at',
+      )
       .eq('restaurant_id', row.restaurant_id)
       .eq('queue_date', getJakartaDateString())
-      .eq('status', 'SEDANG_MAKAN')
+      .in('status', DASHBOARD_STATUSES)
+      .order('queue_number', { ascending: true })
 
-    if (countError) {
-      throw new Error(countError.message || 'Gagal memuat jumlah sedang makan')
+    if (entriesError) {
+      throw new Error(entriesError.message || 'Gagal memuat daftar antrean')
     }
-    diningCount = Number(count ?? 0)
+    entries = (rows ?? []).map(normalizeStaffEntry)
   }
 
-  return normalizeStaffOverview(data, diningCount)
+  const { queueEntries, diningEntries } = splitStaffEntries(entries)
+
+  return {
+    restaurantId: row?.restaurant_id ?? null,
+    overview: normalizeStaffOverview(data, diningEntries.length),
+    queueEntries,
+    diningEntries,
+  }
+}
+
+// Ringkasan saja; dipakai tes/komponen yang tidak butuh daftar baris.
+export async function fetchStaffOverview(client) {
+  const { overview } = await fetchStaffDashboard(client)
+  return overview
+}
+
+let staffQueueChannelSequence = 0
+
+// Berlangganan perubahan tabel antrean untuk dashboard staf.
+// Semua perubahan memicu muat ulang data agar nomor, status, dan tabel konsisten.
+export function subscribeToStaffQueue(client, onChange) {
+  if (!client) return () => {}
+
+  staffQueueChannelSequence += 1
+  const channel = client
+    .channel(`staff-queue-${staffQueueChannelSequence}`)
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: 'queue_entries',
+      },
+      () => onChange(),
+    )
+    .subscribe()
+
+  return () => {
+    client.removeChannel(channel)
+  }
 }
