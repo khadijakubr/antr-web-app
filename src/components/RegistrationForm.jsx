@@ -109,7 +109,11 @@ function FieldError({ id, message }) {
 const inputBaseClass =
   'h-12 w-full rounded-xl border bg-white pl-11 pr-4 text-base text-brand-ink placeholder:text-slate-400 focus:outline-none focus:ring-2'
 
-function RegistrationForm({ formId = 'registration-form', onSubmit = () => {} }) {
+function RegistrationForm({
+  formId = 'registration-form',
+  onSubmit = () => {},
+  disabled = false,
+}) {
   const [values, setValues] = useState({
     name: '',
     partySize: 1,
@@ -153,6 +157,7 @@ function RegistrationForm({ formId = 'registration-form', onSubmit = () => {} })
 
   function handleSubmit(event) {
     event.preventDefault()
+    if (disabled) return
     const result = validateRegistration(values)
     setErrors(result.errors)
     setTouched({ name: true, phone: true })
@@ -185,6 +190,7 @@ function RegistrationForm({ formId = 'registration-form', onSubmit = () => {} })
             autoComplete="name"
             placeholder="Contoh: Raka"
             value={values.name}
+            disabled={disabled}
             onChange={(event) => handleChange('name', event.target.value)}
             onBlur={() => handleBlur('name')}
             aria-invalid={Boolean(errors.name)}
@@ -215,7 +221,7 @@ function RegistrationForm({ formId = 'registration-form', onSubmit = () => {} })
             type="button"
             aria-label="Kurangi jumlah orang"
             onClick={() => handlePartyStep(-1)}
-            disabled={values.partySize <= PARTY_SIZE_MIN}
+            disabled={disabled || values.partySize <= PARTY_SIZE_MIN}
             className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-brand-navy shadow-sm transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-35"
           >
             <MinusIcon />
@@ -233,7 +239,7 @@ function RegistrationForm({ formId = 'registration-form', onSubmit = () => {} })
             type="button"
             aria-label="Tambah jumlah orang"
             onClick={() => handlePartyStep(1)}
-            disabled={values.partySize >= PARTY_SIZE_MAX}
+            disabled={disabled || values.partySize >= PARTY_SIZE_MAX}
             className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-brand-navy shadow-sm transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-35"
           >
             <PlusIcon />
@@ -264,6 +270,7 @@ function RegistrationForm({ formId = 'registration-form', onSubmit = () => {} })
             autoComplete="tel"
             placeholder="0812-3456-7890 atau +62"
             value={values.phone}
+            disabled={disabled}
             onChange={(event) => handleChange('phone', event.target.value)}
             onBlur={() => handleBlur('phone')}
             aria-invalid={Boolean(errors.phone)}

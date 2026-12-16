@@ -2,6 +2,33 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-16 — US-01 · Task 4: simpan antrean & halaman Menu placeholder (selesai)
+
+**File:** `src/lib/queue.js` (baru), `tests/queue.test.mjs` (baru), `src/components/CustomerHeader.jsx` (baru), `src/pages/customer/MenuPage.jsx` (baru), `src/pages/customer/CustomerPage.jsx`, `src/components/RegistrationForm.jsx`, `src/App.jsx`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- `src/lib/queue.js`: helper sesi anonim (`ensureAnonymousSession`), submit `join_queue` dengan slug `salted` + data form bersih + `p_items: []`, simpan/baca/hapus id antrean di `localStorage` (`antre:queue:salted`), serta `fetchQueueInfo` → `get_queue_info` dengan normalisasi field.
+- `CustomerPage`: submit memanggil `join_queue`, menyimpan id, lalu redirect ke `/r/salted/menu`. Tombol menampilkan spinner "Mendaftarkan…", field dikunci selama proses, error server tampil di kartu merah. Bila browser sudah menyimpan antrean, muncul tautan "Lihat antrean".
+- `CustomerHeader` dipakai bersama oleh landing dan Menu agar header konsisten.
+- `MenuPage` (`/r/salted/menu`): membaca id tersimpan, memuat status/nomor antrean dari server (jadi refresh tetap ingat antrean), menampilkan nomor `A-xxx`, status berwarna sesuai palet, estimasi, jumlah antrean di depan, plus keadaan kosong/loading/error dengan tombol coba lagi.
+- Form: prop `disabled` untuk mengunci input saat submit berjalan.
+
+**Bukti verifikasi:**
+- `npm run lint` — bersih.
+- `npm run test:unit` — 27 PASS / 0 FAIL (10 uji baru untuk helper antrean).
+- `npm run build` — sukses.
+- Uji langsung ke Supabase: `join_queue` → id `ae521f3b…`, `A-101`, `MENUNGGU`; id tersimpan di storage; `get_queue_info` mengembalikan data yang sama; baris uji dibatalkan lewat `cancel_queue` (OK) agar data demo bersih.
+
+**Cara uji:**
+1. (Sekali saja) Pastikan **Anonymous sign-ins** aktif di Supabase Dashboard → Authentication → Providers. Tanpa ini `signInAnonymously()` gagal dan pendaftaran menampilkan error.
+2. `npm run dev`, buka `/r/salted` di ponsel/emulasi mobile.
+3. Isi nama, jumlah orang, WhatsApp valid → klik **Gabung Antrean** → tombol berubah "Mendaftarkan…" lalu pindah ke `/r/salted/menu`.
+4. Di halaman Menu, nomor antrean (mis. `#A-101`), status, dan estimasi tampil.
+5. Refresh halaman → nomor antrean yang sama tetap tampil (id dibaca dari `localStorage`).
+6. Cek Supabase → Table Editor → `queue_entries`: baris baru ada dengan nama/nomor telepon sesuai isian.
+7. Uji input salah (nama kosong / WhatsApp `123`) → tidak ada baris baru, pesan error tampil, tidak pindah halaman.
+8. Untuk demo bersih berikutnya: jalankan `supabase/seed/reset-demo.sql`.
+
 ## 2026-12-16 — US-01 · Task 3: persetujuan WhatsApp & tombol gabung (selesai)
 
 **File:** `src/components/RegistrationForm.jsx`, `src/pages/customer/CustomerPage.jsx`, `docs/PROGRESS.md`

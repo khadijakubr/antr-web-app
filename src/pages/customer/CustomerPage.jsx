@@ -1,6 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router'
+import CustomerHeader from '../../components/CustomerHeader.jsx'
 import RegistrationForm from '../../components/RegistrationForm.jsx'
 import SaltedLogo from '../../components/SaltedLogo.jsx'
+import {
+  joinQueue,
+  readQueueEntryId,
+  saveQueueEntryId,
+} from '../../lib/queue.js'
 import { supabase } from '../../lib/supabase.js'
 import { fetchQueueSummary, formatEstimateMinutes } from '../../lib/summary.js'
 
@@ -60,24 +67,6 @@ function ArrowRightIcon() {
   )
 }
 
-function UserIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="h-5 w-5"
-    >
-      <circle cx="12" cy="8" r="3.5" />
-      <path d="M5 20a7 7 0 0 1 14 0" />
-    </svg>
-  )
-}
-
 function SummaryRow({ icon, label, value, loading }) {
   return (
     <div className="flex items-center gap-3.5 px-5 py-4">
@@ -97,10 +86,15 @@ function SummaryRow({ icon, label, value, loading }) {
 }
 
 function CustomerPage() {
+  const navigate = useNavigate()
   const [summary, setSummary] = useState(null)
   const [status, setStatus] = useState('loading')
   const [errorMessage, setErrorMessage] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
+  const [savedQueueId, setSavedQueueId] = useState(() => readQueueEntryId())
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState('')
+  const submittingRef = useRef(false)
 
   useEffect(() => {
     let ignore = false
@@ -122,6 +116,25 @@ function CustomerPage() {
     }
   }, [reloadKey])
 
+  async function handleRegister(values) {
+    if (submittingRef.current) return
+    submittingRef.current = true
+    setSubmitting(true)
+    setSubmitError('')
+
+    try {
+      const entry = await joinQueue(supabase, values)
+      saveQueueEntryId(entry.id)
+      setSavedQueueId(entry.id)
+      navigate('/r/salted/menu')
+    } catch (error) {
+      setSubmitError(error.message || 'Gagal bergabung ke antrean')
+    } finally {
+      submittingRef.current = false
+      setSubmitting(false)
+    }
+  }
+
   const loading = status === 'loading'
   const estimateValue =
     status === 'ready'
@@ -133,20 +146,7 @@ function CustomerPage() {
   return (
     <main className="min-h-screen bg-brand-bg px-4 pb-10 text-brand-ink">
       <div className="mx-auto min-h-screen w-full max-w-[430px] bg-brand-bg">
-        <header className="flex items-center justify-between border-b border-slate-200/80 px-3 py-5">
-          <div className="flex items-center gap-3">
-            <SaltedLogo />
-            <span className="text-[19px] font-bold tracking-tight text-brand-navy">
-              salted
-            </span>
-          </div>
-          <span
-            aria-hidden="true"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-200/80 text-brand-navy"
-          >
-            <UserIcon />
-          </span>
-        </header>
+        <CustomerHeader />
 
         <section className="flex flex-col items-center px-4 pt-14 text-center">
           <SaltedLogo size="lg" showDot />
@@ -193,16 +193,52 @@ function CustomerPage() {
           )}
         </section>
 
-        <RegistrationForm />
+        {savedQueueId && (
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <span>Kamu sudah punya antrean tersimpan di perangkat ini.</span>
+            <Link
+              to="/r/salted/menu"
+              className="font-semibold underline underline-offset-4"
+            >
+              Lihat antrean
+            </Link>
+          </div>
+        )}
 
-        <button
-          type="submit"
-          form="registration-form"
-          className="mt-6 flex h-14 w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl bg-brand-navy px-5 text-base font-semibold text-white shadow-[0_12px_24px_rgba(27,37,89,0.25)] transition hover:bg-brand-navy/95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.99]"
-        >
-          Gabung Antrean
-          <ArrowRightIcon />
-        </button>
+        <RegistrationForm onSubmit={handleRegister} disabled={submitting} />
+
+        <div className="mt-6 space-y-3">
+          {submitError && (
+            <p
+              role="alert"
+              className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700"
+            >
+              {submitError}
+            </p>
+          )}
+          <button
+            type="submit"
+            form="registration-form"
+            disabled={submitting}
+            aria-busy={submitting}
+            className="flex h-14 w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl bg-brand-navy px-5 text-base font-semibold text-white shadow-[0_12px_24px_rgba(27,37,89,0.25)] transition hover:bg-brand-navy/95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy active:scale-[0.99] disabled:cursor-wait disabled:opacity-70"
+          >
+            {submitting ? (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="h-5 w-5 animate-spin rounded-full border-2 border-white/35 border-t-white"
+                />
+                Mendaftarkan…
+              </>
+            ) : (
+              <>
+                Gabung Antrean
+                <ArrowRightIcon />
+              </>
+            )}
+          </button>
+        </div>
       </div>
     </main>
   )
