@@ -4,6 +4,7 @@ import {
   getQueueEndedNotice,
   getQueueEndedScreen,
   shouldShowArrivalPopup,
+  shouldShowTableReadyPopup,
 } from '../src/lib/arrival.js'
 
 test('pop-up konfirmasi hanya tampil saat KONFIRMASI dengan tenggat server', () => {
@@ -29,6 +30,31 @@ test('pop-up konfirmasi hanya tampil saat KONFIRMASI dengan tenggat server', () 
     )
   }
   assert.equal(shouldShowArrivalPopup(null), false)
+})
+
+test('pop-up meja siap hanya tampil saat DIPANGGIL dengan tenggat server', () => {
+  assert.equal(
+    shouldShowTableReadyPopup({
+      status: 'DIPANGGIL',
+      arriveDeadlineAt: '2026-12-17T05:15:00.000Z',
+    }),
+    true,
+  )
+  assert.equal(
+    shouldShowTableReadyPopup({ status: 'DIPANGGIL', arriveDeadlineAt: null }),
+    false,
+  )
+  for (const status of ['MENUNGGU', 'KONFIRMASI', 'TERKONFIRMASI', 'SEDANG_MAKAN', 'DILEWATI']) {
+    assert.equal(
+      shouldShowTableReadyPopup({
+        status,
+        arriveDeadlineAt: '2026-12-17T05:15:00.000Z',
+      }),
+      false,
+      `status ${status} tidak boleh menampilkan pop-up meja siap`,
+    )
+  }
+  assert.equal(shouldShowTableReadyPopup(null), false)
 })
 
 test('getQueueEndedNotice menjelaskan alasan antrean berakhir', () => {

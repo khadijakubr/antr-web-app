@@ -39,11 +39,52 @@ function QueueStatusCard({ entryId, queueState }) {
 
   if (!info) return null
 
+  if (info.status === 'DIPANGGIL') {
+    return (
+      <section
+        aria-label="Status antrean"
+        aria-live="polite"
+        data-status="DIPANGGIL"
+        className="rounded-2xl border border-[#43A047]/35 bg-[#F4FBF5] shadow-[0_12px_32px_rgba(27,37,89,0.14)]"
+      >
+        <button
+          type="button"
+          onClick={() => navigate('/r/salted/status')}
+          aria-label={`Buka halaman status antrean nomor ${info.displayNumber}, status Meja siap`}
+          className="block w-full cursor-pointer rounded-2xl px-4 py-3 text-left transition active:bg-[#43A047]/10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#43A047]"
+        >
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#43A047]/15 px-2.5 py-1 text-[11px] font-semibold tracking-[0.1em] text-[#2E7D32] uppercase">
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full bg-[#43A047]"
+              />
+              Meja siap
+            </span>
+            <span className="shrink-0 text-2xl font-extrabold tracking-tight text-brand-navy">
+              #{info.displayNumber}
+            </span>
+            <span className="min-w-0 text-xs font-medium text-brand-muted">
+              · Tunjukkan layar ini ke pelayan
+            </span>
+          </span>
+          {info.arriveDeadlineAt && (
+            <span className="mt-1.5 block text-center text-xs font-medium text-brand-muted">
+              Wajib tiba dalam{' '}
+              <Countdown
+                deadline={info.arriveDeadlineAt}
+                className="font-bold text-brand-navy"
+              />
+            </span>
+          )}
+        </button>
+      </section>
+    )
+  }
+
   const meta = getQueueStatusMeta(info.status)
   const showConfirmCountdown =
     info.status === 'KONFIRMASI' && Boolean(info.confirmDeadlineAt)
-  const showArriveCountdown =
-    info.status === 'DIPANGGIL' && Boolean(info.arriveDeadlineAt)
 
   return (
     <section
@@ -85,20 +126,7 @@ function QueueStatusCard({ entryId, queueState }) {
             </span>
           )}
 
-          {showArriveCountdown && (
-            <span
-              className="mt-1.5 block truncate text-xs font-semibold"
-              style={{ color: meta.color }}
-            >
-              Datang dalam{' '}
-              <Countdown
-                deadline={info.arriveDeadlineAt}
-                className="font-bold"
-              />
-            </span>
-          )}
-
-          {!showConfirmCountdown && !showArriveCountdown && (
+          {!showConfirmCountdown && (
             <span className="mt-1.5 block truncate text-xs font-medium text-brand-muted">
               {info.groupsInFront === 0
                 ? 'Urutan terdepan'

@@ -3,11 +3,13 @@ import { Outlet, useLocation } from 'react-router'
 import ArrivalConfirmPopup from '../../components/customer/ArrivalConfirmPopup.jsx'
 import CustomerBottomNav from '../../components/customer/CustomerBottomNav.jsx'
 import QueueStatusCard from '../../components/customer/QueueStatusCard.jsx'
+import TableReadyPopup from '../../components/customer/TableReadyPopup.jsx'
 import { CartProvider } from '../../context/CartContext.jsx'
 import { useQueueStatus } from '../../hooks/useQueueStatus.js'
 import {
   getQueueEndedNotice,
   shouldShowArrivalPopup,
+  shouldShowTableReadyPopup,
 } from '../../lib/arrival.js'
 import {
   cancelQueue,
@@ -23,6 +25,7 @@ function CustomerLayout() {
   const location = useLocation()
   const [entryId, setEntryId] = useState(() => readQueueEntryId())
   const [queueNotice, setQueueNotice] = useState('')
+  const [dismissedTableReadyId, setDismissedTableReadyId] = useState(null)
 
   const handleQueueEnded = useCallback((endedStatus) => {
     clearQueueEntryId()
@@ -48,6 +51,13 @@ function CustomerLayout() {
     Boolean(entryId) &&
     queueState.status === 'ready' &&
     shouldShowArrivalPopup(queueState.info)
+  const showTableReadyPopup =
+    Boolean(entryId) &&
+    queueState.status === 'ready' &&
+    shouldShowTableReadyPopup(queueState.info)
+  const tableReadyPopupOpen =
+    showTableReadyPopup &&
+    dismissedTableReadyId !== (queueState.info?.id ?? null)
 
   const handleConfirmArrival = useCallback(async () => {
     if (!entryId) throw new Error('ID antrean tidak ditemukan')
@@ -74,7 +84,9 @@ function CustomerLayout() {
         {showDock && (
           <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[430px] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             <div className="pointer-events-auto space-y-2">
-              <QueueStatusCard entryId={entryId} queueState={queueState} />
+              {!tableReadyPopupOpen && (
+                <QueueStatusCard entryId={entryId} queueState={queueState} />
+              )}
               <CustomerBottomNav />
             </div>
           </div>
@@ -85,6 +97,13 @@ function CustomerLayout() {
             info={queueState.info}
             onConfirm={handleConfirmArrival}
             onCancel={handleCancelArrival}
+          />
+        )}
+
+        {tableReadyPopupOpen && (
+          <TableReadyPopup
+            info={queueState.info}
+            onClose={() => setDismissedTableReadyId(queueState.info?.id ?? null)}
           />
         )}
 

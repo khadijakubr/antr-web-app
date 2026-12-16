@@ -4,6 +4,11 @@ export function shouldShowArrivalPopup(info) {
   return info?.status === 'KONFIRMASI' && Boolean(info.confirmDeadlineAt)
 }
 
+// Pop-up meja siap muncul saat staf memanggil pelanggan (DIPANGGIL).
+export function shouldShowTableReadyPopup(info) {
+  return info?.status === 'DIPANGGIL' && Boolean(info.arriveDeadlineAt)
+}
+
 // Pesan singkat setelah antrean berakhir karena aksi pelanggan atau sistem.
 export function getQueueEndedNotice(status) {
   if (status === 'DIBATALKAN_OTOMATIS') {

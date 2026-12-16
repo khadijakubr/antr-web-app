@@ -73,7 +73,10 @@ Progres: **13 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02,
   - [x] Task 1: dialog "Batalkan antrean?" dengan tombol "Tidak, tetap antre" dan "Ya, batalkan" dari lembar detail sticky (dan dari pop-up US-05) — `CancelQueueDialog` dipakai di `QueueStatusPage` + `ArrivalConfirmPopup`; detail `MENUNGGU` batal 323 ms → `DIBATALKAN`, pop-up `KONFIRMASI` batal 475 ms → `DIBATALKAN`, fokus awal benar, 89 unit test PASS
   - [x] Task 2: aksi batal ke server (`cancel_queue`): hanya dari `MENUNGGU` atau `KONFIRMASI`; ditolak setelah `TERKONFIRMASI`; sembunyikan tombol batal setelah `TERKONFIRMASI` — `canCustomerCancelQueue` + RPC nyata: batal `MENUNGGU`/`KONFIRMASI` sukses, `TERKONFIRMASI` ditolak `"Tidak dapat membatalkan antrean saat status TERKONFIRMASI"`; tombol detail hilang real-time setelah konfirmasi & tetap hilang setelah reload, 90 unit test PASS
   - [x] Task 3: layar hasil "Antrean dibatalkan" dan "Dibatalkan otomatis" (dengan alasan jelas), masing-masing dengan tombol Daftar Ulang ke landing; sticky menghilang — `getQueueEndedScreen` + `endedStatus` di hook; manual `DIBATALKAN`/`dibatalkan_pelanggan` dan otomatis `DIBATALKAN_OTOMATIS`/`konfirmasi_lewat` sama-sama menampilkan layar terpisah + tombol Daftar Ulang ke `/r/salted`, storage kosong, pop-up/dock hilang, 91 unit test PASS
-- [ ] **US-07**
+- [ ] **US-07** — Pop-up meja siap, layar dilewati, dan selamat makan (6 jam)
+  - [x] Task 1: pop-up meja siap saat `DIPANGGIL` di halaman mana pun (judul, nomor besar, satu instruksi "Tunjukkan layar ini ke pelayan", hitung mundur dari `arrive_deadline_at`), tanpa pengulangan teks/notifikasi ganda; sticky hijau — `shouldShowTableReadyPopup` + `TableReadyPopup` global di `CustomerLayout`; pop-up 604 ms real-time, isi tepat satu instruksi, timer 15:00 → 14:58 dari deadline server (900 dtk), sticky hijau `#F4FBF5`/border `#43A047` muncul setelah pop-up ditutup dan tetap di Pesanan, pop-up juga tampil di `/status`, 93 unit test PASS
+  - [ ] Task 2: layar "Antrean dilewati" saat `DILEWATI`: alasan singkat + tombol Daftar Ulang; sticky menghilang
+  - [ ] Task 3: layar "Selamat makan" saat `SEDANG_MAKAN`: ringkasan pesanan (kosong dulu), "Bayar di kasir", tombol Kembali ke Beranda; sticky menghilang
 - [ ] **US-16**
 - [ ] **US-09**
 - [ ] **US-10**

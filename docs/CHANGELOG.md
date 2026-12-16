@@ -2,6 +2,34 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-07 · Task 1: pop-up meja siap global + sticky hijau (selesai)
+
+**File:** `src/lib/arrival.js`, `src/components/customer/TableReadyPopup.jsx`, `src/components/customer/QueueStatusCard.jsx`, `src/pages/customer/CustomerLayout.jsx`, `tests/arrival.test.mjs`, `tests/tableReadyPopup.test.mjs`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Tambah `shouldShowTableReadyPopup(info)`: true hanya saat status `DIPANGGIL` dan `arriveDeadlineAt` dari server tersedia.
+- Komponen baru `TableReadyPopup`: modal global ringkas berisi judul **Meja Siap!**, nomor antrean besar (`#A-...`), satu instruksi **Tunjukkan layar ini ke pelayan**, dan hitung mundur dari `arrive_deadline_at` dengan label **Wajib tiba dalam** (tanpa paragraf tambahan, tanpa badge status, tanpa tombol teks lain; hanya tombol tutup ikon X + Escape). Scroll dikunci selama pop-up terbuka.
+- `CustomerLayout` merender `TableReadyPopup` di rute pelanggan mana pun; saat pop-up terbuka, kartu sticky disembunyikan sementara agar nomor/instruksi/hitung mundur tidak tampil ganda di belakang modal. Setelah ditutup, pop-up tidak muncul lagi untuk entri yang sama sampai halaman dimuat ulang.
+- `QueueStatusCard` punya tampilan khusus `DIPANGGIL` sesuai desain C9: kartu bernuansa hijau (`#F4FBF5`, border `#43A047`), pill **MEJA SIAP** hijau, nomor antrean, teks **· Tunjukkan layar ini ke pelayan**, dan baris **Wajib tiba dalam 14:59**.
+- Tidak ada toast/notifikasi tambahan untuk `DIPANGGIL`; `getQueueEndedNotice` tidak diubah.
+- Tes unit baru untuk helper `shouldShowTableReadyPopup` dan tes SSR komponen `TableReadyPopup` (judul, nomor, satu instruksi, timer, tanpa teks konfirmasi/batal) — merah dulu sebelum implementasi, lalu hijau.
+
+**Bukti verifikasi:**
+- `npm run lint` bersih; `npm run test:unit` **93 PASS / 0 FAIL**; `npm run build` sukses.
+- Uji browser ponsel 390×844 (alur nyata `confirm_arrival` → staf `call_customer` → real-time):
+  - Pop-up muncul **604 ms** setelah `call_customer` tanpa refresh. Isi: `Meja Siap! #A-178 Tunjukkan layar ini ke pelayan Wajib tiba dalam 15:00`; jumlah instruksi **1**, jumlah teks `Meja Siap` **1**, satu dialog, tanpa toast, sticky tidak dirender di belakang modal; scroll terkunci; tanpa overflow (`390 = 390`).
+  - `arrive_deadline_at` server = panggilan + **900 detik**; timer turun `15:00 → 14:58`.
+  - Tutup lewat X → pop-up hilang, scroll pulih, sticky hijau tampil: `MEJA SIAP #A-178 · Tunjukkan layar ini ke pelayan Wajib tiba dalam 14:57`, latar `rgb(244, 251, 245)`, border hijau, timer turun `14:57 → 14:55`.
+  - Pindah SPA ke `/r/salted/pesanan`: sticky hijau tetap ada dan hitung mundur berjalan; pop-up yang sudah ditutup tidak muncul lagi.
+  - Buka `/r/salted/status` (muat ulang): pop-up muncul lagi di halaman status tanpa sticky ganda; Escape menutup pop-up dan memulihkan scroll.
+  - Tanpa exception; baris uji dibersihkan; `confirm_minutes=5`, `arrive_minutes=15`.
+
+**Cara uji manual:**
+1. Buat antrean, konfirmasi kedatangan, lalu dari dashboard staf tekan **Dipanggil** (atau ubah status ke `DIPANGGIL` lewat alur staf) saat halaman pelanggan terbuka di Menu/Pesanan.
+2. Pastikan pop-up **Meja Siap!** muncul tanpa refresh dengan nomor antrean, satu instruksi, dan hitung mundur ±15:00 yang berjalan.
+3. Tutup pop-up (X/Escape) → sticky hijau **MEJA SIAP** tampil dengan nomor, instruksi, dan hitung mundur; pindah tab Menu/Pesanan → sticky tetap ada.
+4. Muat ulang `/r/salted/status` → pop-up muncul di halaman status; tekan Escape → kembali ke detail status tanpa pop-up.
+
 ## 2026-12-17 — US-06 · Task 3: layar hasil "Antrean dibatalkan" dan "Dibatalkan otomatis" (selesai)
 
 **File:** `src/lib/arrival.js`, `src/hooks/useQueueStatus.js`, `src/pages/customer/QueueStatusPage.jsx`, `tests/arrival.test.mjs`, `docs/PROGRESS.md`
