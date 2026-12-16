@@ -1,8 +1,10 @@
 import Badge from '../Badge.jsx'
+import Countdown from '../Countdown.jsx'
 import { formatWibTime } from '../../lib/format.js'
 import {
   CALL_DISABLED_REASON,
   canCallCustomer,
+  shouldShowArriveCountdown,
 } from '../../lib/staffDashboard.js'
 
 function PhoneIcon() {
@@ -161,7 +163,18 @@ function StaffQueueTables({
                         {formatWibTime(entry.createdAt)}
                       </td>
                       <td className="px-2 py-3.5 whitespace-nowrap">
-                        <Badge status={entry.status} />
+                        <div className="flex flex-col items-start gap-1">
+                          <Badge status={entry.status} />
+                          {shouldShowArriveCountdown(entry) && (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#43A047]">
+                              Datang
+                              <Countdown
+                                deadline={entry.arriveDeadlineAt}
+                                className="font-bold"
+                              />
+                            </span>
+                          )}
+                        </div>
                       </td>
                       <td
                         className="px-2 py-3.5 text-brand-muted"

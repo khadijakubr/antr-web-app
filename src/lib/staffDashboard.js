@@ -50,7 +50,14 @@ export function normalizeStaffEntry(row) {
     status: row.status ?? '',
     createdAt: row.created_at ?? null,
     seatedAt: row.seated_at ?? null,
+    calledAt: row.called_at ?? null,
+    arriveDeadlineAt: row.arrive_deadline_at ?? null,
   }
+}
+
+// Hitung mundur kedatangan hanya relevan setelah tamu dipanggil.
+export function shouldShowArriveCountdown(entry) {
+  return entry?.status === 'DIPANGGIL' && Boolean(entry.arriveDeadlineAt)
 }
 
 // Pisahkan baris hari ini menjadi tabel antrean aktif dan tabel sedang makan.
@@ -84,7 +91,7 @@ export async function fetchStaffDashboard(client) {
     const { data: rows, error: entriesError } = await client
       .from('queue_entries')
       .select(
-        'id, queue_number, name, party_size, status, created_at, seated_at',
+        'id, queue_number, name, party_size, status, created_at, seated_at, called_at, arrive_deadline_at',
       )
       .eq('restaurant_id', row.restaurant_id)
       .eq('queue_date', getJakartaDateString())

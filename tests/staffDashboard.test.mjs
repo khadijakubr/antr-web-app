@@ -10,6 +10,7 @@ import {
   getJakartaDateString,
   normalizeStaffEntry,
   normalizeStaffOverview,
+  shouldShowArriveCountdown,
   splitStaffEntries,
   subscribeToStaffQueue,
 } from '../src/lib/staffDashboard.js'
@@ -90,6 +91,8 @@ test('normalizeStaffEntry memetakan kolom baris antrean', () => {
       status: 'MENUNGGU',
       created_at: '2026-12-16T05:45:00.000Z',
       seated_at: null,
+      called_at: null,
+      arrive_deadline_at: null,
     }),
     {
       id: 'entry-1',
@@ -100,8 +103,49 @@ test('normalizeStaffEntry memetakan kolom baris antrean', () => {
       status: 'MENUNGGU',
       createdAt: '2026-12-16T05:45:00.000Z',
       seatedAt: null,
+      calledAt: null,
+      arriveDeadlineAt: null,
     },
   )
+})
+
+test('normalizeStaffEntry membawa waktu panggil dan tenggat kedatangan', () => {
+  const entry = normalizeStaffEntry({
+    id: 'entry-2',
+    queue_number: 4,
+    name: 'Sari',
+    party_size: 2,
+    status: 'DIPANGGIL',
+    created_at: '2026-12-16T05:45:00.000Z',
+    seated_at: null,
+    called_at: '2026-12-16T06:00:00.000Z',
+    arrive_deadline_at: '2026-12-16T06:15:00.000Z',
+  })
+
+  assert.equal(entry.calledAt, '2026-12-16T06:00:00.000Z')
+  assert.equal(entry.arriveDeadlineAt, '2026-12-16T06:15:00.000Z')
+})
+
+test('hitung mundur kedatangan hanya tampil untuk DIPANGGIL yang punya tenggat', () => {
+  assert.equal(
+    shouldShowArriveCountdown({
+      status: 'DIPANGGIL',
+      arriveDeadlineAt: '2026-12-16T06:15:00.000Z',
+    }),
+    true,
+  )
+  assert.equal(
+    shouldShowArriveCountdown({ status: 'DIPANGGIL', arriveDeadlineAt: null }),
+    false,
+  )
+  assert.equal(
+    shouldShowArriveCountdown({
+      status: 'TERKONFIRMASI',
+      arriveDeadlineAt: '2026-12-16T06:15:00.000Z',
+    }),
+    false,
+  )
+  assert.equal(shouldShowArriveCountdown(null), false)
 })
 
 test('splitStaffEntries memisahkan antrean aktif dan sedang makan lalu mengurutkan', () => {
@@ -185,6 +229,11 @@ test('fetchStaffDashboard mengambil ringkasan dan baris antrean hari ini', async
     'get_queue_summary',
     'from:queue_entries',
   ])
+  const selectedColumns = client.calls.find((call) =>
+    call.startsWith('select:'),
+  )
+  assert.match(selectedColumns, /called_at/)
+  assert.match(selectedColumns, /arrive_deadline_at/)
   assert.deepEqual(client.filters, [
     ['eq', 'restaurant_id', 'resto-1'],
     ['eq', 'queue_date', getJakartaDateString()],

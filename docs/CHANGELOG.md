@@ -2,6 +2,33 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-14 · Task 3: badge Dipanggil + hitung mundur di baris, uji alur dua perangkat (selesai)
+
+**File:** `src/lib/staffDashboard.js`, `src/components/staff/StaffQueueTables.jsx`, `tests/staffDashboard.test.mjs`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- `normalizeStaffEntry` kini membawa `calledAt` dan `arriveDeadlineAt`; query dashboard memilih kolom `called_at` dan `arrive_deadline_at`.
+- Helper `shouldShowArriveCountdown(entry)` hanya `true` untuk status `DIPANGGIL` dengan tenggat kedatangan.
+- Sel Status di tabel Antrean menampilkan badge **Dipanggil** (hijau) + teks kecil `Datang mm:ss` memakai komponen `Countdown` reusable; hitung mundur berjalan tiap detik tanpa reload.
+- Ditambahkan unit test: pemetaan waktu panggil/tenggat, kolom query dashboard, dan aturan tampil hitung mundur.
+
+**Bukti verifikasi:**
+- Unit test `npm run test:unit`: **62 PASS / 0 FAIL**; `npm run lint` bersih; `npm run build` sukses.
+- Uji browser dua perangkat (staf tablet 1024×768 + pelanggan ponsel 390×844):
+  - Sebelum panggil: baris `Terkonfirmasi`, **0** elemen timer.
+  - Klik **Panggil** → baris berubah `Dipanggil` + `Datang 15:00` dalam **683 ms**, badge `data-status="DIPANGGIL"`, timer punya `aria-label="Sisa waktu 15:00"`.
+  - Hitung mundur berjalan: `15:00` → `14:58` setelah ±2,2 detik.
+  - Sticky pelanggan berubah menjadi **`MEJA SIAP` + `Datang dalam 15:00`** dalam **869 ms** tanpa reload (`window.__probe='tetap'` di kedua perangkat).
+  - Tidak ada overflow horizontal tabel pada 1024 px (scrollW=clientW=762) maupun 1280 px (scrollW=clientW=686).
+  - DB: `called_at` dan `arrive_deadline_at` tepat **15 menit**.
+- Baris uji sudah dibersihkan.
+
+**Cara uji manual:**
+1. Buka `/staff` di tablet dan `/r/salted/menu` di ponsel untuk tamu yang sama berstatus Terkonfirmasi.
+2. Tekan **Panggil** di tablet → baris menampilkan badge **Dipanggil** dan hitung mundur `Datang mm:ss` yang terus berkurang.
+3. Pastikan sticky ponsel berubah **Meja siap** + `Datang dalam mm:ss` tanpa refresh.
+4. Cek tabel tetap muat tanpa scroll horizontal di 1024 px dan 1280 px.
+
 ## 2026-12-17 — US-14 · Task 2: aksi server call_customer, tenggat 15 menit, sinkron sticky pelanggan (selesai)
 
 **File:** `scripts/test-status-transitions.mjs`, `docs/PROGRESS.md`

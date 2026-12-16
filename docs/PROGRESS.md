@@ -1,10 +1,10 @@
 # PROGRESS
 
-Diperbarui: 16 Desember 2026
+Diperbarui: 17 Desember 2026
 
 Legenda: `[x]` selesai · `[ ]` belum
 
-Progres: **8 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02, US-12, US-13).
+Progres: **9 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02, US-12, US-13, US-14).
 
 ## Status story
 
@@ -52,10 +52,10 @@ Progres: **8 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02, 
   - [x] Task 3: tabel antrean real-time (No, Nama, Jumlah, Jam daftar, Status, Pesanan, Aksi) + tabel Sedang Makan dalam satu halaman (kolom Pesanan & Aksi placeholder) — `StaffQueueTables` + `subscribeToStaffQueue`
   - [x] Task 4: komponen `Badge` warna per status (Menunggu, Konfirmasi, Terkonfirmasi, Dipanggil, Sedang Makan sesuai AGENTS.md) — `Badge.jsx` + `getStaffQueueStatusMeta`
   - [x] Task 5: uji pembaruan real-time (daftar dari ponsel → tampil di tablet) + keterbacaan tablet — uji browser 2 jendela (ponsel 390×844 → tablet 1024×768) lintas status tanpa reload (330–656 ms), semua transisi real-time; panel detail baru tampil ≥1280 px agar tabel muat penuh di 1024 px
-- [ ] **US-14** — Staf memanggil pelanggan yang sudah terkonfirmasi (3 jam)
+- [x] **US-14** — Staf memanggil pelanggan yang sudah terkonfirmasi (3 jam)
   - [x] Task 1: tombol Panggil hanya aktif untuk status TERKONFIRMASI; status lain nonaktif dengan keterangan "Menunggu konfirmasi kedatangan" — `CallButton` + `canCallCustomer`/`callCustomer`
   - [x] Task 2: aksi server TERKONFIRMASI → DIPANGGIL lewat `call_customer`, mulai tenggat kedatangan 15 menit, sinkron ke sticky pelanggan — uji `test:transitions` + uji browser 2 perangkat (370 ms ke sticky "Meja siap" tanpa reload)
-  - [ ] Task 3: badge Dipanggil + hitung mundur di baris; uji alur Panggil dari dashboard ke layar pelanggan dengan dua perangkat/tab
+  - [x] Task 3: badge Dipanggil + hitung mundur di baris; uji alur Panggil dari dashboard ke layar pelanggan dengan dua perangkat/tab — `Countdown` di sel Status (`Datang mm:ss`), terverifikasi 683 ms di baris staf / 869 ms di sticky pelanggan tanpa reload, tanpa overflow di 1024/1280 px
 - [ ] **US-15**
 - [ ] **US-08**
 - [ ] **US-05**
