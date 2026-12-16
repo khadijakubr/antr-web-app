@@ -9,6 +9,7 @@ import {
   normalizeQueueInfo,
   readQueueEntryId,
   saveQueueEntryId,
+  subscribeToQueueEntry,
 } from '../src/lib/queue.js'
 
 function fakeStorage(initial = {}) {
@@ -186,6 +187,61 @@ test('fetchQueueInfo memanggil RPC dengan entry id', async () => {
     { name: 'get_queue_info', args: { p_entry_id: 'entry-123' } },
   ])
   assert.equal(info.displayNumber, 'A-104')
+})
+
+test('subscribeToQueueEntry mendengarkan UPDATE baris sendiri dan bisa dilepas', () => {
+  const events = []
+  const channel = {
+    on(type, config, handler) {
+      events.push({ step: 'on', type, config })
+      this.handler = handler
+      return this
+    },
+    subscribe() {
+      events.push({ step: 'subscribe' })
+      return this
+    },
+  }
+  const client = {
+    channel(name) {
+      events.push({ step: 'channel', name })
+      return channel
+    },
+    removeChannel(removed) {
+      events.push({ step: 'remove', same: removed === channel })
+    },
+  }
+
+  let changes = 0
+  const unsubscribe = subscribeToQueueEntry(client, 'entry-123', () => {
+    changes += 1
+  })
+
+  assert.deepEqual(events, [
+    { step: 'channel', name: 'queue-entry-entry-123' },
+    {
+      step: 'on',
+      type: 'postgres_changes',
+      config: {
+        event: 'UPDATE',
+        schema: 'public',
+        table: 'queue_entries',
+        filter: 'id=eq.entry-123',
+      },
+    },
+    { step: 'subscribe' },
+  ])
+
+  channel.handler({ new: { id: 'entry-123', status: 'KONFIRMASI' } })
+  assert.equal(changes, 1)
+
+  unsubscribe()
+  assert.deepEqual(events.at(-1), { step: 'remove', same: true })
+})
+
+test('subscribeToQueueEntry aman bila client/id tidak ada', () => {
+  assert.equal(typeof subscribeToQueueEntry(null, 'entry-123', () => {}), 'function')
+  assert.equal(typeof subscribeToQueueEntry({}, '', () => {}), 'function')
 })
 
 test('fetchQueueInfo menolak id kosong', async () => {

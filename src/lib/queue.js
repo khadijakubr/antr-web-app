@@ -60,6 +60,30 @@ export async function joinQueue(client, values) {
   return data
 }
 
+// Berlangganan perubahan baris antrean milik pelanggan lewat Supabase Realtime.
+// RLS tabel queue_entries memastikan pelanggan hanya menerima barisnya sendiri.
+export function subscribeToQueueEntry(client, entryId, onChange) {
+  if (!client || !entryId) return () => {}
+
+  const channel = client
+    .channel(`queue-entry-${entryId}`)
+    .on(
+      'postgres_changes',
+      {
+        event: 'UPDATE',
+        schema: 'public',
+        table: 'queue_entries',
+        filter: `id=eq.${entryId}`,
+      },
+      () => onChange(),
+    )
+    .subscribe()
+
+  return () => {
+    client.removeChannel(channel)
+  }
+}
+
 export function normalizeQueueInfo(data) {
   const row = Array.isArray(data) ? data[0] : data
   if (!row) return null

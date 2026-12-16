@@ -13,6 +13,18 @@ export const QUEUE_STATUS_META = {
 
 const FALLBACK_COLOR = '#78909C'
 
+// Antrean berakhir: kartu mengambang & dock tidak ditampilkan lagi.
+export const TERMINAL_QUEUE_STATUSES = [
+  'SELESAI',
+  'DIBATALKAN',
+  'DIBATALKAN_OTOMATIS',
+  'DILEWATI',
+]
+
+export function isTerminalQueueStatus(status) {
+  return TERMINAL_QUEUE_STATUSES.includes(status)
+}
+
 export function getQueueStatusMeta(status) {
   const meta = QUEUE_STATUS_META[status]
   if (meta) return meta

@@ -41,7 +41,7 @@ Progres: **5 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01).
   - [x] Task 1: layout global pelanggan + kartu mengambang di atas navbar (tab Menu & Pesanan, Pesanan placeholder) tampil setelah daftar
   - [x] Task 2: empat varian warna (Menunggu, Konfirmasi, Terkonfirmasi, Meja siap/DIPANGGIL) — `queueStatus.js` + kartu & Menu
   - [x] Task 3: keterangan posisi & estimasi atau hitung mundur dari timestamp tenggat server (komponen `Countdown` reusable) — `countdown.js` + `Countdown.jsx`, tenggat `confirm`/`arrive` dibawa dari `get_queue_info`
-  - [ ] Task 4: langganan real-time perubahan antrean + kartu hilang saat status akhir (SELESAI/DIBATALKAN/DIBATALKAN_OTOMATIS/DILEWATI)
+  - [x] Task 4: langganan real-time perubahan antrean + kartu hilang saat status akhir (SELESAI/DIBATALKAN/DIBATALKAN_OTOMATIS/DILEWATI) — `subscribeToQueueEntry` + `isTerminalQueueStatus`; uji langsung Supabase OK tanpa refresh
   - [ ] Task 5: lembar detail saat diketuk + tempat tombol "Batalkan antrean" (belum berfungsi)
 - [ ] **US-12**
 - [ ] **US-13**

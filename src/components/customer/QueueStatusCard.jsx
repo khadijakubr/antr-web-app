@@ -1,39 +1,80 @@
-import { useEffect, useState } from 'react'
-import { fetchQueueInfo } from '../../lib/queue.js'
-import { getQueueStatusMeta } from '../../lib/queueStatus.js'
+import { useEffect, useRef, useState } from 'react'
+import {
+  clearQueueEntryId,
+  fetchQueueInfo,
+  subscribeToQueueEntry,
+} from '../../lib/queue.js'
+import {
+  getQueueStatusMeta,
+  isTerminalQueueStatus,
+} from '../../lib/queueStatus.js'
 import { supabase } from '../../lib/supabase.js'
 import { formatEstimateMinutes } from '../../lib/summary.js'
 import Countdown from '../Countdown.jsx'
 
 // Kartu mengambang di atas navbar. Tampil hanya bila ada antrean tersimpan.
-function QueueStatusCard({ entryId }) {
+function QueueStatusCard({ entryId, onEnded = () => {} }) {
   const [info, setInfo] = useState(null)
   const [status, setStatus] = useState(entryId ? 'loading' : 'idle')
   const [errorMessage, setErrorMessage] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
+  const onEndedRef = useRef(onEnded)
+
+  useEffect(() => {
+    onEndedRef.current = onEnded
+  }, [onEnded])
 
   useEffect(() => {
     if (!entryId) return undefined
     let ignore = false
+    let inFlight = false
+    let pending = false
 
-    fetchQueueInfo(supabase, entryId)
-      .then((data) => {
+    async function load() {
+      if (inFlight) {
+        pending = true
+        return
+      }
+      inFlight = true
+      try {
+        const data = await fetchQueueInfo(supabase, entryId)
         if (ignore) return
+
+        if (isTerminalQueueStatus(data.status)) {
+          clearQueueEntryId()
+          setStatus('ended')
+          onEndedRef.current()
+          return
+        }
+
+        setErrorMessage('')
         setInfo(data)
         setStatus('ready')
-      })
-      .catch((error) => {
+      } catch (error) {
         if (ignore) return
         setErrorMessage(error.message || 'Gagal memuat antrean')
         setStatus('error')
-      })
+      } finally {
+        inFlight = false
+        if (pending && !ignore) {
+          pending = false
+          load()
+        }
+      }
+    }
+
+    load()
+    // Setiap UPDATE pada baris antrean ini memicu muat ulang get_queue_info
+    // agar posisi, estimasi, dan status ikut segar tanpa refresh.
+    const unsubscribe = subscribeToQueueEntry(supabase, entryId, load)
 
     return () => {
       ignore = true
+      unsubscribe()
     }
   }, [entryId, reloadKey])
 
-  if (!entryId || status === 'idle') return null
+  if (!entryId || status === 'idle' || status === 'ended') return null
 
   if (status === 'loading') {
     return (
@@ -66,6 +107,8 @@ function QueueStatusCard({ entryId }) {
     )
   }
 
+  if (!info) return null
+
   const meta = getQueueStatusMeta(info.status)
   const showConfirmCountdown =
     info.status === 'KONFIRMASI' && Boolean(info.confirmDeadlineAt)
@@ -75,6 +118,7 @@ function QueueStatusCard({ entryId }) {
   return (
     <section
       aria-label="Status antrean"
+      aria-live="polite"
       data-status={info.status}
       className="rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-[0_12px_32px_rgba(27,37,89,0.14)]"
       style={{ borderLeft: `4px solid ${meta.color}` }}

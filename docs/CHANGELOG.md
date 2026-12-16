@@ -2,6 +2,43 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-16 — US-02 · Task 4: real-time + kartu hilang saat antrean berakhir (selesai)
+
+**File:** `src/lib/queue.js`, `src/lib/queueStatus.js`, `tests/queue.test.mjs`, `tests/queueStatus.test.mjs`, `src/components/customer/QueueStatusCard.jsx`, `src/pages/customer/CustomerLayout.jsx`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- `subscribeToQueueEntry(client, entryId, onChange)` berlangganan Supabase Realtime `postgres_changes` event `UPDATE` pada `public.queue_entries` dengan filter `id=eq.<entryId>`; mengembalikan fungsi pembersih `removeChannel`.
+- `QueueStatusCard` berlangganan saat mount; tiap UPDATE memicu muat ulang `get_queue_info` (status, posisi, estimasi, tenggat ikut segar). Ada penjaga `inFlight/pending` agar event beruntun tidak menumpuk, dan cleanup melepas channel.
+- `isTerminalQueueStatus` mengenali `SELESAI`, `DIBATALKAN`, `DIBATALKAN_OTOMATIS`, `DILEWATI`. Saat hasil muat berstatus akhir: `localStorage` dibersihkan, kartu tidak dirender, `onEnded` memberi tahu `CustomerLayout` → seluruh dock (kartu + navbar) hilang, padding bawah dikembalikan.
+- `CustomerLayout` kini memegang `entryId` sebagai state + `handleQueueEnded` (useCallback).
+- Realtime memakai sesi anonim yang tersimpan; RLS `queue_entries_select_own` membatasi pelanggan hanya ke barisnya sendiri.
+
+**Bukti verifikasi:**
+- `npm run lint` — bersih.
+- `npm run test:unit` — 36 PASS / 0 FAIL (2 uji `subscribeToQueueEntry` + 1 uji status akhir).
+- `npm run build` — sukses.
+- Uji langsung Supabase (Node): daftar → subscribe → service role ubah `MENUNGGU → KONFIRMASI` → event realtime diterima (`KONFIRMASI`, `confirm_deadline_at` terisi) → ubah `KONFIRMASI → DIBATALKAN_OTOMATIS` → event diterima (`terminal: true`) → storage bersih. **Tanpa refresh.**
+
+**Cara uji:**
+1. (Bersihkan data uji) jalankan `supabase/seed/reset-demo.sql`, lalu daftar dari `/r/salted` → masuk `/r/salted/menu`.
+2. Buka tab SQL Editor di samping jendela aplikasi.
+3. Jalankan:
+   ```sql
+   update public.queue_entries
+   set status = 'KONFIRMASI'
+   where id = (
+     select id from public.queue_entries
+     where status = 'MENUNGGU'
+     order by created_at desc
+     limit 1
+   )
+   returning id, status, confirm_deadline_at;
+   ```
+4. **Tanpa refresh**, kartu berubah menjadi **Konfirmasi** (oranye) dengan hitung mundur "Konfirmasi dalam 04:xx".
+5. Jalankan `update public.queue_entries set status = 'DIBATALKAN_OTOMATIS' where id = '<id-aktif>';` → **tanpa refresh** kartu + navbar hilang dan `localStorage` key `antre:queue:salted` terhapus.
+6. Refresh → kartu tetap tidak muncul (antrean sudah berakhir).
+7. Uji juga `DIPANGGIL → SEDANG_MAKAN → SELESAI`/`DILEWATI` lewat alur staf/RPC → kartu hilang saat status akhir.
+
 ## 2026-12-16 — US-02 · Task 3: posisi/estimasi atau hitung mundur dari tenggat server (selesai)
 
 **File:** `src/lib/countdown.js` (baru), `tests/countdown.test.mjs` (baru), `src/components/Countdown.jsx` (baru), `src/lib/queue.js`, `tests/queue.test.mjs`, `src/components/customer/QueueStatusCard.jsx`, `docs/PROGRESS.md`
