@@ -34,5 +34,12 @@ export function getQueueEndedScreen(status) {
         'Waktu konfirmasi habis sebelum kamu mengonfirmasi kedatangan, jadi antrean dibatalkan otomatis.',
     }
   }
+  if (status === 'DILEWATI') {
+    return {
+      title: 'Antrean dilewati',
+      description:
+        'Kamu tidak hadir saat dipanggil, sehingga antreanmu dilewati.',
+    }
+  }
   return null
 }

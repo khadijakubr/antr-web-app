@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import Countdown from '../../components/Countdown.jsx'
 import CancelQueueDialog from '../../components/customer/CancelQueueDialog.jsx'
 import { useQueueStatus } from '../../hooks/useQueueStatus.js'
@@ -219,9 +219,12 @@ function LoadingState() {
 }
 
 function QueueStatusPage() {
+  const location = useLocation()
   const [entryId] = useState(() => readQueueEntryId())
   const { info, status, endedStatus, errorMessage, retry, refresh } =
     useQueueStatus(entryId)
+  const routeEndedStatus = location.state?.endedStatus ?? null
+  const resultStatus = endedStatus ?? routeEndedStatus
   const [showCancelDialog, setShowCancelDialog] = useState(false)
   const [guest, setGuest] = useState({
     status: entryId ? 'loading' : 'idle',
@@ -269,8 +272,10 @@ function QueueStatusPage() {
         <h1 className="sr-only">Status antrean</h1>
 
         <div className="px-5 pt-8 pb-10">
-          {status === 'idle' && <EmptyState />}
-          {status === 'ended' && <EndedState endedStatus={endedStatus} />}
+          {status === 'idle' && !routeEndedStatus && <EmptyState />}
+          {(status === 'ended' || (status === 'idle' && routeEndedStatus)) && (
+            <EndedState endedStatus={resultStatus} />
+          )}
           {status === 'loading' && <LoadingState />}
 
           {status === 'error' && (

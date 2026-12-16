@@ -77,7 +77,11 @@ test('getQueueEndedScreen membedakan batal manual dan batal otomatis', () => {
   assert.equal(auto.title, 'Dibatalkan otomatis')
   assert.match(auto.description, /waktu konfirmasi/i)
 
-  for (const status of ['SELESAI', 'DILEWATI', 'MENUNGGU', null]) {
+  const skipped = getQueueEndedScreen('DILEWATI')
+  assert.equal(skipped.title, 'Antrean dilewati')
+  assert.match(skipped.description, /tidak hadir/i)
+
+  for (const status of ['SELESAI', 'MENUNGGU', null]) {
     assert.equal(getQueueEndedScreen(status), null, String(status))
   }
 })

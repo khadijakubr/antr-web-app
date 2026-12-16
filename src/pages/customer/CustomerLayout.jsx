@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Outlet, useLocation } from 'react-router'
+import { Outlet, useLocation, useNavigate } from 'react-router'
 import ArrivalConfirmPopup from '../../components/customer/ArrivalConfirmPopup.jsx'
 import CustomerBottomNav from '../../components/customer/CustomerBottomNav.jsx'
 import QueueStatusCard from '../../components/customer/QueueStatusCard.jsx'
@@ -23,15 +23,26 @@ import { supabase } from '../../lib/supabase.js'
 // Halaman status punya tampilan penuh sendiri, jadi dock disembunyikan di sana.
 function CustomerLayout() {
   const location = useLocation()
+  const navigate = useNavigate()
   const [entryId, setEntryId] = useState(() => readQueueEntryId())
   const [queueNotice, setQueueNotice] = useState('')
   const [dismissedTableReadyId, setDismissedTableReadyId] = useState(null)
 
-  const handleQueueEnded = useCallback((endedStatus) => {
-    clearQueueEntryId()
-    setEntryId('')
-    setQueueNotice(getQueueEndedNotice(endedStatus))
-  }, [])
+  const handleQueueEnded = useCallback(
+    (endedStatus) => {
+      clearQueueEntryId()
+      setEntryId('')
+      setQueueNotice(getQueueEndedNotice(endedStatus))
+      // Dilewati staf bisa terjadi di halaman mana pun: tampilkan layar hasil.
+      if (endedStatus === 'DILEWATI') {
+        navigate('/r/salted/status', {
+          replace: true,
+          state: { endedStatus },
+        })
+      }
+    },
+    [navigate],
+  )
 
   useEffect(() => {
     if (!queueNotice) return undefined

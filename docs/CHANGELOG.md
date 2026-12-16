@@ -2,6 +2,33 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-07 · Task 2: layar "Antrean dilewati" + sticky menghilang (selesai)
+
+**File:** `src/lib/arrival.js`, `src/pages/customer/CustomerLayout.jsx`, `src/pages/customer/QueueStatusPage.jsx`, `tests/arrival.test.mjs`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- `getQueueEndedScreen('DILEWATI')` mengembalikan judul **Antrean dilewati** dan alasan singkat **"Kamu tidak hadir saat dipanggil, sehingga antreanmu dilewati."**; `EndedState` yang sudah ada menampilkannya dengan tombol **Daftar Ulang** ke `/r/salted` (plus **Lihat menu**).
+- Karena staf bisa melewati pelanggan saat pelanggan sedang di halaman mana pun, `CustomerLayout.handleQueueEnded` kini mengarahkan status `DILEWATI` ke `/r/salted/status` dengan `state.endedStatus` (replace) sekaligus membersihkan storage/entry; sticky/dock langsung hilang.
+- `QueueStatusPage` membaca `location.state.endedStatus` sehingga layar hasil tetap tampil meskipun `entryId` sudah dibersihkan; setelah **Daftar Ulang**, state rute hilang dan landing tampil normal.
+- Status `DILEWATI` memang sudah terminal di `queueStatus.js`, jadi storage dibersihkan dan tidak ada toast ganda (`getQueueEndedNotice('DILEWATI') === ''`).
+- Tes unit `getQueueEndedScreen` ditambah untuk `DILEWATI` (merah dulu sebelum implementasi, lalu hijau).
+
+**Bukti verifikasi:**
+- `npm run lint` bersih; `npm run test:unit` **93 PASS / 0 FAIL**; `npm run build` sukses.
+- Uji browser ponsel 390×844 (alur nyata staf `call_customer` → `skip_customer`, `arrive_minutes=1`):
+  - Di `/r/salted/menu` sebelum skip: sticky hijau `MEJA SIAP #A-180 · Tunjukkan layar ini ke pelayan Wajib tiba dalam 00:59`.
+  - Setelah `skip_customer` → `"Pelanggan dilewati"`: dalam **567 ms** tampilan pindah ke `/r/salted/status` menampilkan **Antrean dilewati**, alasan **"Kamu tidak hadir saat dipanggil, sehingga antreanmu dilewati."**, tombol **Daftar Ulang** (`href="/r/salted"`).
+  - Sticky/pop-up tidak ada; storage kosong; tanpa toast; body scroll normal; tanpa overflow (`390 = 390`) atau exception.
+  - DB: `status=DILEWATI`, `end_reason=dilewati`.
+  - Klik **Daftar Ulang** → landing `/r/salted`; sticky tidak muncul, storage tetap kosong.
+- `arrive_minutes` dikembalikan ke `15`; baris uji dibersihkan.
+
+**Cara uji manual:**
+1. Buat antrean → konfirmasi kedatangan → staf tekan **Dipanggil**; tutup pop-up Meja Siap sehingga sticky hijau tampil di halaman Menu.
+2. Untuk menguji cepat, perkecil `arrive_minutes` di `app_config` (mis. 1) sebelum memanggil, tunggu tenggat lewat, lalu staf tekan aksi **Lewati**/panggil RPC `skip_customer` (atau tunggu 15 menit dengan config normal).
+3. Pastikan tanpa refresh layar berubah menjadi **Antrean dilewati** beserta alasan singkat; sticky hijau menghilang dan storage browser kosong.
+4. Tekan **Daftar Ulang** → kembali ke landing `/r/salted` tanpa sticky.
+
 ## 2026-12-17 — US-07 · Task 1: pop-up meja siap global + sticky hijau (selesai)
 
 **File:** `src/lib/arrival.js`, `src/components/customer/TableReadyPopup.jsx`, `src/components/customer/QueueStatusCard.jsx`, `src/pages/customer/CustomerLayout.jsx`, `tests/arrival.test.mjs`, `tests/tableReadyPopup.test.mjs`, `docs/PROGRESS.md`
