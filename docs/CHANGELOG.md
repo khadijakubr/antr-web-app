@@ -2,6 +2,36 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-06 · Task 1: dialog "Batalkan antrean?" dari detail dan pop-up (selesai)
+
+**File:** `src/components/customer/CancelQueueDialog.jsx`, `src/pages/customer/QueueStatusPage.jsx`, `tests/cancelQueueDialog.test.mjs`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Label tombol dialog disesuaikan dengan spesifikasi: **Ya, batalkan** (loading: **Membatalkan…**) dan **Tidak, tetap antre** (fokus awal, menutup dialog / Escape); judul tetap **Batalkan antrean?**.
+- `QueueStatusPage` (`/r/salted/status`, detail dari sticky): tombol **Batalkan Antrean** kini aktif dan membuka `CancelQueueDialog` dengan nomor antrean; tombol hanya dirender untuk status `MENUNGGU`/`KONFIRMASI`.
+- `onConfirm` di halaman detail memanggil `cancelQueue`, menutup dialog, lalu `refresh()` hook status; layout lewat real-time ikut membersihkan storage dan menampilkan toast. Hasil sementara masih memakai layar generik **"Antrean sudah berakhir"** (layar khusus Task 3).
+- Pop-up US-05 sudah memakai komponen dialog yang sama, jadi label tombol otomatis ikut berubah.
+- Tes komponen baru `tests/cancelQueueDialog.test.mjs` memakai SSR Vite + `react-dom/server` untuk memeriksa judul dan label tombol (merah dulu sebelum perubahan label, lalu hijau).
+
+**Bukti verifikasi:**
+- `npm run lint` bersih; `npm run test:unit` **89 PASS / 0 FAIL**; `npm run build` sukses.
+- Uji browser ponsel 390×844 — detail sticky (`MENUNGGU`):
+  - Tombol **Batalkan Antrean** aktif (sebelumnya `disabled`), klik → dialog `Batalkan antrean?` dengan tombol **Ya, batalkan** dan **Tidak, tetap antre**; fokus awal di **Tidak, tetap antre**; tanpa overflow.
+  - Klik **Tidak, tetap antre** → dialog hilang, DB tetap `MENUNGGU`, tombol batal masih ada, scroll pulih.
+  - Klik **Batalkan Antrean** → **Ya, batalkan** → dialog hilang dalam **323 ms**, DB `DIBATALKAN` / `dibatalkan_pelanggan`, storage kosong, body scroll pulih, tanpa overflow/exception.
+- Uji browser ponsel 390×844 — pop-up US-05 (`KONFIRMASI`):
+  - Klik **Batalkan antrean** di pop-up → dialog muncul di atas pop-up dengan label dan fokus yang sama.
+  - **Tidak, tetap antre** → dialog hilang, pop-up tetap, DB `KONFIRMASI`, body tetap terkunci.
+  - Buka lagi → **Ya, batalkan** → pop-up/dialog/dock/navbar hilang dalam **475 ms**, DB `DIBATALKAN` / `dibatalkan_pelanggan`, storage kosong, toast **"Antrean berhasil dibatalkan."**, body scroll pulih, tanpa overflow/exception.
+- Baris uji dibersihkan.
+
+**Cara uji manual:**
+1. Buat antrean `MENUNGGU` (atau `KONFIRMASI` lalu tutup pop-up), ketuk sticky untuk membuka `/r/salted/status`.
+2. Tekan **Batalkan Antrean** → dialog **Batalkan antrean?** muncul dengan **Ya, batalkan** dan **Tidak, tetap antre**.
+3. Tekan **Tidak, tetap antre** atau Escape → dialog tutup, antrean tetap di DB.
+4. Buka dialog lagi → **Ya, batalkan** → dialog tertutup, DB menjadi `DIBATALKAN`, storage browser kosong, halaman bisa digulir.
+5. Dengan antrean `KONFIRMASI`, buka `/r/salted/menu` → pop-up muncul → **Batalkan antrean** → dialog yang sama dengan label baru.
+
 ## 2026-12-17 — US-05 · Task 4: tombol batal + penanganan waktu habis `DIBATALKAN_OTOMATIS` (selesai)
 
 **File:** `src/lib/queue.js`, `src/lib/arrival.js`, `src/lib/scrollLock.js`, `src/components/customer/CancelQueueDialog.jsx`, `src/components/customer/ArrivalConfirmPopup.jsx`, `src/hooks/useQueueStatus.js`, `src/pages/customer/CustomerLayout.jsx`, `src/pages/customer/MenuPage.jsx`, `src/pages/customer/QueueStatusPage.jsx`, `tests/queue.test.mjs`, `tests/arrival.test.mjs`, `tests/scrollLock.test.mjs`, `docs/PROGRESS.md`

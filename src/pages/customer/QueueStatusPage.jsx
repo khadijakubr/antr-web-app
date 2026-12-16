@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import Countdown from '../../components/Countdown.jsx'
+import CancelQueueDialog from '../../components/customer/CancelQueueDialog.jsx'
 import { useQueueStatus } from '../../hooks/useQueueStatus.js'
 import {
+  cancelQueue,
   fetchQueueGuest,
   readQueueEntryId,
 } from '../../lib/queue.js'
@@ -212,12 +214,20 @@ function LoadingState() {
 
 function QueueStatusPage() {
   const [entryId] = useState(() => readQueueEntryId())
-  const { info, status, errorMessage, retry } = useQueueStatus(entryId)
+  const { info, status, errorMessage, retry, refresh } = useQueueStatus(entryId)
+  const [showCancelDialog, setShowCancelDialog] = useState(false)
   const [guest, setGuest] = useState({
     status: entryId ? 'loading' : 'idle',
     name: '',
     partySize: 0,
   })
+
+  async function handleCancelQueue() {
+    if (!entryId) throw new Error('ID antrean tidak ditemukan')
+    await cancelQueue(supabase, entryId)
+    setShowCancelDialog(false)
+    refresh()
+  }
 
   useEffect(() => {
     if (!entryId) return undefined
@@ -379,26 +389,27 @@ function QueueStatusPage() {
               </Link>
 
               {['MENUNGGU', 'KONFIRMASI'].includes(info.status) && (
-                <>
-                  <p id="cancel-queue-note" className="sr-only">
-                    Pembatalan antrean belum berfungsi pada versi ini.
-                  </p>
-                  <button
-                    type="button"
-                    disabled
-                    aria-describedby="cancel-queue-note"
-                    title="Segera hadir"
-                    className="mt-5 flex h-12 w-full cursor-not-allowed items-center justify-center gap-2 rounded-2xl border border-red-200 bg-red-50 px-5 text-sm font-semibold text-[#E53935]"
-                  >
-                    <CancelIcon />
-                    Batalkan Antrean
-                  </button>
-                </>
+                <button
+                  type="button"
+                  onClick={() => setShowCancelDialog(true)}
+                  className="mt-5 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-red-200 bg-red-50 px-5 text-sm font-semibold text-[#E53935] transition hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E53935]"
+                >
+                  <CancelIcon />
+                  Batalkan Antrean
+                </button>
               )}
             </>
           )}
         </div>
       </div>
+
+      {showCancelDialog && info && (
+        <CancelQueueDialog
+          displayNumber={info.displayNumber}
+          onClose={() => setShowCancelDialog(false)}
+          onConfirm={handleCancelQueue}
+        />
+      )}
     </main>
   )
 }

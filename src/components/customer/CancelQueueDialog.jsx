@@ -73,7 +73,7 @@ function CancelQueueDialog({
             aria-busy={submitting}
             className="flex h-12 w-full cursor-pointer items-center justify-center rounded-2xl bg-[#E53935] px-5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(229,57,53,0.2)] transition hover:bg-[#d32f2f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E53935] disabled:cursor-wait disabled:opacity-70"
           >
-            {submitting ? 'Membatalkan…' : 'Ya, batalkan antrean'}
+            {submitting ? 'Membatalkan…' : 'Ya, batalkan'}
           </button>
           <button
             type="button"
@@ -82,7 +82,7 @@ function CancelQueueDialog({
             autoFocus
             className="flex h-12 w-full cursor-pointer items-center justify-center rounded-2xl border border-slate-200 bg-white px-5 text-sm font-bold text-brand-navy transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Kembali
+            Tidak, tetap antre
           </button>
         </div>
       </section>
