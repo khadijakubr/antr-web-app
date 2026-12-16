@@ -60,13 +60,16 @@ export async function joinQueue(client, values) {
   return data
 }
 
+let queueChannelSequence = 0
+
 // Berlangganan perubahan baris antrean milik pelanggan lewat Supabase Realtime.
 // RLS tabel queue_entries memastikan pelanggan hanya menerima barisnya sendiri.
 export function subscribeToQueueEntry(client, entryId, onChange) {
   if (!client || !entryId) return () => {}
 
+  queueChannelSequence += 1
   const channel = client
-    .channel(`queue-entry-${entryId}`)
+    .channel(`queue-entry-${entryId}-${queueChannelSequence}`)
     .on(
       'postgres_changes',
       {
@@ -84,7 +87,7 @@ export function subscribeToQueueEntry(client, entryId, onChange) {
   }
 }
 
-export async function fetchQueueName(client, entryId) {
+export async function fetchQueueGuest(client, entryId) {
   if (!client) {
     throw new Error('Supabase belum dikonfigurasi. Isi .env lalu jalankan ulang aplikasi.')
   }
@@ -92,14 +95,17 @@ export async function fetchQueueName(client, entryId) {
 
   const { data, error } = await client
     .from('queue_entries')
-    .select('name')
+    .select('name, party_size')
     .eq('id', entryId)
     .single()
 
   if (error) {
-    throw new Error(error.message || 'Gagal memuat nama antrean')
+    throw new Error(error.message || 'Gagal memuat data tamu')
   }
-  return data?.name ?? ''
+  return {
+    name: data?.name ?? '',
+    partySize: Number(data?.party_size ?? 0),
+  }
 }
 
 export function normalizeQueueInfo(data) {

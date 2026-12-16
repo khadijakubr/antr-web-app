@@ -4,8 +4,8 @@ import {
   QUEUE_STORAGE_KEY,
   clearQueueEntryId,
   ensureAnonymousSession,
+  fetchQueueGuest,
   fetchQueueInfo,
-  fetchQueueName,
   joinQueue,
   normalizeQueueInfo,
   readQueueEntryId,
@@ -218,8 +218,8 @@ test('subscribeToQueueEntry mendengarkan UPDATE baris sendiri dan bisa dilepas',
     changes += 1
   })
 
-  assert.deepEqual(events, [
-    { step: 'channel', name: 'queue-entry-entry-123' },
+  assert.match(events[0].name, /^queue-entry-entry-123-\d+$/)
+  assert.deepEqual(events.slice(1), [
     {
       step: 'on',
       type: 'postgres_changes',
@@ -240,7 +240,7 @@ test('subscribeToQueueEntry mendengarkan UPDATE baris sendiri dan bisa dilepas',
   assert.deepEqual(events.at(-1), { step: 'remove', same: true })
 })
 
-test('fetchQueueName mengambil kolom name dari baris milik pelanggan', async () => {
+test('fetchQueueGuest mengambil nama dan jumlah orang milik pelanggan', async () => {
   const calls = []
   const query = {
     select(columns) {
@@ -253,7 +253,7 @@ test('fetchQueueName mengambil kolom name dari baris milik pelanggan', async () 
     },
     async single() {
       calls.push({ step: 'single' })
-      return { data: { name: 'Raka' }, error: null }
+      return { data: { name: 'Raka', party_size: 3 }, error: null }
     },
   }
   const client = {
@@ -263,19 +263,19 @@ test('fetchQueueName mengambil kolom name dari baris milik pelanggan', async () 
     },
   }
 
-  const name = await fetchQueueName(client, 'entry-123')
-  assert.equal(name, 'Raka')
+  const guest = await fetchQueueGuest(client, 'entry-123')
+  assert.deepEqual(guest, { name: 'Raka', partySize: 3 })
   assert.deepEqual(calls, [
     { step: 'from', table: 'queue_entries' },
-    { step: 'select', columns: 'name' },
+    { step: 'select', columns: 'name, party_size' },
     { step: 'eq', column: 'id', value: 'entry-123' },
     { step: 'single' },
   ])
 })
 
-test('fetchQueueName menolak id kosong dan meneruskan error server', async () => {
+test('fetchQueueGuest menolak id kosong dan meneruskan error server', async () => {
   await assert.rejects(
-    () => fetchQueueName({ from() {} }, ''),
+    () => fetchQueueGuest({ from() {} }, ''),
     /ID antrean tidak ditemukan/,
   )
 
@@ -295,7 +295,7 @@ test('fetchQueueName menolak id kosong dan meneruskan error server', async () =>
     },
   }
   await assert.rejects(
-    () => fetchQueueName(client, 'entry-404'),
+    () => fetchQueueGuest(client, 'entry-404'),
     /Antrean tidak ditemukan/,
   )
 })

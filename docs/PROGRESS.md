@@ -42,7 +42,7 @@ Progres: **6 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02).
   - [x] Task 2: empat varian warna (Menunggu, Konfirmasi, Terkonfirmasi, Meja siap/DIPANGGIL) — `queueStatus.js` + kartu & Menu
   - [x] Task 3: keterangan posisi & estimasi atau hitung mundur dari timestamp tenggat server (komponen `Countdown` reusable) — `countdown.js` + `Countdown.jsx`, tenggat `confirm`/`arrive` dibawa dari `get_queue_info`
   - [x] Task 4: langganan real-time perubahan antrean + kartu hilang saat status akhir (SELESAI/DIBATALKAN/DIBATALKAN_OTOMATIS/DILEWATI) — `subscribeToQueueEntry` + `isTerminalQueueStatus`; uji langsung Supabase OK tanpa refresh
-  - [x] Task 5: lembar detail saat diketuk (nomor besar, posisi, estimasi, nama) + tempat tombol "Batalkan antrean" nonaktif (fungsi di US-06) — `QueueDetailSheet` + `fetchQueueName`
+  - [x] Task 5: halaman detail `/r/salted/status` sesuai desain C2 saat kartu diketuk (nomor besar, status, nama · jumlah orang, posisi, estimasi, CTA menu) + tombol "Batalkan Antrean" nonaktif (fungsi di US-06) — menggantikan bottom sheet; `QueueStatusPage` + hook `useQueueStatus` + `fetchQueueGuest`
 - [ ] **US-12**
 - [ ] **US-13**
 - [ ] **US-14**

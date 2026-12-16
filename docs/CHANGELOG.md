@@ -2,7 +2,40 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
-## 2026-12-16 — US-02 · Task 5: lembar detail antrean + tempat tombol batal (selesai)
+## 2026-12-16 — US-02 · Task 5 (revisi): halaman Status Antrean sesuai desain C2 (selesai)
+
+**File:** `src/pages/customer/QueueStatusPage.jsx` (baru), `src/hooks/useQueueStatus.js` (baru), `src/components/customer/QueueStatusCard.jsx`, `src/pages/customer/CustomerLayout.jsx`, `src/App.jsx`, `src/lib/queue.js`, `tests/queue.test.mjs`, `src/components/customer/QueueDetailSheet.jsx` (dihapus), `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Mengganti bottom sheet menjadi **halaman terpisah `/r/salted/status`** mengikuti desain C2:
+  - Header: tombol kembali ke `/r/salted/menu` + ikon pengguna.
+  - Kartu nomor: label "NOMOR ANTREAN KAMU", nomor besar `A-xxx`, status berwarna (dot + label), garis pemisah, `Nama · N orang` (dari `fetchQueueGuest` → `select name, party_size`).
+  - Kartu estimasi: ikon jam, "Estimasi Waktu Tunggu", "Estimasi: N menit", "X di depan", kotak info abu berisi pesan atau hitung mundur `Countdown` untuk `KONFIRMASI`/`DIPANGGIL`.
+  - Kartu CTA navy: "Sambil menunggu, intip menu yuk!" → `/r/salted/menu`.
+  - Tombol "Batalkan Antrean" merah lembut nonaktif (placeholder US-06).
+  - Keadaan khusus: belum ada antrean, antrean berakhir, loading skeleton, error + coba lagi.
+- Logika muat + realtime + status akhir diekstrak ke hook `useQueueStatus(entryId, onEnded)`; dipakai `QueueStatusCard` dan `QueueStatusPage`.
+- `QueueStatusCard`: ketuk kartu → `navigate('/r/salted/status')`; bottom sheet dihapus.
+- `CustomerLayout`: dock (kartu + navbar) disembunyikan di halaman status agar tidak menumpuk dengan konten C2.
+- `subscribeToQueueEntry`: topik channel diberi nomor urut agar dua komponen yang berlangganan bersamaan tidak bentrok.
+
+**Bukti verifikasi:**
+- `npm run lint` — bersih.
+- `npm run test:unit` — 38 PASS / 0 FAIL.
+- `npm run build` — sukses.
+- Uji langsung Supabase: `fetchQueueGuest` → `{"name":"Uji Guest US-02","partySize":3}`; baris uji dibatalkan (`cancel_queue` OK).
+
+**Cara uji:**
+1. Reset demo (`supabase/seed/reset-demo.sql`), daftar dari `/r/salted`, masuk `/r/salted/menu`.
+2. Ketuk kartu mengambang → pindah ke `/r/salted/status`; dock bawah tidak tampil di halaman ini.
+3. Periksa sesuai C2: tombol kembali kiri atas, avatar kanan, kartu nomor `A-xxx` + status + `Nama · N orang`, kartu estimasi + `X di depan` + pesan, kartu "intip menu", tombol merah "Batalkan Antrean" nonaktif.
+4. Refresh halaman status → data tetap tampil (id di `localStorage`).
+5. Kembali lewat panah kiri → `/r/salted/menu`, dock muncul lagi.
+6. Ubah status di SQL Editor ke `KONFIRMASI` → tanpa refresh halaman berubah + kotak info menampilkan hitung mundur konfirmasi.
+7. Ubah ke status akhir → halaman menampilkan "Antrean sudah berakhir", `localStorage` bersih.
+8. Buka `/r/salted/status` tanpa antrean → tampil "Belum ada antrean tersimpan".
+
+## 2026-12-16 — US-02 · Task 5 (awal, digantikan revisi di atas): lembar detail antrean + tempat tombol batal
 
 **File:** `src/components/customer/QueueDetailSheet.jsx` (baru), `src/components/customer/QueueStatusCard.jsx`, `src/lib/queue.js`, `tests/queue.test.mjs`, `docs/PROGRESS.md`
 

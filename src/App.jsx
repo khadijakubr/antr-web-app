@@ -3,6 +3,7 @@ import CustomerLayout from './pages/customer/CustomerLayout.jsx'
 import CustomerPage from './pages/customer/CustomerPage.jsx'
 import MenuPage from './pages/customer/MenuPage.jsx'
 import OrdersPage from './pages/customer/OrdersPage.jsx'
+import QueueStatusPage from './pages/customer/QueueStatusPage.jsx'
 import HelloAPage from './pages/HelloAPage.jsx'
 import HelloBPage from './pages/HelloBPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
@@ -16,6 +17,7 @@ function App() {
         <Route index element={<CustomerPage />} />
         <Route path="menu" element={<MenuPage />} />
         <Route path="pesanan" element={<OrdersPage />} />
+        <Route path="status" element={<QueueStatusPage />} />
       </Route>
       <Route path="/staff" element={<StaffPage />} />
       <Route path="/hello-a" element={<HelloAPage />} />

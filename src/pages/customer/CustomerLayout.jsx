@@ -1,11 +1,13 @@
 import { useCallback, useState } from 'react'
-import { Outlet } from 'react-router'
+import { Outlet, useLocation } from 'react-router'
 import CustomerBottomNav from '../../components/customer/CustomerBottomNav.jsx'
 import QueueStatusCard from '../../components/customer/QueueStatusCard.jsx'
 import { clearQueueEntryId, readQueueEntryId } from '../../lib/queue.js'
 
 // Layout global semua halaman pelanggan: kartu status + navbar bawah.
+// Halaman status punya tampilan penuh sendiri, jadi dock disembunyikan di sana.
 function CustomerLayout() {
+  const location = useLocation()
   const [entryId, setEntryId] = useState(() => readQueueEntryId())
 
   const handleQueueEnded = useCallback(() => {
@@ -13,11 +15,14 @@ function CustomerLayout() {
     setEntryId('')
   }, [])
 
+  const showDock =
+    Boolean(entryId) && location.pathname !== '/r/salted/status'
+
   return (
-    <div className={`min-h-screen bg-brand-bg ${entryId ? 'pb-44' : ''}`}>
+    <div className={`min-h-screen bg-brand-bg ${showDock ? 'pb-44' : ''}`}>
       <Outlet />
 
-      {entryId && (
+      {showDock && (
         <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[430px] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <div className="pointer-events-auto space-y-2">
             <QueueStatusCard
