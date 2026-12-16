@@ -67,7 +67,7 @@ Progres: **11 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02,
 - [ ] **US-05** — Pop-up konfirmasi kedatangan (6 jam)
   - [x] Task 1: komponen pop-up global di layout yang muncul otomatis saat status KONFIRMASI di halaman mana pun (judul "Giliran hampir tiba!", penjelasan, hitung mundur dari `confirm_deadline_at`, tombol Konfirmasi Kedatangan, Batalkan antrean, dan tutup) — `ArrivalConfirmPopup` + `arrival.js`; muncul di Menu (568 ms) dan Pesanan (191 ms), 390×844 tanpa overflow
   - [x] Task 2: hitung mundur 5 menit dari `confirm_deadline_at`; tombol tutup mengecilkan pop-up ke sticky amber tanpa menghentikan hitung mundur — timer pop-up 05:00 cocok dengan deadline server, tutup 1 ms, sticky amber turun 2 detik dalam 2,2 detik dan lanjut setelah pindah ke Pesanan
-  - [ ] Task 3: tombol konfirmasi memanggil `confirm_arrival`: KONFIRMASI → TERKONFIRMASI; sticky biru dan tombol batal hilang
+  - [x] Task 3: tombol konfirmasi memanggil `confirm_arrival`: KONFIRMASI → TERKONFIRMASI; sticky biru dan tombol batal hilang — `confirmArrival` + `refresh()` + loading/error pop-up; sticky & kartu Menu biru `rgb(74, 144, 217)`, DB `TERKONFIRMASI`, tanpa tombol batal, 83 unit test PASS
   - [ ] Task 4: hubungkan tombol batal (dialog US-06) dan tangani DIBATALKAN_OTOMATIS saat waktu habis
 - [ ] **US-06**
 - [ ] **US-07**

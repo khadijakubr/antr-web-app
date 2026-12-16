@@ -10,7 +10,11 @@ import {
   formatRupiah,
   groupMenuItems,
 } from '../../lib/menu.js'
-import { fetchQueueInfo, readQueueEntryId } from '../../lib/queue.js'
+import {
+  fetchQueueInfo,
+  readQueueEntryId,
+  subscribeToQueueEntry,
+} from '../../lib/queue.js'
 import { getQueueStatusMeta } from '../../lib/queueStatus.js'
 import { supabase } from '../../lib/supabase.js'
 import { formatEstimateMinutes } from '../../lib/summary.js'
@@ -248,20 +252,26 @@ function MenuPage() {
     if (!entryId) return undefined
     let ignore = false
 
-    fetchQueueInfo(supabase, entryId)
-      .then((data) => {
-        if (ignore) return
-        setInfo(data)
-        setStatus('ready')
-      })
-      .catch((error) => {
-        if (ignore) return
-        setErrorMessage(error.message || 'Gagal memuat antrean')
-        setStatus('error')
-      })
+    function load() {
+      fetchQueueInfo(supabase, entryId)
+        .then((data) => {
+          if (ignore) return
+          setInfo(data)
+          setStatus('ready')
+        })
+        .catch((error) => {
+          if (ignore) return
+          setErrorMessage(error.message || 'Gagal memuat antrean')
+          setStatus('error')
+        })
+    }
+
+    load()
+    const unsubscribe = subscribeToQueueEntry(supabase, entryId, load)
 
     return () => {
       ignore = true
+      unsubscribe()
     }
   }, [entryId, reloadKey])
 

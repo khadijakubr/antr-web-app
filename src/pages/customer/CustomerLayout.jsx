@@ -6,7 +6,8 @@ import QueueStatusCard from '../../components/customer/QueueStatusCard.jsx'
 import { CartProvider } from '../../context/CartContext.jsx'
 import { useQueueStatus } from '../../hooks/useQueueStatus.js'
 import { shouldShowArrivalPopup } from '../../lib/arrival.js'
-import { clearQueueEntryId, readQueueEntryId } from '../../lib/queue.js'
+import { clearQueueEntryId, confirmArrival, readQueueEntryId } from '../../lib/queue.js'
+import { supabase } from '../../lib/supabase.js'
 
 // Layout global semua halaman pelanggan: kartu status + navbar bawah.
 // Halaman status punya tampilan penuh sendiri, jadi dock disembunyikan di sana.
@@ -26,7 +27,17 @@ function CustomerLayout() {
   }, [])
 
   const queueState = useQueueStatus(entryId, handleQueueEnded)
-  const showArrivalPopup = Boolean(entryId) && shouldShowArrivalPopup(queueState.info)
+  const { refresh } = queueState
+  const showArrivalPopup =
+    Boolean(entryId) &&
+    queueState.status === 'ready' &&
+    shouldShowArrivalPopup(queueState.info)
+
+  const handleConfirmArrival = useCallback(async () => {
+    if (!entryId) throw new Error('ID antrean tidak ditemukan')
+    await confirmArrival(supabase, entryId)
+    refresh()
+  }, [entryId, refresh])
 
   const showDock =
     Boolean(entryId) && location.pathname !== '/r/salted/status'
@@ -46,7 +57,10 @@ function CustomerLayout() {
         )}
 
         {showArrivalPopup && (
-          <ArrivalConfirmPopup info={queueState.info} />
+          <ArrivalConfirmPopup
+            info={queueState.info}
+            onConfirm={handleConfirmArrival}
+          />
         )}
       </div>
     </CartProvider>

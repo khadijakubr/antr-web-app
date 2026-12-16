@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {
   QUEUE_STORAGE_KEY,
   clearQueueEntryId,
+  confirmArrival,
   ensureAnonymousSession,
   fetchQueueGuest,
   fetchQueueInfo,
@@ -271,6 +272,48 @@ test('fetchQueueGuest mengambil nama dan jumlah orang milik pelanggan', async ()
     { step: 'eq', column: 'id', value: 'entry-123' },
     { step: 'single' },
   ])
+})
+
+test('confirmArrival memanggil RPC confirm_arrival dan mengembalikan data', async () => {
+  const rpcCalls = []
+  const client = clientWithSession()
+  client.rpc = async (name, args) => {
+    rpcCalls.push({ name, args })
+    return {
+      data: { id: 'entry-123', status: 'TERKONFIRMASI' },
+      error: null,
+    }
+  }
+
+  const entry = await confirmArrival(client, 'entry-123')
+  assert.deepEqual(rpcCalls, [
+    { name: 'confirm_arrival', args: { p_queue_entry_id: 'entry-123' } },
+  ])
+  assert.equal(entry.status, 'TERKONFIRMASI')
+})
+
+test('confirmArrival menolak input kosong dan meneruskan error server', async () => {
+  await assert.rejects(() => confirmArrival(null, 'entry-123'), /Supabase belum dikonfigurasi/)
+  await assert.rejects(() => confirmArrival({ rpc() {} }, ''), /ID antrean tidak ditemukan/)
+
+  const client = {
+    async rpc() {
+      return {
+        data: null,
+        error: { message: 'Batas waktu konfirmasi sudah lewat' },
+      }
+    },
+  }
+  await assert.rejects(
+    () => confirmArrival(client, 'entry-123'),
+    /Batas waktu konfirmasi sudah lewat/,
+  )
+
+  const emptyClient = { async rpc() { return { data: null, error: null } } }
+  await assert.rejects(
+    () => confirmArrival(emptyClient, 'entry-123'),
+    /Server tidak mengembalikan data antrean/,
+  )
 })
 
 test('fetchQueueGuest menolak id kosong dan meneruskan error server', async () => {

@@ -75,10 +75,16 @@ export function useQueueStatus(entryId, onEnded) {
     setReloadKey((key) => key + 1)
   }, [])
 
+  // Muat ulang tanpa menampilkan skeleton; dipakai setelah aksi sukses.
+  const refresh = useCallback(() => {
+    setReloadKey((key) => key + 1)
+  }, [])
+
   return {
     info,
     status: entryId ? status : 'idle',
     errorMessage,
     retry,
+    refresh,
   }
 }

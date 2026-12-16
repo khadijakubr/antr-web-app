@@ -2,6 +2,33 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-05 · Task 3: tombol konfirmasi memanggil `confirm_arrival` (KONFIRMASI → TERKONFIRMASI) (selesai)
+
+**File:** `src/lib/queue.js`, `src/hooks/useQueueStatus.js`, `src/pages/customer/CustomerLayout.jsx`, `src/components/customer/ArrivalConfirmPopup.jsx`, `src/pages/customer/MenuPage.jsx`, `tests/queue.test.mjs`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- `confirmArrival(client, entryId)` memanggil RPC `confirm_arrival` dengan `p_queue_entry_id`, meneruskan pesan error server (mis. "Batas waktu konfirmasi sudah lewat"), dan menolak respons kosong.
+- `useQueueStatus` mendapat `refresh()` untuk memuat ulang data tanpa menampilkan skeleton; dipanggil setelah RPC sukses agar status langsung berubah tanpa menunggu event real-time.
+- `CustomerLayout` meneruskan `handleConfirmArrival` ke `ArrivalConfirmPopup`; pop-up hanya tampil saat status hook `ready`.
+- `ArrivalConfirmPopup`: tombol berubah menjadi **Mengonfirmasi…** dan nonaktif saat proses; error server tampil di kotak `role="alert"`; saat sukses pop-up tertutup sehingga tombol **Batalkan antrean** ikut hilang.
+- `MenuPage` kini berlangganan `subscribeToQueueEntry` sehingga kartu antrean di halaman Menu ikut berubah biru setelah konfirmasi (sebelumnya hanya sticky yang real-time).
+
+**Bukti verifikasi:**
+- `npm run lint` bersih; `npm run test:unit` **83 PASS / 0 FAIL** (2 tes baru untuk `confirmArrival`); `npm run build` sukses.
+- Uji browser ponsel 390×844:
+  - Sebelum: pop-up `KONFIRMASI` dengan timer `04:59`, sticky border amber `rgb(245, 166, 35)`, tombol **Batalkan antrean** ada di pop-up.
+  - Klik **Konfirmasi Kedatangan** → database `status = TERKONFIRMASI`, `end_reason = null`.
+  - Pop-up tertutup, sticky berubah `TERKONFIRMASI` dengan border biru `rgb(74, 144, 217)`; kartu antrean Menu ikut `TERKONFIRMASI` biru; tidak ada tombol **Batalkan antrean** tersisa; scroll body pulih; tanpa overflow (`390 = 390`); tidak ada exception.
+  - Waktu dari klik sampai sticky + kartu Menu sinkron: **±1,66 detik** (sticky saja **461 ms** pada pengukuran terpisah).
+- Baris antrean uji sudah dibersihkan.
+
+**Cara uji manual:**
+1. Dengan antrean `KONFIRMASI`, buka `/r/salted/menu` → pop-up muncul.
+2. Tekan **Konfirmasi Kedatangan** → tombol berubah "Mengonfirmasi…" sesaat.
+3. Setelah selesai: pop-up dan tombol **Batalkan antrean** hilang; sticky serta kartu di halaman Menu berubah biru **Terkonfirmasi** tanpa refresh.
+4. Cek di dashboard staf: baris pelanggan berubah status menjadi **Terkonfirmasi**.
+5. Coba konfirmasi setelah tenggat lewat (atau lewat RPC langsung) → pesan error server tampil di pop-up, pop-up tidak menutup.
+
 ## 2026-12-17 — US-05 · Task 2: hitung mundur dari `confirm_deadline_at` + tutup pop-up mengecil ke sticky amber (selesai)
 
 **File:** `docs/CHANGELOG.md`, `docs/PROGRESS.md`

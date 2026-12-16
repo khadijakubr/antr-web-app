@@ -43,6 +43,8 @@ function ArrivalConfirmPopup({
   onCancel = () => {},
 }) {
   const [dismissed, setDismissed] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [errorMessage, setErrorMessage] = useState('')
 
   useEffect(() => {
     if (dismissed) return undefined
@@ -59,6 +61,18 @@ function ArrivalConfirmPopup({
       document.body.style.overflow = previousOverflow
     }
   }, [dismissed])
+
+  async function handleConfirm() {
+    if (submitting) return
+    setSubmitting(true)
+    setErrorMessage('')
+    try {
+      await onConfirm()
+    } catch (error) {
+      setErrorMessage(error?.message || 'Gagal mengonfirmasi kedatangan')
+      setSubmitting(false)
+    }
+  }
 
   if (dismissed) return null
 
@@ -131,19 +145,31 @@ function ArrivalConfirmPopup({
           </div>
         </div>
 
+        {errorMessage && (
+          <p
+            role="alert"
+            className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-center text-xs font-medium text-red-700"
+          >
+            {errorMessage}
+          </p>
+        )}
+
         <div className="mt-5 space-y-2.5">
           <button
             type="button"
-            onClick={onConfirm}
+            onClick={handleConfirm}
+            disabled={submitting}
+            aria-busy={submitting}
             autoFocus
-            className="flex h-12 w-full cursor-pointer items-center justify-center rounded-2xl bg-brand-navy px-5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(27,37,89,0.2)] transition hover:bg-brand-navy/95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy"
+            className="flex h-12 w-full cursor-pointer items-center justify-center rounded-2xl bg-brand-navy px-5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(27,37,89,0.2)] transition hover:bg-brand-navy/95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy disabled:cursor-wait disabled:opacity-70"
           >
-            Konfirmasi Kedatangan
+            {submitting ? 'Mengonfirmasi…' : 'Konfirmasi Kedatangan'}
           </button>
           <button
             type="button"
             onClick={onCancel}
-            className="flex h-12 w-full cursor-pointer items-center justify-center rounded-2xl bg-[#E53935] px-5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(229,57,53,0.2)] transition hover:bg-[#d32f2f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E53935]"
+            disabled={submitting}
+            className="flex h-12 w-full cursor-pointer items-center justify-center rounded-2xl bg-[#E53935] px-5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(229,57,53,0.2)] transition hover:bg-[#d32f2f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E53935] disabled:cursor-not-allowed disabled:opacity-60"
           >
             Batalkan antrean
           </button>

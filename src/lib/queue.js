@@ -142,3 +142,20 @@ export async function fetchQueueInfo(client, entryId) {
   if (!info) throw new Error('Antrean tidak ditemukan')
   return info
 }
+
+// Konfirmasi kedatangan: server memvalidasi pemilik, status, dan tenggat.
+export async function confirmArrival(client, entryId) {
+  if (!client) {
+    throw new Error('Supabase belum dikonfigurasi. Isi .env lalu jalankan ulang aplikasi.')
+  }
+  if (!entryId) throw new Error('ID antrean tidak ditemukan')
+
+  const { data, error } = await client.rpc('confirm_arrival', {
+    p_queue_entry_id: entryId,
+  })
+  if (error) {
+    throw new Error(error.message || 'Gagal mengonfirmasi kedatangan')
+  }
+  if (!data) throw new Error('Server tidak mengembalikan data antrean')
+  return data
+}
