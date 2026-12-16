@@ -8,8 +8,10 @@ import HelloAPage from './pages/HelloAPage.jsx'
 import HelloBPage from './pages/HelloBPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import RequireStaffAuth from './components/staff/RequireStaffAuth.jsx'
+import StaffDashboardLayout from './pages/staff/StaffDashboardLayout.jsx'
+import StaffHistoryPage from './pages/staff/StaffHistoryPage.jsx'
 import StaffLoginPage from './pages/staff/StaffLoginPage.jsx'
-import StaffPage from './pages/staff/StaffPage.jsx'
+import StaffQueuePage from './pages/staff/StaffQueuePage.jsx'
 
 function App() {
   return (
@@ -23,7 +25,10 @@ function App() {
       </Route>
       <Route path="/staff/login" element={<StaffLoginPage />} />
       <Route path="/staff" element={<RequireStaffAuth />}>
-        <Route index element={<StaffPage />} />
+        <Route element={<StaffDashboardLayout />}>
+          <Route index element={<StaffQueuePage />} />
+          <Route path="riwayat" element={<StaffHistoryPage />} />
+        </Route>
       </Route>
       <Route path="/hello-a" element={<HelloAPage />} />
       <Route path="/hello-b" element={<HelloBPage />} />

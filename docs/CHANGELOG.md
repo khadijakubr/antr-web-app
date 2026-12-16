@@ -2,6 +2,32 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-16 — US-13 · Task 1: layout tablet lanskap dashboard staf (selesai)
+
+**File:** `src/pages/staff/StaffDashboardLayout.jsx` (baru), `src/pages/staff/StaffQueuePage.jsx` (baru), `src/pages/staff/StaffHistoryPage.jsx` (baru), `src/components/staff/StaffSidebar.jsx` (baru), `src/components/staff/StaffTopbar.jsx` (baru), `src/components/staff/StaffDetailPanel.jsx` (baru), `src/lib/format.js`, `tests/format.test.mjs` (baru), `src/App.jsx`, `src/pages/staff/StaffPage.jsx` (dihapus), `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Layout dashboard staf sesuai desain R1: sidebar kiri putih (brand "Salted" + badge "BLOKM" + "Floor Staff System", menu **Antrean** `/staff` dan **Riwayat** `/staff/riwayat` dengan ikon, blok "Waitstaff Floor 1 · Aktif" + tombol **Keluar**).
+- Topbar putih: ikon dapur + "Salted", chip jam **HH:MM WIB** (diperbarui tiap 30 detik dari `formatWibTime` UTC+7), avatar bulat navy.
+- Area utama `bg-brand-bg` berisi `Outlet` (sementara halaman Antrean & Riwayat placeholder).
+- Panel kanan placeholder "Detail Pelanggan" ("Pilih pelanggan untuk melihat detail dan pesanan.") — tampil di layar `lg` ke atas, siap diisi di US-10.
+- Rute `/staff` dibungkus `RequireStaffAuth` → `StaffDashboardLayout` → index `StaffQueuePage`, `riwayat` `StaffHistoryPage`.
+- Tombol keluar dipindah dari halaman placeholder lama ke sidebar.
+
+**Bukti verifikasi:**
+- `npm run lint` — bersih.
+- `npm run test:unit` — 47 PASS / 0 FAIL (2 uji baru `formatWibTime`).
+- `npm run build` — sukses.
+
+**Cara uji:**
+1. Login di `/staff/login` → masuk `/staff` di jendela tablet lanskap (mis. 1280×800 / 1440×900).
+2. Sidebar kiri memuat brand + menu Antrean/Riwayat; menu aktif berlatar abu lembut.
+3. Topbar menampilkan "Salted", jam WIB berjalan, dan avatar.
+4. Panel kanan tampil dengan ikon + "Detail Pelanggan" + teks placeholder.
+5. Klik **Riwayat** → URL `/staff/riwayat`, menu Riwayat aktif, halaman placeholder; kembali ke Antrean.
+6. Klik **Keluar** di sidebar → kembali ke `/staff/login`; buka `/staff` → diarahkan ke login.
+7. Refresh `/staff` → sesi tetap, layout tampil.
+
 ## 2026-12-16 — US-12 · Task 2: proteksi rute staf & tombol keluar (selesai)
 
 **File:** `src/components/staff/RequireStaffAuth.jsx` (baru), `src/pages/staff/StaffPage.jsx`, `src/lib/staffAuth.js`, `tests/staffAuth.test.mjs`, `src/App.jsx`, `README.md`, `docs/PROGRESS.md`

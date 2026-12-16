@@ -12,3 +12,13 @@ export function formatTime(value = new Date()) {
     second: '2-digit',
   }).format(new Date(value))
 }
+
+// Jam WIB (UTC+7) format 24 jam "HH:MM" untuk topbar staf.
+export function formatWibTime(value = new Date()) {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return '--:--'
+  const wib = new Date(date.getTime() + 7 * 60 * 60 * 1000)
+  const hours = String(wib.getUTCHours()).padStart(2, '0')
+  const minutes = String(wib.getUTCMinutes()).padStart(2, '0')
+  return `${hours}:${minutes}`
+}
