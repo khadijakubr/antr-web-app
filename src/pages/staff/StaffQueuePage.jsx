@@ -4,7 +4,9 @@ import StaffSummaryChips from '../../components/staff/StaffSummaryChips.jsx'
 import {
   callCustomer,
   canCallCustomer,
+  canSeatCustomer,
   fetchStaffDashboard,
+  seatCustomer,
   subscribeToStaffQueue,
 } from '../../lib/staffDashboard.js'
 import { supabase } from '../../lib/supabase.js'
@@ -22,6 +24,7 @@ function StaffQueuePage() {
   const [errorMessage, setErrorMessage] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
   const [callingId, setCallingId] = useState('')
+  const [seatingId, setSeatingId] = useState('')
   const loadedRef = useRef(false)
 
   useEffect(() => {
@@ -59,7 +62,7 @@ function StaffQueuePage() {
   }
 
   async function handleCall(entry) {
-    if (callingId || !canCallCustomer(entry.status)) return
+    if (callingId || seatingId || !canCallCustomer(entry.status)) return
 
     setCallingId(entry.id)
     setErrorMessage('')
@@ -70,6 +73,21 @@ function StaffQueuePage() {
       setErrorMessage(error.message || 'Gagal memanggil pelanggan')
     } finally {
       setCallingId('')
+    }
+  }
+
+  async function handleSeat(entry) {
+    if (callingId || seatingId || !canSeatCustomer(entry.status)) return
+
+    setSeatingId(entry.id)
+    setErrorMessage('')
+    try {
+      await seatCustomer(supabase, entry.id)
+      setReloadKey((value) => value + 1)
+    } catch (error) {
+      setErrorMessage(error.message || 'Gagal menandai tamu sudah duduk')
+    } finally {
+      setSeatingId('')
     }
   }
 
@@ -109,6 +127,8 @@ function StaffQueuePage() {
           status={status}
           onCall={handleCall}
           callingId={callingId}
+          onSeat={handleSeat}
+          seatingId={seatingId}
         />
       )}
     </div>

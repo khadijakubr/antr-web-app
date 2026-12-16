@@ -11,10 +11,16 @@ export const ACTIVE_QUEUE_STATUSES = [
 const DASHBOARD_STATUSES = [...ACTIVE_QUEUE_STATUSES, 'SEDANG_MAKAN']
 
 export const CALL_DISABLED_REASON = 'Menunggu konfirmasi kedatangan'
+export const SEAT_DISABLED_REASON = 'Hanya untuk tamu yang sudah dipanggil'
 
 // Panggil hanya boleh untuk tamu yang sudah konfirmasi kedatangan.
 export function canCallCustomer(status) {
   return status === 'TERKONFIRMASI'
+}
+
+// Tandai sudah duduk hanya untuk tamu yang sedang dipanggil.
+export function canSeatCustomer(status) {
+  return status === 'DIPANGGIL'
 }
 
 // Tanggal hari ini menurut WIB (UTC+7) dalam format YYYY-MM-DD.
@@ -132,6 +138,23 @@ export async function callCustomer(client, entryId) {
   })
   if (error) {
     throw new Error(error.message || 'Gagal memanggil pelanggan')
+  }
+  if (!data) throw new Error('Server tidak mengembalikan data antrean')
+  return normalizeStaffEntry(data)
+}
+
+// Tandai tamu sudah duduk; server mengubah status dan mencatat seated_at.
+export async function seatCustomer(client, entryId) {
+  if (!client) {
+    throw new Error('Supabase belum dikonfigurasi. Isi .env lalu jalankan ulang aplikasi.')
+  }
+  if (!entryId) throw new Error('ID antrean tidak ditemukan')
+
+  const { data, error } = await client.rpc('seat_customer', {
+    p_queue_entry_id: entryId,
+  })
+  if (error) {
+    throw new Error(error.message || 'Gagal menandai tamu sudah duduk')
   }
   if (!data) throw new Error('Server tidak mengembalikan data antrean')
   return normalizeStaffEntry(data)

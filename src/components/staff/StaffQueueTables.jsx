@@ -3,7 +3,9 @@ import Countdown from '../Countdown.jsx'
 import { formatWibTime } from '../../lib/format.js'
 import {
   CALL_DISABLED_REASON,
+  SEAT_DISABLED_REASON,
   canCallCustomer,
+  canSeatCustomer,
   shouldShowArriveCountdown,
 } from '../../lib/staffDashboard.js'
 
@@ -24,10 +26,10 @@ function PhoneIcon() {
   )
 }
 
-function CallButton({ entry, onCall, callingId }) {
+function CallButton({ entry, onCall, callingId, busy }) {
   const canCall = canCallCustomer(entry.status)
   const pending = callingId === entry.id
-  const disabled = !canCall || Boolean(callingId)
+  const disabled = !canCall || busy
 
   return (
     <button
@@ -48,6 +50,29 @@ function CallButton({ entry, onCall, callingId }) {
     >
       <PhoneIcon />
       {pending ? 'Memanggil…' : 'Panggil'}
+    </button>
+  )
+}
+
+function SeatButton({ entry, onSeat, seatingId, busy }) {
+  const canSeat = canSeatCustomer(entry.status)
+  const pending = seatingId === entry.id
+  const disabled = !canSeat || busy
+
+  return (
+    <button
+      type="button"
+      onClick={() => onSeat?.(entry)}
+      disabled={disabled}
+      title={canSeat ? 'Tandai tamu sudah duduk' : SEAT_DISABLED_REASON}
+      aria-label={
+        canSeat
+          ? `Tandai ${entry.name} sudah duduk`
+          : `Sudah duduk ${entry.name} nonaktif. ${SEAT_DISABLED_REASON}`
+      }
+      className={`inline-flex h-8 cursor-pointer items-center justify-center rounded-lg bg-[#26A69A] px-2.5 text-xs font-semibold whitespace-nowrap text-white shadow-sm transition hover:bg-[#26A69A]/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#26A69A] disabled:cursor-not-allowed disabled:opacity-70`}
+    >
+      {pending ? 'Menyimpan…' : 'Sudah duduk'}
     </button>
   )
 }
@@ -74,7 +99,10 @@ function StaffQueueTables({
   status,
   onCall,
   callingId = '',
+  onSeat,
+  seatingId = '',
 }) {
+  const busy = Boolean(callingId || seatingId)
   const loading = status === 'loading'
   const queueCount = loading ? '—' : queueEntries.length
   const diningCount = loading ? '—' : diningEntries.length
@@ -106,25 +134,25 @@ function StaffQueueTables({
           <table className="w-full min-w-[620px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-y border-slate-200/80 bg-slate-50/70 text-xs font-semibold tracking-[0.06em] text-brand-muted uppercase whitespace-nowrap">
-                <th scope="col" className="px-2 py-3 first:pl-4">
+                <th scope="col" className="px-1.5 py-3 first:pl-4">
                   No
                 </th>
-                <th scope="col" className="px-2 py-3">
+                <th scope="col" className="px-1.5 py-3">
                   Nama
                 </th>
-                <th scope="col" className="px-2 py-3">
+                <th scope="col" className="px-1.5 py-3">
                   Jumlah
                 </th>
-                <th scope="col" className="px-2 py-3">
+                <th scope="col" className="px-1.5 py-3">
                   Jam daftar
                 </th>
-                <th scope="col" className="px-2 py-3">
+                <th scope="col" className="px-1.5 py-3">
                   Status
                 </th>
-                <th scope="col" className="px-2 py-3">
+                <th scope="col" className="px-1.5 py-3">
                   Pesanan
                 </th>
-                <th scope="col" className="px-2 py-3 pr-4">
+                <th scope="col" className="px-1.5 py-3 pr-2">
                   Aksi
                 </th>
               </tr>
@@ -150,19 +178,19 @@ function StaffQueueTables({
                       key={entry.id}
                       className="border-t border-slate-100 transition hover:bg-slate-50/60"
                     >
-                      <td className="px-2 py-3.5 pl-4 font-bold whitespace-nowrap text-brand-navy tabular-nums">
+                      <td className="px-1.5 py-3.5 pl-4 font-bold whitespace-nowrap text-brand-navy tabular-nums">
                         {entry.displayNumber}
                       </td>
-                      <td className="max-w-[160px] px-2 py-3.5 font-semibold text-brand-ink">
+                      <td className="max-w-[130px] px-1.5 py-3.5 font-semibold text-brand-ink">
                         <span className="block truncate">{entry.name}</span>
                       </td>
-                      <td className="px-2 py-3.5 whitespace-nowrap text-brand-muted">
+                      <td className="px-1.5 py-3.5 whitespace-nowrap text-brand-muted">
                         {entry.partySize} orang
                       </td>
-                      <td className="px-2 py-3.5 whitespace-nowrap text-brand-muted tabular-nums">
+                      <td className="px-1.5 py-3.5 whitespace-nowrap text-brand-muted tabular-nums">
                         {formatWibTime(entry.createdAt)}
                       </td>
-                      <td className="px-2 py-3.5 whitespace-nowrap">
+                      <td className="px-1.5 py-3.5 whitespace-nowrap">
                         <div className="flex flex-col items-start gap-1">
                           <Badge status={entry.status} />
                           {shouldShowArriveCountdown(entry) && (
@@ -177,17 +205,28 @@ function StaffQueueTables({
                         </div>
                       </td>
                       <td
-                        className="px-2 py-3.5 text-brand-muted"
+                        className="px-1.5 py-3.5 text-brand-muted"
                         title="Kolom pesanan belum tersedia"
                       >
                         —
                       </td>
-                      <td className="px-2 py-3.5 pr-4">
-                        <CallButton
-                          entry={entry}
-                          onCall={onCall}
-                          callingId={callingId}
-                        />
+                      <td className="px-1.5 py-3.5 pr-2">
+                        <div className="flex flex-col items-start gap-1.5">
+                          <CallButton
+                            entry={entry}
+                            onCall={onCall}
+                            callingId={callingId}
+                            busy={busy}
+                          />
+                          {canSeatCustomer(entry.status) && (
+                            <SeatButton
+                              entry={entry}
+                              onSeat={onSeat}
+                              seatingId={seatingId}
+                              busy={busy}
+                            />
+                          )}
+                        </div>
                       </td>
                     </tr>
                   )

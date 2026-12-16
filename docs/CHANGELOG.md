@@ -2,6 +2,32 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-15 · Task 1: tombol Sudah duduk untuk pelanggan DIPANGGIL (selesai)
+
+**File:** `src/lib/staffDashboard.js`, `src/components/staff/StaffQueueTables.jsx`, `src/pages/staff/StaffQueuePage.jsx`, `tests/staffDashboard.test.mjs`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- `canSeatCustomer(status)` hanya `true` untuk `DIPANGGIL`; konstanta `SEAT_DISABLED_REASON = 'Hanya untuk tamu yang sudah dipanggil'`.
+- `seatCustomer(client, entryId)` memanggil RPC `seat_customer` dan mengembalikan baris hasil normalisasi.
+- Tombol **Sudah duduk** (warna status Sedang Makan `#26A69A`) muncul di kolom Aksi hanya untuk baris `DIPANGGIL`; tombol Panggil tetap nonaktif dengan keterangannya.
+- Handler `handleSeat` di halaman staf: label pending **Menyimpan…**, menahan aksi lain selama proses, error server tampil di banner, lalu data dimuat ulang (real-time + reloadKey) sehingga baris pindah ke tabel **Sedang Makan** tanpa refresh.
+- Padding horizontal tabel Antrean dirapatkan dan lebar maksimum kolom Nama disesuaikan (130 px) agar dua tombol di kolom Aksi tetap muat di 1280 px tanpa scroll horizontal.
+
+**Bukti verifikasi:**
+- Unit test `npm run test:unit`: **65 PASS / 0 FAIL**; `npm run lint` bersih; `npm run build` sukses.
+- Uji browser 1024×768 dengan baris `DIPANGGIL` + baris `TERKONFIRMASI` bernama panjang:
+  - Baris `DIPANGGIL` menampilkan tombol **Panggil** nonaktif (`title="Menunggu konfirmasi kedatangan"`) dan **Sudah duduk** aktif (`title="Tandai tamu sudah duduk"`); baris `TERKONFIRMASI` hanya punya **Panggil** aktif.
+  - Klik **Sudah duduk** → baris pindah dari tabel Antrean ke tabel **Sedang Makan** dalam **867 ms** tanpa reload (`window.__probe='tetap'`), hitung mundur hilang (`timers=0`), ringkasan staf ikut berubah (antrean 1, sedang makan 1).
+  - DB: status `SEDANG_MAKAN`, `seated_at` terisi.
+  - Tabel tanpa overflow horizontal di 1024 px (762=762) dan 1280 px (686=686), termasuk saat baris `DIPANGGIL` masih tampil.
+- Baris uji sudah dibersihkan.
+
+**Cara uji manual:**
+1. Pastikan ada tamu berstatus **Dipanggil** di `/staff` (lakukan Panggil dari status Terkonfirmasi).
+2. Cek baris tersebut menampilkan tombol **Panggil** nonaktif dan **Sudah duduk** aktif; baris status lain tidak menampilkan **Sudah duduk**.
+3. Tekan **Sudah duduk** → tombol berubah **Menyimpan…**, lalu baris pindah ke tabel **Sedang Makan** tanpa refresh; badge hitung mundur hilang.
+4. Cek DB `queue_entries`: `status = SEDANG_MAKAN`, `seated_at` terisi.
+
 ## 2026-12-17 — US-14 · Task 3: badge Dipanggil + hitung mundur di baris, uji alur dua perangkat (selesai)
 
 **File:** `src/lib/staffDashboard.js`, `src/components/staff/StaffQueueTables.jsx`, `tests/staffDashboard.test.mjs`, `docs/PROGRESS.md`

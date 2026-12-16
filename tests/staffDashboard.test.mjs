@@ -3,13 +3,16 @@ import assert from 'node:assert/strict'
 import {
   ACTIVE_QUEUE_STATUSES,
   CALL_DISABLED_REASON,
+  SEAT_DISABLED_REASON,
   callCustomer,
   canCallCustomer,
+  canSeatCustomer,
   fetchStaffDashboard,
   fetchStaffOverview,
   getJakartaDateString,
   normalizeStaffEntry,
   normalizeStaffOverview,
+  seatCustomer,
   shouldShowArriveCountdown,
   splitStaffEntries,
   subscribeToStaffQueue,
@@ -347,6 +350,77 @@ test('callCustomer menolak input kosong dan meneruskan pesan error server', asyn
         'entry-1',
       ),
     /hanya dari status TERKONFIRMASI/,
+  )
+})
+
+test('Sudah duduk hanya aktif untuk status DIPANGGIL', () => {
+  assert.equal(canSeatCustomer('DIPANGGIL'), true)
+  for (const status of [
+    'MENUNGGU',
+    'KONFIRMASI',
+    'TERKONFIRMASI',
+    'SEDANG_MAKAN',
+    'SELESAI',
+    'DIBATALKAN',
+  ]) {
+    assert.equal(canSeatCustomer(status), false, `status ${status} seharusnya nonaktif`)
+  }
+  assert.equal(SEAT_DISABLED_REASON, 'Hanya untuk tamu yang sudah dipanggil')
+})
+
+test('seatCustomer memanggil RPC seat_customer dan mengembalikan baris yang diperbarui', async () => {
+  const rpcCalls = []
+  const client = {
+    async rpc(name, params) {
+      rpcCalls.push({ name, params })
+      return {
+        data: {
+          id: 'entry-1',
+          queue_number: 4,
+          name: 'Raka',
+          party_size: 3,
+          status: 'SEDANG_MAKAN',
+          created_at: '2026-12-17T04:00:00.000Z',
+          seated_at: '2026-12-17T04:20:00.000Z',
+          called_at: '2026-12-17T04:05:00.000Z',
+          arrive_deadline_at: '2026-12-17T04:20:00.000Z',
+        },
+        error: null,
+      }
+    },
+  }
+
+  const entry = await seatCustomer(client, 'entry-1')
+
+  assert.deepEqual(rpcCalls, [
+    { name: 'seat_customer', params: { p_queue_entry_id: 'entry-1' } },
+  ])
+  assert.equal(entry.id, 'entry-1')
+  assert.equal(entry.displayNumber, 'A-104')
+  assert.equal(entry.status, 'SEDANG_MAKAN')
+  assert.equal(entry.seatedAt, '2026-12-17T04:20:00.000Z')
+})
+
+test('seatCustomer menolak input kosong dan meneruskan pesan error server', async () => {
+  await assert.rejects(() => seatCustomer(null, 'entry-1'), /Supabase belum dikonfigurasi/)
+  await assert.rejects(() => seatCustomer({}, ''), /ID antrean tidak ditemukan/)
+
+  await assert.rejects(
+    () =>
+      seatCustomer(
+        {
+          async rpc() {
+            return {
+              data: null,
+              error: {
+                message: 'Bisa duduk hanya dari status DIPANGGIL, bukan TERKONFIRMASI',
+              },
+            }
+          },
+        },
+        'entry-1',
+      ),
+    /hanya dari status DIPANGGIL/,
   )
 })
 
