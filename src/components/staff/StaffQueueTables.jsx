@@ -1,5 +1,54 @@
 import Badge from '../Badge.jsx'
 import { formatWibTime } from '../../lib/format.js'
+import {
+  CALL_DISABLED_REASON,
+  canCallCustomer,
+} from '../../lib/staffDashboard.js'
+
+function PhoneIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-3.5 w-3.5"
+    >
+      <path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" />
+    </svg>
+  )
+}
+
+function CallButton({ entry, onCall, callingId }) {
+  const canCall = canCallCustomer(entry.status)
+  const pending = callingId === entry.id
+  const disabled = !canCall || Boolean(callingId)
+
+  return (
+    <button
+      type="button"
+      onClick={() => onCall?.(entry)}
+      disabled={disabled}
+      title={canCall ? 'Panggil pelanggan' : CALL_DISABLED_REASON}
+      aria-label={
+        canCall
+          ? `Panggil ${entry.name}`
+          : `Panggil ${entry.name} nonaktif. ${CALL_DISABLED_REASON}`
+      }
+      className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap transition ${
+        canCall
+          ? 'cursor-pointer bg-brand-navy text-white shadow-sm hover:bg-brand-navy/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy'
+          : 'cursor-not-allowed bg-slate-100 text-slate-400'
+      } disabled:opacity-70`}
+    >
+      <PhoneIcon />
+      {pending ? 'Memanggil…' : 'Panggil'}
+    </button>
+  )
+}
 
 function LoadingRows({ columns }) {
   return Array.from({ length: 3 }, (_, rowIndex) => (
@@ -17,7 +66,13 @@ function LoadingRows({ columns }) {
   ))
 }
 
-function StaffQueueTables({ queueEntries = [], diningEntries = [], status }) {
+function StaffQueueTables({
+  queueEntries = [],
+  diningEntries = [],
+  status,
+  onCall,
+  callingId = '',
+}) {
   const loading = status === 'loading'
   const queueCount = loading ? '—' : queueEntries.length
   const diningCount = loading ? '—' : diningEntries.length
@@ -49,25 +104,25 @@ function StaffQueueTables({ queueEntries = [], diningEntries = [], status }) {
           <table className="w-full min-w-[620px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-y border-slate-200/80 bg-slate-50/70 text-xs font-semibold tracking-[0.06em] text-brand-muted uppercase whitespace-nowrap">
-                <th scope="col" className="px-2.5 py-3 first:pl-4">
+                <th scope="col" className="px-2 py-3 first:pl-4">
                   No
                 </th>
-                <th scope="col" className="px-2.5 py-3">
+                <th scope="col" className="px-2 py-3">
                   Nama
                 </th>
-                <th scope="col" className="px-2.5 py-3">
+                <th scope="col" className="px-2 py-3">
                   Jumlah
                 </th>
-                <th scope="col" className="px-2.5 py-3">
+                <th scope="col" className="px-2 py-3">
                   Jam daftar
                 </th>
-                <th scope="col" className="px-2.5 py-3">
+                <th scope="col" className="px-2 py-3">
                   Status
                 </th>
-                <th scope="col" className="px-2.5 py-3">
+                <th scope="col" className="px-2 py-3">
                   Pesanan
                 </th>
-                <th scope="col" className="px-2.5 py-3 pr-4">
+                <th scope="col" className="px-2 py-3 pr-4">
                   Aksi
                 </th>
               </tr>
@@ -93,32 +148,33 @@ function StaffQueueTables({ queueEntries = [], diningEntries = [], status }) {
                       key={entry.id}
                       className="border-t border-slate-100 transition hover:bg-slate-50/60"
                     >
-                      <td className="px-2.5 py-3.5 pl-4 font-bold whitespace-nowrap text-brand-navy tabular-nums">
+                      <td className="px-2 py-3.5 pl-4 font-bold whitespace-nowrap text-brand-navy tabular-nums">
                         {entry.displayNumber}
                       </td>
-                      <td className="max-w-[160px] px-2.5 py-3.5 font-semibold text-brand-ink">
+                      <td className="max-w-[160px] px-2 py-3.5 font-semibold text-brand-ink">
                         <span className="block truncate">{entry.name}</span>
                       </td>
-                      <td className="px-2.5 py-3.5 whitespace-nowrap text-brand-muted">
+                      <td className="px-2 py-3.5 whitespace-nowrap text-brand-muted">
                         {entry.partySize} orang
                       </td>
-                      <td className="px-2.5 py-3.5 whitespace-nowrap text-brand-muted tabular-nums">
+                      <td className="px-2 py-3.5 whitespace-nowrap text-brand-muted tabular-nums">
                         {formatWibTime(entry.createdAt)}
                       </td>
-                      <td className="px-2.5 py-3.5 whitespace-nowrap">
+                      <td className="px-2 py-3.5 whitespace-nowrap">
                         <Badge status={entry.status} />
                       </td>
                       <td
-                        className="px-2.5 py-3.5 text-brand-muted"
+                        className="px-2 py-3.5 text-brand-muted"
                         title="Kolom pesanan belum tersedia"
                       >
                         —
                       </td>
-                      <td
-                        className="px-2.5 py-3.5 pr-4 text-brand-muted"
-                        title="Aksi akan tersedia pada story berikutnya"
-                      >
-                        —
+                      <td className="px-2 py-3.5 pr-4">
+                        <CallButton
+                          entry={entry}
+                          onCall={onCall}
+                          callingId={callingId}
+                        />
                       </td>
                     </tr>
                   )
@@ -156,19 +212,19 @@ function StaffQueueTables({ queueEntries = [], diningEntries = [], status }) {
           <table className="w-full min-w-[500px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-y border-slate-200/80 bg-slate-50/70 text-xs font-semibold tracking-[0.06em] text-brand-muted uppercase whitespace-nowrap">
-                <th scope="col" className="px-2.5 py-3 first:pl-4">
+                <th scope="col" className="px-2 py-3 first:pl-4">
                   No
                 </th>
-                <th scope="col" className="px-2.5 py-3">
+                <th scope="col" className="px-2 py-3">
                   Nama
                 </th>
-                <th scope="col" className="px-2.5 py-3">
+                <th scope="col" className="px-2 py-3">
                   Jumlah
                 </th>
-                <th scope="col" className="px-2.5 py-3">
+                <th scope="col" className="px-2 py-3">
                   Pesanan
                 </th>
-                <th scope="col" className="px-2.5 py-3 pr-4">
+                <th scope="col" className="px-2 py-3 pr-4">
                   Aksi
                 </th>
               </tr>
@@ -193,23 +249,23 @@ function StaffQueueTables({ queueEntries = [], diningEntries = [], status }) {
                     key={entry.id}
                     className="border-t border-slate-100 transition hover:bg-slate-50/60"
                   >
-                    <td className="px-2.5 py-3.5 pl-4 font-bold whitespace-nowrap text-brand-navy tabular-nums">
+                    <td className="px-2 py-3.5 pl-4 font-bold whitespace-nowrap text-brand-navy tabular-nums">
                       {entry.displayNumber}
                     </td>
-                    <td className="max-w-[180px] px-2.5 py-3.5 font-semibold text-brand-ink">
+                    <td className="max-w-[180px] px-2 py-3.5 font-semibold text-brand-ink">
                       <span className="block truncate">{entry.name}</span>
                     </td>
-                    <td className="px-2.5 py-3.5 whitespace-nowrap text-brand-muted">
+                    <td className="px-2 py-3.5 whitespace-nowrap text-brand-muted">
                       {entry.partySize} orang
                     </td>
                     <td
-                      className="px-2.5 py-3.5 text-brand-muted"
+                      className="px-2 py-3.5 text-brand-muted"
                       title="Kolom pesanan belum tersedia"
                     >
                       —
                     </td>
                     <td
-                      className="px-2.5 py-3.5 pr-4 text-brand-muted"
+                      className="px-2 py-3.5 pr-4 text-brand-muted"
                       title="Aksi akan tersedia pada story berikutnya"
                     >
                       —

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import StaffQueueTables from '../../components/staff/StaffQueueTables.jsx'
 import StaffSummaryChips from '../../components/staff/StaffSummaryChips.jsx'
 import {
+  callCustomer,
+  canCallCustomer,
   fetchStaffDashboard,
   subscribeToStaffQueue,
 } from '../../lib/staffDashboard.js'
@@ -19,6 +21,7 @@ function StaffQueuePage() {
   const [status, setStatus] = useState('loading')
   const [errorMessage, setErrorMessage] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
+  const [callingId, setCallingId] = useState('')
   const loadedRef = useRef(false)
 
   useEffect(() => {
@@ -55,6 +58,21 @@ function StaffQueuePage() {
     setReloadKey((value) => value + 1)
   }
 
+  async function handleCall(entry) {
+    if (callingId || !canCallCustomer(entry.status)) return
+
+    setCallingId(entry.id)
+    setErrorMessage('')
+    try {
+      await callCustomer(supabase, entry.id)
+      setReloadKey((value) => value + 1)
+    } catch (error) {
+      setErrorMessage(error.message || 'Gagal memanggil pelanggan')
+    } finally {
+      setCallingId('')
+    }
+  }
+
   return (
     <div className="space-y-5">
       <div>
@@ -89,6 +107,8 @@ function StaffQueuePage() {
           queueEntries={dashboard.queueEntries}
           diningEntries={dashboard.diningEntries}
           status={status}
+          onCall={handleCall}
+          callingId={callingId}
         />
       )}
     </div>

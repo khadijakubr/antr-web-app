@@ -2,6 +2,33 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-14 · Task 1: tombol Panggil hanya untuk status TERKONFIRMASI (selesai)
+
+**File:** `src/lib/staffDashboard.js`, `src/pages/staff/StaffQueuePage.jsx`, `src/components/staff/StaffQueueTables.jsx`, `tests/staffDashboard.test.mjs`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Tombol **Panggil** ditambahkan di kolom Aksi tabel Antrean.
+- Tombol hanya aktif saat status `TERKONFIRMASI`; status lain nonaktif dengan keterangan `Menunggu konfirmasi kedatangan` pada `title` dan `aria-label`.
+- `canCallCustomer(status)` menjadi satu-satunya aturan tampilan tombol; `callCustomer(client, entryId)` memanggil RPC server `call_customer`.
+- Saat menekan Panggil: tombol berubah menjadi **Memanggil…**, semua tombol Panggil lain ditahan sementara, lalu dashboard dimuat ulang lewat real-time.
+- Error dari server ditampilkan di banner halaman yang sudah ada.
+- Padding horizontal tabel dirapatkan agar tombol baru tetap muat penuh di lebar tablet 1280 px tanpa scroll horizontal.
+
+**Bukti verifikasi:**
+- Uji unit: `canCallCustomer` hanya `true` untuk `TERKONFIRMASI`; `callCustomer` mengirim `p_queue_entry_id` dan meneruskan error server.
+- Uji browser 1280×800 dengan empat status: tombol Menunggu/Konfirmasi/Dipanggil nonaktif + title benar; hanya Terkonfirmasi aktif.
+- Klik Panggil pada baris Terkonfirmasi → status berubah menjadi **Dipanggil** di tablet dalam **822 ms** tanpa reload; DB mencatat `arrive_deadline_at` tepat **15 menit** setelah `called_at`.
+- RPC `call_customer` langsung pada status `MENUNGGU` ditolak server: `Bisa dipanggil hanya dari status TERKONFIRMASI, bukan MENUNGGU`.
+- `npm run lint` bersih; `npm run test:unit` **60 PASS / 0 FAIL**; `npm run build` sukses.
+- Baris uji sudah dihapus.
+
+**Cara uji manual:**
+1. Login staf, buka `/staff` di tablet.
+2. Pastikan tamu berstatus Menunggu/Konfirmasi/Dipanggil memiliki tombol Panggil nonaktif; arahkan kursor untuk melihat keterangan **Menunggu konfirmasi kedatangan**.
+3. Pastikan hanya tamu berstatus Terkonfirmasi yang tombol Panggil-nya aktif.
+4. Tekan Panggil → tombol berubah **Memanggil…**, lalu badge status menjadi **Dipanggil** tanpa refresh.
+5. Coba panggil lewat RPC/SQL pada status lain → server harus menolak.
+
 ## 2026-12-16 — US-13 · Task 5: uji real-time & keterbacaan tablet (selesai)
 
 **File:** `src/pages/staff/StaffDashboardLayout.jsx`, `src/components/staff/StaffSidebar.jsx`, `src/components/staff/StaffDetailPanel.jsx`, `src/components/staff/StaffSummaryChips.jsx`, `src/components/staff/StaffQueueTables.jsx`, `docs/PROGRESS.md`

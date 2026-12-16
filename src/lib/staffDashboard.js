@@ -10,6 +10,13 @@ export const ACTIVE_QUEUE_STATUSES = [
 
 const DASHBOARD_STATUSES = [...ACTIVE_QUEUE_STATUSES, 'SEDANG_MAKAN']
 
+export const CALL_DISABLED_REASON = 'Menunggu konfirmasi kedatangan'
+
+// Panggil hanya boleh untuk tamu yang sudah konfirmasi kedatangan.
+export function canCallCustomer(status) {
+  return status === 'TERKONFIRMASI'
+}
+
 // Tanggal hari ini menurut WIB (UTC+7) dalam format YYYY-MM-DD.
 // Dipakai untuk menyaring antrean yang tampil di dashboard staf.
 export function getJakartaDateString(now = new Date()) {
@@ -104,6 +111,23 @@ export async function fetchStaffDashboard(client) {
 export async function fetchStaffOverview(client) {
   const { overview } = await fetchStaffDashboard(client)
   return overview
+}
+
+// Panggil tamu yang sudah TERKONFIRMASI; server memulai tenggat kedatangan.
+export async function callCustomer(client, entryId) {
+  if (!client) {
+    throw new Error('Supabase belum dikonfigurasi. Isi .env lalu jalankan ulang aplikasi.')
+  }
+  if (!entryId) throw new Error('ID antrean tidak ditemukan')
+
+  const { data, error } = await client.rpc('call_customer', {
+    p_queue_entry_id: entryId,
+  })
+  if (error) {
+    throw new Error(error.message || 'Gagal memanggil pelanggan')
+  }
+  if (!data) throw new Error('Server tidak mengembalikan data antrean')
+  return normalizeStaffEntry(data)
 }
 
 let staffQueueChannelSequence = 0

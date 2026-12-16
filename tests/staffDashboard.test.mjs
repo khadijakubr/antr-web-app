@@ -2,6 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   ACTIVE_QUEUE_STATUSES,
+  CALL_DISABLED_REASON,
+  callCustomer,
+  canCallCustomer,
   fetchStaffDashboard,
   fetchStaffOverview,
   getJakartaDateString,
@@ -227,6 +230,75 @@ test('fetchStaffDashboard melempar error RPC dan error daftar', async () => {
     /daftar gagal/,
   )
   await assert.rejects(() => fetchStaffDashboard(null), /Supabase belum dikonfigurasi/)
+})
+
+test('Panggil hanya aktif untuk status TERKONFIRMASI', () => {
+  assert.equal(canCallCustomer('TERKONFIRMASI'), true)
+  for (const status of [
+    'MENUNGGU',
+    'KONFIRMASI',
+    'DIPANGGIL',
+    'SEDANG_MAKAN',
+    'SELESAI',
+    'DIBATALKAN',
+  ]) {
+    assert.equal(canCallCustomer(status), false, `status ${status} seharusnya nonaktif`)
+  }
+  assert.equal(CALL_DISABLED_REASON, 'Menunggu konfirmasi kedatangan')
+})
+
+test('callCustomer memanggil RPC call_customer dan mengembalikan baris yang diperbarui', async () => {
+  const rpcCalls = []
+  const client = {
+    async rpc(name, params) {
+      rpcCalls.push({ name, params })
+      return {
+        data: {
+          id: 'entry-1',
+          queue_number: 4,
+          name: 'Raka',
+          party_size: 3,
+          status: 'DIPANGGIL',
+          created_at: '2026-12-17T04:00:00.000Z',
+          seated_at: null,
+        },
+        error: null,
+      }
+    },
+  }
+
+  const entry = await callCustomer(client, 'entry-1')
+
+  assert.deepEqual(rpcCalls, [
+    { name: 'call_customer', params: { p_queue_entry_id: 'entry-1' } },
+  ])
+  assert.equal(entry.id, 'entry-1')
+  assert.equal(entry.displayNumber, 'A-104')
+  assert.equal(entry.status, 'DIPANGGIL')
+})
+
+test('callCustomer menolak input kosong dan meneruskan pesan error server', async () => {
+  await assert.rejects(() => callCustomer(null, 'entry-1'), /Supabase belum dikonfigurasi/)
+  await assert.rejects(() => callCustomer({}, ''), /ID antrean tidak ditemukan/)
+
+  await assert.rejects(
+    () =>
+      callCustomer(
+        {
+          async rpc() {
+            return {
+              data: null,
+              error: {
+                message:
+                  'Bisa dipanggil hanya dari status TERKONFIRMASI, bukan MENUNGGU',
+              },
+            }
+          },
+        },
+        'entry-1',
+      ),
+    /hanya dari status TERKONFIRMASI/,
+  )
 })
 
 test('subscribeToStaffQueue berlangganan perubahan queue_entries dan bisa dilepas', () => {
