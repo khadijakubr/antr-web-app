@@ -4,7 +4,7 @@ Diperbarui: 17 Desember 2026
 
 Legenda: `[x]` selesai · `[ ]` belum
 
-Progres: **9 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02, US-12, US-13, US-14).
+Progres: **10 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02, US-12, US-13, US-14, US-15).
 
 ## Status story
 
@@ -56,9 +56,9 @@ Progres: **9 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02, 
   - [x] Task 1: tombol Panggil hanya aktif untuk status TERKONFIRMASI; status lain nonaktif dengan keterangan "Menunggu konfirmasi kedatangan" — `CallButton` + `canCallCustomer`/`callCustomer`
   - [x] Task 2: aksi server TERKONFIRMASI → DIPANGGIL lewat `call_customer`, mulai tenggat kedatangan 15 menit, sinkron ke sticky pelanggan — uji `test:transitions` + uji browser 2 perangkat (370 ms ke sticky "Meja siap" tanpa reload)
   - [x] Task 3: badge Dipanggil + hitung mundur di baris; uji alur Panggil dari dashboard ke layar pelanggan dengan dua perangkat/tab — `Countdown` di sel Status (`Datang mm:ss`), terverifikasi 683 ms di baris staf / 869 ms di sticky pelanggan tanpa reload, tanpa overflow di 1024/1280 px
-- [ ] **US-15** — Staf menandai pelanggan sudah duduk (2 jam)
+- [x] **US-15** — Staf menandai pelanggan sudah duduk (2 jam)
   - [x] Task 1: tombol "Sudah duduk" hanya untuk pelanggan berstatus DIPANGGIL — `SeatButton` + `canSeatCustomer`/`seatCustomer`, pindah ke tabel Sedang Makan tanpa refresh
-  - [ ] Task 2: aksi server DIPANGGIL → SEDANG_MAKAN lewat `seat_customer`, hentikan hitung mundur, catat `seated_at`, pindah baris ke tabel Sedang Makan
+  - [x] Task 2: aksi server DIPANGGIL → SEDANG_MAKAN lewat `seat_customer`, hentikan hitung mundur, catat `seated_at`, pindah baris ke tabel Sedang Makan — `test:transitions` PASS 29; uji browser 2 perangkat: baris pindah 869 ms, sticky berubah "Sedang Makan" 870 ms, timer hilang tanpa reload
 - [ ] **US-08**
 - [ ] **US-05**
 - [ ] **US-06**

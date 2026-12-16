@@ -288,11 +288,17 @@ async function main() {
       staff.client.rpc('call_customer', { p_queue_entry_id: entryA.id }),
       'hanya dari status TERKONFIRMASI',
     )
+    await expectRpcError(
+      '2I seat_customer dari MENUNGGU ditolak',
+      staff.client.rpc('seat_customer', { p_queue_entry_id: entryA.id }),
+      'hanya dari status DIPANGGIL',
+    )
   } else {
     skip(
       '2B call_customer dari MENUNGGU ditolak',
       staffReady ? 'entry A tidak dibuat' : 'sesi staf belum siap',
     )
+    skip('2I seat_customer dari MENUNGGU ditolak', 'entry A / sesi staf belum siap')
   }
 
   let systemOk = false
@@ -355,6 +361,20 @@ async function main() {
     )
   } else {
     skip('2A batal setelah TERKONFIRMASI ditolak', 'status TERKONFIRMASI belum tercapai')
+  }
+
+  // Sudah duduk hanya legal dari DIPANGGIL; TERKONFIRMASI harus ditolak.
+  if (entryA && confirmOk && staffReady) {
+    await expectRpcError(
+      '2J seat_customer dari TERKONFIRMASI ditolak',
+      staff.client.rpc('seat_customer', { p_queue_entry_id: entryA.id }),
+      'hanya dari status DIPANGGIL',
+    )
+  } else {
+    skip(
+      '2J seat_customer dari TERKONFIRMASI ditolak',
+      staffReady ? 'status TERKONFIRMASI belum tercapai' : 'sesi staf belum siap',
+    )
   }
 
   let callOk = false
@@ -431,18 +451,53 @@ async function main() {
   if (entryA && callOk && staffReady) {
     try {
       const data = await rpcOk(staff.client, 'seat_customer', { p_queue_entry_id: entryA.id })
+      const calledMs = Date.parse(data?.called_at)
+      const seatedMs = Date.parse(data?.seated_at)
       seatOk = check(
         '1E staf: DIPANGGIL -> SEDANG_MAKAN',
-        data?.status === 'SEDANG_MAKAN' && Boolean(data?.seated_at),
-        `status=${data?.status} seated_at=${data?.seated_at}`,
-        `seated_at=${data?.seated_at}`,
+        data?.status === 'SEDANG_MAKAN' &&
+          Boolean(data?.seated_at) &&
+          Number.isFinite(seatedMs) &&
+          seatedMs >= calledMs,
+        `status=${data?.status} called_at=${data?.called_at} seated_at=${data?.seated_at}`,
+        `called_at=${data?.called_at} seated_at=${data?.seated_at}`,
       )
       if (seatOk) entryA = data
+
+      // Sticky pelanggan membaca status terbaru; timer kedatangan tidak lagi relevan.
+      const { data: infoRows, error: infoError } = await sessionA.client.rpc(
+        'get_queue_info',
+        { p_entry_id: entryA.id },
+      )
+      const info = Array.isArray(infoRows) ? infoRows[0] : infoRows
+      check(
+        '1E pelanggan melihat SEDANG_MAKAN untuk sticky',
+        !infoError && info?.status === 'SEDANG_MAKAN',
+        `error=${errText(infoError)} status=${info?.status}`,
+        `status=${info?.status}`,
+      )
     } catch (error) {
       fail('1E staf: DIPANGGIL -> SEDANG_MAKAN', errText(error) || error.message)
     }
   } else {
     skip('1E staf: DIPANGGIL -> SEDANG_MAKAN', 'status DIPANGGIL / sesi staf belum tercapai')
+  }
+
+  // Sudah duduk tidak boleh diulang atau dilakukan pelanggan biasa.
+  if (entryA && seatOk && staffReady) {
+    await expectRpcError(
+      '2K seat_customer ulang dari SEDANG_MAKAN ditolak',
+      staff.client.rpc('seat_customer', { p_queue_entry_id: entryA.id }),
+      'hanya dari status DIPANGGIL',
+    )
+    await expectRpcError(
+      '2L pelanggan tidak boleh seat_customer',
+      sessionA.client.rpc('seat_customer', { p_queue_entry_id: entryA.id }),
+      'bukan staf restoran ini',
+    )
+  } else {
+    skip('2K seat_customer ulang dari SEDANG_MAKAN ditolak', 'status SEDANG_MAKAN belum tercapai')
+    skip('2L pelanggan tidak boleh seat_customer', 'status SEDANG_MAKAN belum tercapai')
   }
 
   if (entryA && seatOk && staffReady) {

@@ -2,6 +2,35 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-15 · Task 2: aksi server seat_customer, timer berhenti, pindah ke Sedang Makan (selesai)
+
+**File:** `scripts/test-status-transitions.mjs`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Aksi server `seat_customer` (sudah ada di migrasi skema) diverifikasi dan dikunci lewat uji transisi tambahan:
+  - `seat_customer` ditolak dari `MENUNGGU`, `TERKONFIRMASI`, dan saat diulang dari `SEDANG_MAKAN` (`Bisa duduk hanya dari status DIPANGGIL, bukan ...`).
+  - Pelanggan biasa (bukan staf) ditolak (`Anda bukan staf restoran ini`).
+  - `DIPANGGIL → SEDANG_MAKAN` sukses: `seated_at` tercatat dan tidak lebih awal dari `called_at`.
+  - `get_queue_info` milik pelanggan mengembalikan `SEDANG_MAKAN` — sumber data sticky pelanggan.
+- Tidak ada perubahan kode produksi: tombol dan pemanggilan RPC sudah terpasang di Task 1, perpindahan baris dan hilangnya timer mengikuti data status.
+
+**Bukti verifikasi:**
+- `npm run test:transitions`: **PASS 29 | FAIL 0 | SKIP 0**.
+- Uji browser dua perangkat (staf 1024×768 + pelanggan 390×844):
+  - Sebelum: baris staf `Dipanggil Datang 14:55` dengan **1** timer; sticky pelanggan `MEJA SIAP Datang dalam 14:56` dengan **1** timer.
+  - Klik **Sudah duduk** → baris pindah ke tabel **Sedang Makan** dalam **869 ms**, timer di tabel **0**, tanpa reload.
+  - Sticky pelanggan berubah menjadi **`SEDANG MAKAN Urutan terdepan · 0:00`** dalam **870 ms**, `timers=0`, teks `Datang dalam` hilang; setelah 2,2 detik tetap tanpa timer. `window.__probe='tetap'` di kedua perangkat.
+  - DB: `status=SEDANG_MAKAN`, `seated_at` terisi setelah `called_at`.
+- `npm run lint` bersih; `npm run test:unit` **65 PASS / 0 FAIL**; `npm run build` sukses.
+- Baris uji sudah dibersihkan.
+
+**Cara uji manual:**
+1. Jalankan `npm run test:transitions` → semua PASS.
+2. Buka `/staff` di tablet dan `/r/salted/menu` di ponsel untuk tamu yang sama berstatus **Dipanggil**.
+3. Tekan **Sudah duduk** di tablet → baris pindah ke tabel **Sedang Makan** tanpa refresh; hitung mundur di baris hilang.
+4. Pastikan sticky ponsel berubah **Sedang Makan** dan tidak lagi menampilkan hitung mundur kedatangan.
+5. Cek DB: `status=SEDANG_MAKAN`, `seated_at` terisi.
+
 ## 2026-12-17 — US-15 · Task 1: tombol Sudah duduk untuk pelanggan DIPANGGIL (selesai)
 
 **File:** `src/lib/staffDashboard.js`, `src/components/staff/StaffQueueTables.jsx`, `src/pages/staff/StaffQueuePage.jsx`, `tests/staffDashboard.test.mjs`, `docs/PROGRESS.md`
