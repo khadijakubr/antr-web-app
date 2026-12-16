@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import CustomerHeader from '../../components/CustomerHeader.jsx'
+import AddToCartSheet from '../../components/customer/AddToCartSheet.jsx'
+import { useCart } from '../../hooks/useCart.js'
+import { createCartLine } from '../../lib/cart.js'
 import {
   canAddMenuItem,
   fetchMenuItems,
@@ -82,7 +85,7 @@ function MenuThumbnail({ item }) {
   )
 }
 
-function MenuItemCard({ item }) {
+function MenuItemCard({ item, onSelect }) {
   const addable = canAddMenuItem(item)
 
   return (
@@ -117,7 +120,16 @@ function MenuItemCard({ item }) {
           <p className="text-sm font-bold text-brand-ink tabular-nums">
             {formatRupiah(item.price)}
           </p>
-          {!addable && (
+          {addable ? (
+            <button
+              type="button"
+              onClick={() => onSelect?.(item)}
+              aria-label={`Tambah ${item.name} ke keranjang`}
+              className="inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-brand-navy px-3 text-xs font-semibold text-white transition hover:bg-brand-navy/95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy"
+            >
+              Tambah
+            </button>
+          ) : (
             <button
               type="button"
               disabled
@@ -138,6 +150,7 @@ function MenuList({
   items,
   errorMessage,
   onRetry,
+  onSelect,
 }) {
   if (status === 'loading') {
     return (
@@ -189,7 +202,7 @@ function MenuList({
           </h2>
           <div className="mt-2.5 space-y-3">
             {group.items.map((item) => (
-              <MenuItemCard key={item.id} item={item} />
+              <MenuItemCard key={item.id} item={item} onSelect={onSelect} />
             ))}
           </div>
         </section>
@@ -199,6 +212,7 @@ function MenuList({
 }
 
 function MenuPage() {
+  const { addItem } = useCart()
   const [entryId] = useState(() => readQueueEntryId())
   const [info, setInfo] = useState(null)
   const [status, setStatus] = useState(entryId ? 'loading' : 'empty')
@@ -208,6 +222,27 @@ function MenuPage() {
   const [menuStatus, setMenuStatus] = useState('loading')
   const [menuError, setMenuError] = useState('')
   const [menuReloadKey, setMenuReloadKey] = useState(0)
+  const [selectedItem, setSelectedItem] = useState(null)
+  const [cartNotice, setCartNotice] = useState('')
+
+  useEffect(() => {
+    if (!cartNotice) return undefined
+    const timer = setTimeout(() => setCartNotice(''), 2600)
+    return () => clearTimeout(timer)
+  }, [cartNotice])
+
+  function handleAddToCart({ item, quantity, note }) {
+    try {
+      const line = createCartLine(item, quantity, note)
+      addItem(line)
+      setSelectedItem(null)
+      setCartNotice(
+        `${line.quantity} × ${line.name} ditambahkan ke keranjang`,
+      )
+    } catch (error) {
+      setCartNotice(error.message || 'Gagal menambah ke keranjang')
+    }
+  }
 
   useEffect(() => {
     if (!entryId) return undefined
@@ -319,12 +354,32 @@ function MenuPage() {
           status={menuStatus}
           items={menuItems}
           errorMessage={menuError}
+          onSelect={setSelectedItem}
           onRetry={() => {
             setMenuStatus('loading')
             setMenuError('')
             setMenuReloadKey((key) => key + 1)
           }}
         />
+
+        {cartNotice && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="fixed inset-x-0 top-4 z-40 mx-auto w-fit max-w-[calc(100vw-2rem)] rounded-full bg-brand-navy px-4 py-2.5 text-center text-xs font-semibold text-white shadow-[0_10px_24px_rgba(27,37,89,0.28)]"
+          >
+            {cartNotice}
+          </div>
+        )}
+
+        {selectedItem && (
+          <AddToCartSheet
+            key={selectedItem.id}
+            item={selectedItem}
+            onClose={() => setSelectedItem(null)}
+            onAdd={handleAddToCart}
+          />
+        )}
       </div>
     </main>
   )

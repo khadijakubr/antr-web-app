@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import CustomerBottomNav from '../../components/customer/CustomerBottomNav.jsx'
 import QueueStatusCard from '../../components/customer/QueueStatusCard.jsx'
+import { CartProvider } from '../../context/CartContext.jsx'
 import { clearQueueEntryId, readQueueEntryId } from '../../lib/queue.js'
 
 // Layout global semua halaman pelanggan: kartu status + navbar bawah.
@@ -19,21 +20,23 @@ function CustomerLayout() {
     Boolean(entryId) && location.pathname !== '/r/salted/status'
 
   return (
-    <div className={`min-h-screen bg-brand-bg ${showDock ? 'pb-44' : ''}`}>
-      <Outlet />
+    <CartProvider>
+      <div className={`min-h-screen bg-brand-bg ${showDock ? 'pb-44' : ''}`}>
+        <Outlet />
 
-      {showDock && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[430px] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          <div className="pointer-events-auto space-y-2">
-            <QueueStatusCard
-              entryId={entryId}
-              onEnded={handleQueueEnded}
-            />
-            <CustomerBottomNav />
+        {showDock && (
+          <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[430px] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            <div className="pointer-events-auto space-y-2">
+              <QueueStatusCard
+                entryId={entryId}
+                onEnded={handleQueueEnded}
+              />
+              <CustomerBottomNav />
+            </div>
           </div>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+    </CartProvider>
   )
 }
 

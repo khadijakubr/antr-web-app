@@ -2,6 +2,36 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-08 · Task 2: lembar tambah ke keranjang dengan stepper dan catatan (selesai)
+
+**File:** `src/lib/cart.js` (baru), `tests/cart.test.mjs` (baru), `src/components/customer/AddToCartSheet.jsx` (baru), `src/context/CartContext.jsx` (baru), `src/context/cartContext.js` (baru), `src/hooks/useCart.js` (baru), `src/pages/customer/MenuPage.jsx`, `src/pages/customer/CustomerLayout.jsx`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- `cart.js`: batas jumlah 1–30 (`stepQuantity`), `createCartLine` (validasi item tersedia, jumlah bulat 1–30, catatan di-trim), dan `cartLineTotal`.
+- `CartProvider` + `useCart`: keranjang sementara di memori untuk seluruh halaman pelanggan (disimpan ke browser di Task 3).
+- `AddToCartSheet`: lembar bawah (dialog modal) berisi handle, tombol tutup, foto/placeholder berlabel `Foto <nama>`, nama, deskripsi, harga, stepper jumlah dengan tombol kurangi/tambah, catatan opsional maks 120 karakter, dan tombol **Tambah ke keranjang · Rp<total>** yang totalnya mengikuti jumlah.
+- Lembar bisa ditutup lewat tombol X, tombol tutup/overlay, atau Escape; scroll halaman dikunci selama lembar terbuka.
+- Item tersedia kini punya tombol **Tambah**; item Habis tetap tombol **Habis** nonaktif.
+- Setelah ditambahkan, lembar tertutup dan muncul notifikasi singkat `N × <nama> ditambahkan ke keranjang`.
+
+**Bukti verifikasi:**
+- Unit test `npm run test:unit`: **75 PASS / 0 FAIL**; `npm run lint` bersih; `npm run build` sukses.
+- Uji browser ponsel 390×844:
+  - Item tersedia menampilkan tombol **Tambah** aktif; **Almond Croissant** tetap **Habis** `disabled`.
+  - Ketuk **Tambah** Kouign-Amann → dialog muncul: judul, nama, deskripsi, harga `Rp45.000`, foto/placeholder, jumlah awal `1`, tombol `Tambah ke keranjang · Rp45.000`, `body overflow: hidden`.
+  - Tambah jumlah dua kali → `3` dan total `Rp135.000`; kurangi sekali → `2` dan total `Rp90.000`.
+  - Isi catatan `Bungkus terpisah` → tersimpan di field.
+  - Tekan tombol tambah → dialog tertutup dalam **7 ms**, notifikasi `2 × Kouign-Amann ditambahkan ke keranjang`, scroll halaman pulih.
+  - Sticky status dan navbar tetap ada; tanpa overflow horizontal (`390 = 390`).
+- Baris uji sudah dibersihkan.
+
+**Cara uji manual:**
+1. Buka `/r/salted/menu` di ponsel, tekan **Tambah** pada item tersedia.
+2. Pastikan lembar menampilkan foto/placeholder, nama, deskripsi, harga, stepper jumlah, catatan opsional, dan tombol dengan total.
+3. Ubah jumlah dengan tombol − / + → total di tombol ikut berubah (batas 1–30).
+4. Isi catatan opsional lalu tekan **Tambah ke keranjang** → lembar tertutup dan notifikasi muncul.
+5. Coba item **Almond Croissant** → tombol **Habis** tidak bisa ditekan.
+
 ## 2026-12-17 — US-08 · Task 1: halaman Menu dari data seed + penanda Habis (selesai)
 
 **File:** `src/lib/menu.js` (baru), `tests/menu.test.mjs` (baru), `src/pages/customer/MenuPage.jsx`, `docs/PROGRESS.md`
