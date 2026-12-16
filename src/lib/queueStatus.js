@@ -25,6 +25,12 @@ export function isTerminalQueueStatus(status) {
   return TERMINAL_QUEUE_STATUSES.includes(status)
 }
 
+// Pelanggan hanya boleh membatalkan antrean sebelum konfirmasi kedatangan.
+// Server tetap memeriksa ulang aturan ini di RPC cancel_queue.
+export function canCustomerCancelQueue(status) {
+  return status === 'MENUNGGU' || status === 'KONFIRMASI'
+}
+
 export function getQueueStatusMeta(status) {
   const meta = QUEUE_STATUS_META[status]
   if (meta) return { label: meta.label, color: meta.color }

@@ -2,6 +2,33 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-06 · Task 2: aksi batal ke `cancel_queue` + tombol batal hilang setelah `TERKONFIRMASI` (selesai)
+
+**File:** `src/lib/queueStatus.js`, `src/pages/customer/QueueStatusPage.jsx`, `tests/queueStatus.test.mjs`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Tambah `canCustomerCancelQueue(status)` di `queueStatus.js`: hanya `MENUNGGU` dan `KONFIRMASI` yang boleh menampilkan tombol batal; status lain (`TERKONFIRMASI`, `DIPANGGIL`, `SEDANG_MAKAN`, terminal, kosong) `false`.
+- `QueueStatusPage` memakai helper tersebut untuk visibilitas tombol **Batalkan Antrean**, menggantikan pengecekan inline.
+- Server tidak diubah: RPC `cancel_queue` + trigger `validate_queue_transition` sudah menjadi penjaga akhir (hanya pemilik, hanya dari `MENUNGGU`/`KONFIRMASI`, error `42501` untuk status lain).
+- Tes unit baru untuk helper aturan batal (merah dulu, lalu hijau).
+
+**Bukti verifikasi:**
+- `npm run lint` bersih; `npm run test:unit` **90 PASS / 0 FAIL**; `npm run build` sukses.
+- Uji RPC server nyata (sesi anonim pelanggan + Supabase):
+  - Batal dari `MENUNGGU`: RPC mengembalikan `"Antrean dibatalkan"`, DB `DIBATALKAN` / `dibatalkan_pelanggan`.
+  - Batal dari `KONFIRMASI`: RPC mengembalikan `"Antrean dibatalkan"`, DB `DIBATALKAN` / `dibatalkan_pelanggan`.
+  - Batal dari `TERKONFIRMASI`: ditolak dengan pesan server **"Tidak dapat membatalkan antrean saat status TERKONFIRMASI"**; DB tetap `TERKONFIRMASI`, `end_reason = null`.
+- Uji browser ponsel 390×844 (`/r/salted/status`):
+  - Antrean `KONFIRMASI`: pop-up + tombol **Batalkan Antrean** di detail terlihat dan aktif; setelah pop-up ditutup, tombol detail tetap aktif.
+  - Setelah `confirm_arrival` sukses menjadi `TERKONFIRMASI`: status detail berubah **Terkonfirmasi** tanpa refresh, tombol **Batalkan Antrean** hilang (tidak ada tombol berteks "Batalkan" di halaman), pop-up tidak muncul.
+  - Reload halaman: tombol batal tetap tidak ada; tanpa overflow (`390 = 390`), tanpa exception.
+- Baris uji dibersihkan.
+
+**Cara uji manual:**
+1. Buat antrean `MENUNGGU` atau `KONFIRMASI`, buka `/r/salted/status`, tekan **Batalkan Antrean** → **Ya, batalkan** → status DB menjadi `DIBATALKAN`.
+2. Buat antrean `KONFIRMASI`, konfirmasi kedatangan lewat pop-up atau detail → halaman detail menampilkan **Terkonfirmasi** dan tombol **Batalkan Antrean** hilang; reload tetap tidak ada.
+3. Untuk menguji penolakan server, panggil RPC `cancel_queue` dengan sesi pelanggan yang sama saat status `TERKONFIRMASI` (mis. lewat klien Supabase) → ditolak dengan pesan **"Tidak dapat membatalkan antrean saat status TERKONFIRMASI"**, status DB tidak berubah.
+
 ## 2026-12-17 — US-06 · Task 1: dialog "Batalkan antrean?" dari detail dan pop-up (selesai)
 
 **File:** `src/components/customer/CancelQueueDialog.jsx`, `src/pages/customer/QueueStatusPage.jsx`, `tests/cancelQueueDialog.test.mjs`, `docs/PROGRESS.md`

@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   QUEUE_STATUS_META,
+  canCustomerCancelQueue,
   getQueueStatusMeta,
   getStaffQueueStatusMeta,
   isTerminalQueueStatus,
@@ -64,6 +65,24 @@ test('status akhir dikenali untuk menyembunyikan kartu', () => {
   }
   assert.equal(isTerminalQueueStatus(''), false)
   assert.equal(isTerminalQueueStatus(null), false)
+})
+
+test('pelanggan hanya dapat membatalkan antrean dari MENUNGGU atau KONFIRMASI', () => {
+  assert.equal(canCustomerCancelQueue('MENUNGGU'), true)
+  assert.equal(canCustomerCancelQueue('KONFIRMASI'), true)
+  for (const status of [
+    'TERKONFIRMASI',
+    'DIPANGGIL',
+    'SEDANG_MAKAN',
+    'SELESAI',
+    'DIBATALKAN',
+    'DIBATALKAN_OTOMATIS',
+    'DILEWATI',
+  ]) {
+    assert.equal(canCustomerCancelQueue(status), false, status)
+  }
+  assert.equal(canCustomerCancelQueue(''), false)
+  assert.equal(canCustomerCancelQueue(null), false)
 })
 
 test('status asing/tidak dikenal memakai fallback aman', () => {

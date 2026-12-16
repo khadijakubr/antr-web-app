@@ -71,7 +71,7 @@ Progres: **12 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02,
   - [x] Task 4: hubungkan tombol batal (dialog US-06) dan tangani DIBATALKAN_OTOMATIS saat waktu habis — `cancelQueue` + `CancelQueueDialog` reusable + `lockBodyScroll` + Menu memakai `queueState` bersama; batal manual 351 ms → `DIBATALKAN`, kartu Menu ikut hilang, waktu habis mode 1 menit → `job_cancel_expired` → UI bersih 608 ms + toast, `DIBATALKAN_OTOMATIS`/`konfirmasi_lewat`, 88 unit test PASS
 - [ ] **US-06** — Batalkan antrean lewat dialog konfirmasi (3 jam)
   - [x] Task 1: dialog "Batalkan antrean?" dengan tombol "Tidak, tetap antre" dan "Ya, batalkan" dari lembar detail sticky (dan dari pop-up US-05) — `CancelQueueDialog` dipakai di `QueueStatusPage` + `ArrivalConfirmPopup`; detail `MENUNGGU` batal 323 ms → `DIBATALKAN`, pop-up `KONFIRMASI` batal 475 ms → `DIBATALKAN`, fokus awal benar, 89 unit test PASS
-  - [ ] Task 2: aksi batal ke server (`cancel_queue`): hanya dari `MENUNGGU` atau `KONFIRMASI`; ditolak setelah `TERKONFIRMASI`; sembunyikan tombol batal setelah `TERKONFIRMASI`
+  - [x] Task 2: aksi batal ke server (`cancel_queue`): hanya dari `MENUNGGU` atau `KONFIRMASI`; ditolak setelah `TERKONFIRMASI`; sembunyikan tombol batal setelah `TERKONFIRMASI` — `canCustomerCancelQueue` + RPC nyata: batal `MENUNGGU`/`KONFIRMASI` sukses, `TERKONFIRMASI` ditolak `"Tidak dapat membatalkan antrean saat status TERKONFIRMASI"`; tombol detail hilang real-time setelah konfirmasi & tetap hilang setelah reload, 90 unit test PASS
   - [ ] Task 3: layar hasil "Antrean dibatalkan" dan "Dibatalkan otomatis" (dengan alasan jelas), masing-masing dengan tombol Daftar Ulang ke landing; sticky menghilang
 - [ ] **US-07**
 - [ ] **US-16**

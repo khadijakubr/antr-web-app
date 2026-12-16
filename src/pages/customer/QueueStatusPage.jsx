@@ -8,7 +8,10 @@ import {
   fetchQueueGuest,
   readQueueEntryId,
 } from '../../lib/queue.js'
-import { getQueueStatusMeta } from '../../lib/queueStatus.js'
+import {
+  canCustomerCancelQueue,
+  getQueueStatusMeta,
+} from '../../lib/queueStatus.js'
 import { supabase } from '../../lib/supabase.js'
 
 function BackIcon() {
@@ -388,7 +391,7 @@ function QueueStatusPage() {
                 <ChevronRightIcon />
               </Link>
 
-              {['MENUNGGU', 'KONFIRMASI'].includes(info.status) && (
+              {canCustomerCancelQueue(info.status) && (
                 <button
                   type="button"
                   onClick={() => setShowCancelDialog(true)}
