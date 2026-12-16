@@ -2,6 +2,37 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-08 · Task 4: uji menambah item di ponsel (selesai)
+
+**File:** `docs/CHANGELOG.md`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Tidak ada perubahan kode produksi; seluruh alur US-08 diuji ulang di browser ponsel 390×844 dan layar kecil 360×640.
+- Skenario mencakup menu seed, item Habis, lembar tambah (tutup/buka ulang mereset jumlah & catatan), stepper, catatan, badge navbar, `localStorage`, refresh, perpindahan ke Pesanan, sticky status, dan keterjangkauan tombol pada layar pendek.
+
+**Bukti verifikasi (browser ponsel):**
+- **390×844**:
+  - 8 menu tampil, sticky status `MENUNGGU` dan navbar dua tab terlihat, tanpa overflow (`390 = 390`).
+  - **Almond Croissant** tombol **Habis** `disabled`; klik tetap tidak membuka lembar.
+  - Lembar **Butter Croissant** muat penuh di layar (tinggi 637 px), tombol total terlihat, jumlah awal `1`, total `Rp32.000`.
+  - Tutup lewat X lalu buka lagi → jumlah kembali `1`, catatan kosong.
+  - Stepper ke `3` + catatan `Tanpa gula` → tombol `Tambah ke keranjang · Rp96.000`; tambah → badge **3** dalam **1 ms**.
+  - Tambah **Iced Americano** → badge **4** dalam **1 ms**; storage berisi 2 baris (3 Butter Croissant + catatan, 1 Iced Americano).
+  - Scroll ke bawah → kartu terakhir berhenti di `y=628`, di atas dock (`y=679`), tidak tertutup.
+  - Refresh `/r/salted/menu` → badge tetap **4**, sticky `MENUNGGU` tetap tampil, storage tetap 2 baris.
+- **360×640**:
+  - Lembar **Pain au Chocolat** dapat digulir (`scrollHeight 637 > clientHeight 576`); setelah digulir 61 px tombol `Tambah ke keranjang · Rp36.000` terlihat penuh.
+  - Tanpa overflow horizontal (`360 = 360`).
+- Data antrean uji sudah dibersihkan.
+
+**Cara uji manual:**
+1. Buka `/r/salted/menu` di ponsel (390×844) dengan antrean aktif.
+2. Tekan **Tambah** pada Butter Croissant, coba tutup lalu buka lagi (jumlah & catatan harus reset).
+3. Ubah jumlah ke 3, isi catatan, pastikan total `Rp96.000`, lalu tambah → badge navbar **3**.
+4. Tambah Iced Americano → badge **4**; refresh → badge tetap **4** dan sticky status tetap ada.
+5. Scroll ke item terakhir → tidak tertutup dock; coba layar 360×640 → lembar bisa digulir sampai tombol total.
+6. Tekan tombol **Habis** pada Almond Croissant → tidak terjadi apa-apa.
+
 ## 2026-12-17 — US-08 · Task 3: keranjang tersimpan di browser + jumlah item di navbar (selesai)
 
 **File:** `src/lib/cart.js`, `src/context/CartContext.jsx`, `src/components/customer/CustomerBottomNav.jsx`, `tests/cart.test.mjs`, `docs/PROGRESS.md`
