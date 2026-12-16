@@ -4,7 +4,7 @@ Diperbarui: 17 Desember 2026
 
 Legenda: `[x]` selesai · `[ ]` belum
 
-Progres: **13 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02, US-05, US-06, US-08, US-12, US-13, US-14, US-15).
+Progres: **14 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02, US-05, US-06, US-07, US-08, US-12, US-13, US-14, US-15).
 
 ## Status story
 
@@ -73,10 +73,10 @@ Progres: **13 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02,
   - [x] Task 1: dialog "Batalkan antrean?" dengan tombol "Tidak, tetap antre" dan "Ya, batalkan" dari lembar detail sticky (dan dari pop-up US-05) — `CancelQueueDialog` dipakai di `QueueStatusPage` + `ArrivalConfirmPopup`; detail `MENUNGGU` batal 323 ms → `DIBATALKAN`, pop-up `KONFIRMASI` batal 475 ms → `DIBATALKAN`, fokus awal benar, 89 unit test PASS
   - [x] Task 2: aksi batal ke server (`cancel_queue`): hanya dari `MENUNGGU` atau `KONFIRMASI`; ditolak setelah `TERKONFIRMASI`; sembunyikan tombol batal setelah `TERKONFIRMASI` — `canCustomerCancelQueue` + RPC nyata: batal `MENUNGGU`/`KONFIRMASI` sukses, `TERKONFIRMASI` ditolak `"Tidak dapat membatalkan antrean saat status TERKONFIRMASI"`; tombol detail hilang real-time setelah konfirmasi & tetap hilang setelah reload, 90 unit test PASS
   - [x] Task 3: layar hasil "Antrean dibatalkan" dan "Dibatalkan otomatis" (dengan alasan jelas), masing-masing dengan tombol Daftar Ulang ke landing; sticky menghilang — `getQueueEndedScreen` + `endedStatus` di hook; manual `DIBATALKAN`/`dibatalkan_pelanggan` dan otomatis `DIBATALKAN_OTOMATIS`/`konfirmasi_lewat` sama-sama menampilkan layar terpisah + tombol Daftar Ulang ke `/r/salted`, storage kosong, pop-up/dock hilang, 91 unit test PASS
-- [ ] **US-07** — Pop-up meja siap, layar dilewati, dan selamat makan (6 jam)
+- [x] **US-07** — Pop-up meja siap, layar dilewati, dan selamat makan (6 jam)
   - [x] Task 1: pop-up meja siap saat `DIPANGGIL` di halaman mana pun (judul, nomor besar, satu instruksi "Tunjukkan layar ini ke pelayan", hitung mundur dari `arrive_deadline_at`), tanpa pengulangan teks/notifikasi ganda; sticky hijau — `shouldShowTableReadyPopup` + `TableReadyPopup` global di `CustomerLayout`; pop-up 604 ms real-time, isi tepat satu instruksi, timer 15:00 → 14:58 dari deadline server (900 dtk), sticky hijau `#F4FBF5`/border `#43A047` muncul setelah pop-up ditutup dan tetap di Pesanan, pop-up juga tampil di `/status`, 93 unit test PASS
   - [x] Task 2: layar "Antrean dilewati" saat `DILEWATI`: alasan singkat + tombol Daftar Ulang; sticky menghilang — `getQueueEndedScreen('DILEWATI')` + redirect dari `CustomerLayout` ke `/r/salted/status` dengan state hasil; skip dari halaman Menu: layar **Antrean dilewati** + alasan dalam 567 ms, sticky/pop-up/storage hilang, tombol **Daftar Ulang** ke `/r/salted`, DB `DILEWATI`/`dilewati`, 93 unit test PASS
-  - [ ] Task 3: layar "Selamat makan" saat `SEDANG_MAKAN`: ringkasan pesanan (kosong dulu), "Bayar di kasir", tombol Kembali ke Beranda; sticky menghilang
+  - [x] Task 3: layar "Selamat makan" saat `SEDANG_MAKAN`: ringkasan pesanan (kosong dulu), "Bayar di kasir", tombol Kembali ke Beranda; sticky menghilang — `DiningScreen` global di `CustomerLayout` + `diningAcknowledgedId`; `seat_customer` dari halaman Menu 328 ms menampilkan **Selamat makan** `#A-181`, **Ringkasan Pesanan** kosong, **Bayar di kasir**, tombol **Kembali ke Beranda**, sticky/nav/dialog hilang, klik beranda ke `/r/salted`, 94 unit test PASS
 - [ ] **US-16**
 - [ ] **US-09**
 - [ ] **US-10**

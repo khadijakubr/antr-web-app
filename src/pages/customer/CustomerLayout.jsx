@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 import ArrivalConfirmPopup from '../../components/customer/ArrivalConfirmPopup.jsx'
 import CustomerBottomNav from '../../components/customer/CustomerBottomNav.jsx'
+import DiningScreen from '../../components/customer/DiningScreen.jsx'
 import QueueStatusCard from '../../components/customer/QueueStatusCard.jsx'
 import TableReadyPopup from '../../components/customer/TableReadyPopup.jsx'
 import { CartProvider } from '../../context/CartContext.jsx'
@@ -27,6 +28,7 @@ function CustomerLayout() {
   const [entryId, setEntryId] = useState(() => readQueueEntryId())
   const [queueNotice, setQueueNotice] = useState('')
   const [dismissedTableReadyId, setDismissedTableReadyId] = useState(null)
+  const [diningAcknowledgedId, setDiningAcknowledgedId] = useState(null)
 
   const handleQueueEnded = useCallback(
     (endedStatus) => {
@@ -70,6 +72,15 @@ function CustomerLayout() {
     showTableReadyPopup &&
     dismissedTableReadyId !== (queueState.info?.id ?? null)
 
+  const diningInfo =
+    Boolean(entryId) &&
+    queueState.status === 'ready' &&
+    queueState.info?.status === 'SEDANG_MAKAN'
+      ? queueState.info
+      : null
+  const showDiningScreen =
+    Boolean(diningInfo) && diningAcknowledgedId !== diningInfo.id
+
   const handleConfirmArrival = useCallback(async () => {
     if (!entryId) throw new Error('ID antrean tidak ditemukan')
     await confirmArrival(supabase, entryId)
@@ -82,20 +93,31 @@ function CustomerLayout() {
     handleQueueEnded('DIBATALKAN')
   }, [entryId, handleQueueEnded])
 
+  function handleDiningBackHome() {
+    if (diningInfo?.id) setDiningAcknowledgedId(diningInfo.id)
+    navigate('/r/salted')
+  }
+
   const showDock =
-    Boolean(entryId) && location.pathname !== '/r/salted/status'
+    Boolean(entryId) &&
+    location.pathname !== '/r/salted/status' &&
+    !showDiningScreen
 
   return (
     <CartProvider>
       <div className={`min-h-screen bg-brand-bg ${showDock ? 'pb-44' : ''}`}>
-        <Outlet
-          context={{ onQueueRegistered: handleQueueRegistered, queueState }}
-        />
+        {showDiningScreen ? (
+          <DiningScreen info={diningInfo} onBackHome={handleDiningBackHome} />
+        ) : (
+          <Outlet
+            context={{ onQueueRegistered: handleQueueRegistered, queueState }}
+          />
+        )}
 
         {showDock && (
           <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[430px] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             <div className="pointer-events-auto space-y-2">
-              {!tableReadyPopupOpen && (
+              {!diningInfo && !tableReadyPopupOpen && (
                 <QueueStatusCard entryId={entryId} queueState={queueState} />
               )}
               <CustomerBottomNav />

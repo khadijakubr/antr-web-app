@@ -2,6 +2,33 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-07 · Task 3: layar "Selamat makan" saat `SEDANG_MAKAN` + sticky menghilang (selesai)
+
+**File:** `src/components/customer/DiningScreen.jsx`, `src/pages/customer/CustomerLayout.jsx`, `tests/diningScreen.test.mjs`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Komponen baru `DiningScreen`: header Salted, judul **Selamat makan**, nomor antrean (`#A-...`), kartu **Ringkasan Pesanan** dengan keadaan kosong **Belum ada pesanan** / **Rincian pesanan akan tampil di sini.** (siap disambung data pesanan di US-09), kartu **Bayar di kasir**, dan tombol **Kembali ke Beranda**.
+- `CustomerLayout` mendeteksi `queueState.status === 'ready'` dengan info berstatus `SEDANG_MAKAN`, lalu menampilkan `DiningScreen` global menggantikan `Outlet` — jadi layar muncul tanpa refresh dari rute pelanggan mana pun.
+- Selama `SEDANG_MAKAN`, kartu sticky tidak dirender; dock/nav bawah juga disembunyikan saat layar makan tampil. Tombol **Kembali ke Beranda** menandai layar sudah dilihat untuk ID entri tersebut lalu mengarahkan ke `/r/salted`; sticky tetap tidak muncul.
+- Penyimpanan ID antrean (`antre:queue:salted`) **tidak** dibersihkan pada `SEDANG_MAKAN` (berbeda dari status terminal) agar data entri/pesanan tetap tersedia untuk US-09 dan layar tetap bisa dimuat ulang selama makan.
+- Tes SSR komponen baru untuk judul, ringkasan kosong, **Bayar di kasir**, nomor antrean, dan tombol (merah dulu sebelum komponen dibuat, lalu hijau).
+
+**Bukti verifikasi:**
+- `npm run lint` bersih; `npm run test:unit` **94 PASS / 0 FAIL**; `npm run build` sukses.
+- Uji browser ponsel 390×844 (alur nyata `call_customer` → `seat_customer`):
+  - Sebelum duduk di `/r/salted/menu`: sticky hijau `MEJA SIAP #A-181 · Tunjukkan layar ini ke pelayan Wajib tiba dalam 15:00`.
+  - Setelah `seat_customer` → `SEDANG_MAKAN`: dalam **328 ms** tanpa refresh tampil **Selamat makan**, **Antrean #A-181**, **Ringkasan Pesanan** → **Belum ada pesanan** / **Rincian pesanan akan tampil di sini.**, **Bayar di kasir**, tombol **Kembali ke Beranda**.
+  - Tidak ada sticky (`section[data-status]`), navbar, dialog, atau toast; tanpa overflow (`390 = 390`) atau exception.
+  - DB: `status=SEDANG_MAKAN`, `seated_at` terisi; storage ID antrean tetap ada untuk US-09.
+  - Klik **Kembali ke Beranda** → landing `/r/salted` dengan form pendaftaran; layar makan hilang dan sticky tetap tidak muncul.
+- Baris uji dibersihkan; `confirm_minutes=5`, `arrive_minutes=15`.
+
+**Cara uji manual:**
+1. Buat antrean → konfirmasi kedatangan → staf panggil (`DIPANGGIL`); tutup pop-up Meja Siap.
+2. Staf tekan **Sudah duduk** (`seat_customer`) saat pelanggan membuka Menu/Pesanan/Status.
+3. Pastikan tanpa refresh layar berubah menjadi **Selamat makan** dengan ringkasan pesanan kosong, teks **Bayar di kasir**, dan tombol **Kembali ke Beranda**; sticky hijau menghilang.
+4. Tekan **Kembali ke Beranda** → kembali ke landing `/r/salted`; sticky tetap tidak muncul.
+
 ## 2026-12-17 — US-07 · Task 2: layar "Antrean dilewati" + sticky menghilang (selesai)
 
 **File:** `src/lib/arrival.js`, `src/pages/customer/CustomerLayout.jsx`, `src/pages/customer/QueueStatusPage.jsx`, `tests/arrival.test.mjs`, `docs/PROGRESS.md`
