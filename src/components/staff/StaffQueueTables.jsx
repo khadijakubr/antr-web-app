@@ -46,28 +46,28 @@ function StaffQueueTables({ queueEntries = [], diningEntries = [], status }) {
         </header>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+          <table className="w-full min-w-[620px] border-collapse text-left text-sm">
             <thead>
-              <tr className="border-y border-slate-200/80 bg-slate-50/70 text-[11px] font-semibold tracking-[0.08em] text-brand-muted uppercase">
-                <th scope="col" className="px-3 py-3 first:pl-5">
+              <tr className="border-y border-slate-200/80 bg-slate-50/70 text-xs font-semibold tracking-[0.06em] text-brand-muted uppercase whitespace-nowrap">
+                <th scope="col" className="px-2.5 py-3 first:pl-4">
                   No
                 </th>
-                <th scope="col" className="px-3 py-3">
+                <th scope="col" className="px-2.5 py-3">
                   Nama
                 </th>
-                <th scope="col" className="px-3 py-3">
+                <th scope="col" className="px-2.5 py-3">
                   Jumlah
                 </th>
-                <th scope="col" className="px-3 py-3">
+                <th scope="col" className="px-2.5 py-3">
                   Jam daftar
                 </th>
-                <th scope="col" className="px-3 py-3">
+                <th scope="col" className="px-2.5 py-3">
                   Status
                 </th>
-                <th scope="col" className="px-3 py-3">
+                <th scope="col" className="px-2.5 py-3">
                   Pesanan
                 </th>
-                <th scope="col" className="px-3 py-3 pr-5">
+                <th scope="col" className="px-2.5 py-3 pr-4">
                   Aksi
                 </th>
               </tr>
@@ -93,29 +93,29 @@ function StaffQueueTables({ queueEntries = [], diningEntries = [], status }) {
                       key={entry.id}
                       className="border-t border-slate-100 transition hover:bg-slate-50/60"
                     >
-                      <td className="px-3 py-3.5 pl-5 font-bold whitespace-nowrap text-brand-navy tabular-nums">
+                      <td className="px-2.5 py-3.5 pl-4 font-bold whitespace-nowrap text-brand-navy tabular-nums">
                         {entry.displayNumber}
                       </td>
-                      <td className="max-w-[160px] px-3 py-3.5 font-semibold text-brand-ink">
+                      <td className="max-w-[160px] px-2.5 py-3.5 font-semibold text-brand-ink">
                         <span className="block truncate">{entry.name}</span>
                       </td>
-                      <td className="px-3 py-3.5 whitespace-nowrap text-brand-muted">
+                      <td className="px-2.5 py-3.5 whitespace-nowrap text-brand-muted">
                         {entry.partySize} orang
                       </td>
-                      <td className="px-3 py-3.5 whitespace-nowrap text-brand-muted tabular-nums">
+                      <td className="px-2.5 py-3.5 whitespace-nowrap text-brand-muted tabular-nums">
                         {formatWibTime(entry.createdAt)}
                       </td>
-                      <td className="px-3 py-3.5 whitespace-nowrap">
+                      <td className="px-2.5 py-3.5 whitespace-nowrap">
                         <Badge status={entry.status} />
                       </td>
                       <td
-                        className="px-3 py-3.5 text-brand-muted"
+                        className="px-2.5 py-3.5 text-brand-muted"
                         title="Kolom pesanan belum tersedia"
                       >
                         —
                       </td>
                       <td
-                        className="px-3 py-3.5 pr-5 text-brand-muted"
+                        className="px-2.5 py-3.5 pr-4 text-brand-muted"
                         title="Aksi akan tersedia pada story berikutnya"
                       >
                         —
@@ -153,22 +153,22 @@ function StaffQueueTables({ queueEntries = [], diningEntries = [], status }) {
         </header>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[520px] border-collapse text-left text-sm">
+          <table className="w-full min-w-[500px] border-collapse text-left text-sm">
             <thead>
-              <tr className="border-y border-slate-200/80 bg-slate-50/70 text-[11px] font-semibold tracking-[0.08em] text-brand-muted uppercase">
-                <th scope="col" className="px-3 py-3 first:pl-5">
+              <tr className="border-y border-slate-200/80 bg-slate-50/70 text-xs font-semibold tracking-[0.06em] text-brand-muted uppercase whitespace-nowrap">
+                <th scope="col" className="px-2.5 py-3 first:pl-4">
                   No
                 </th>
-                <th scope="col" className="px-3 py-3">
+                <th scope="col" className="px-2.5 py-3">
                   Nama
                 </th>
-                <th scope="col" className="px-3 py-3">
+                <th scope="col" className="px-2.5 py-3">
                   Jumlah
                 </th>
-                <th scope="col" className="px-3 py-3">
+                <th scope="col" className="px-2.5 py-3">
                   Pesanan
                 </th>
-                <th scope="col" className="px-3 py-3 pr-5">
+                <th scope="col" className="px-2.5 py-3 pr-4">
                   Aksi
                 </th>
               </tr>
@@ -193,23 +193,23 @@ function StaffQueueTables({ queueEntries = [], diningEntries = [], status }) {
                     key={entry.id}
                     className="border-t border-slate-100 transition hover:bg-slate-50/60"
                   >
-                    <td className="px-3 py-3.5 pl-5 font-bold whitespace-nowrap text-brand-navy tabular-nums">
+                    <td className="px-2.5 py-3.5 pl-4 font-bold whitespace-nowrap text-brand-navy tabular-nums">
                       {entry.displayNumber}
                     </td>
-                    <td className="max-w-[180px] px-3 py-3.5 font-semibold text-brand-ink">
+                    <td className="max-w-[180px] px-2.5 py-3.5 font-semibold text-brand-ink">
                       <span className="block truncate">{entry.name}</span>
                     </td>
-                    <td className="px-3 py-3.5 whitespace-nowrap text-brand-muted">
+                    <td className="px-2.5 py-3.5 whitespace-nowrap text-brand-muted">
                       {entry.partySize} orang
                     </td>
                     <td
-                      className="px-3 py-3.5 text-brand-muted"
+                      className="px-2.5 py-3.5 text-brand-muted"
                       title="Kolom pesanan belum tersedia"
                     >
                       —
                     </td>
                     <td
-                      className="px-3 py-3.5 pr-5 text-brand-muted"
+                      className="px-2.5 py-3.5 pr-4 text-brand-muted"
                       title="Aksi akan tersedia pada story berikutnya"
                     >
                       —

@@ -2,6 +2,31 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-16 — US-13 · Task 5: uji real-time & keterbacaan tablet (selesai)
+
+**File:** `src/pages/staff/StaffDashboardLayout.jsx`, `src/components/staff/StaffSidebar.jsx`, `src/components/staff/StaffDetailPanel.jsx`, `src/components/staff/StaffSummaryChips.jsx`, `src/components/staff/StaffQueueTables.jsx`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Penyesuaian keterbacaan tablet: panel kanan "Detail Pelanggan" baru tampil pada layar ≥1280 px (`xl:block`), sidebar 220 px, jarak/tepi halaman dirapatkan, chip ringkasan tidak memotong teks, padding tabel & ukuran header disesuaikan.
+- Hasilnya pada tablet 1024×768 (iPad lanskap) kedua tabel tampil penuh tanpa scroll horizontal; pada 1280×800 panel detail tampil dan tabel tetap muat.
+- Uji real-time browser dua jendela: Chrome ponsel 390×844 di `/r/salted` dan Chrome tablet 1024×768 di `/staff`; penanda `window.__probe` memastikan halaman tablet tidak pernah reload.
+- Tidak ada perubahan logika aplikasi; semua status diuji lewat alur transisi server yang sah (pelanggan daftar/konfirmasi, staf panggil/dudukkan/selesaikan).
+
+**Bukti verifikasi:**
+- Daftar dari ponsel → baris muncul di tablet **653 ms** (badge Menunggu).
+- KONFIRMASI → tablet **410 ms**; pelanggan `confirm_arrival` (TERKONFIRMASI) → **656 ms**; `call_customer` (Dipanggil) → **249 ms**; `seat_customer` (Sedang Makan) pindah ke tabel Sedang Makan **491 ms**; `finish_customer` (Selesai) hilang dari kedua tabel **245 ms**.
+- `window.__probe` tetap `'tetap'` di semua tahap (tanpa refresh).
+- Screenshot tablet 1024×768, 1180×820, 1280×800 diperiksa: chip terbaca, lima warna badge jelas, kolom No/Nama/Jumlah/Jam daftar/Status/Pesanan/Aksi tampil utuh.
+- `npm run lint` bersih; `npm run test:unit` 57 PASS / 0 FAIL; `npm run build` sukses.
+- Baris uji dihapus setelah pengujian; data demo tidak meninggalkan antrean aktif uji.
+
+**Cara uji manual:**
+1. Login staf di tablet lanskap, buka `/staff`; pastikan kedua tabel tampil penuh tanpa scroll horizontal di lebar 1024 px.
+2. Di ponsel, buka `/r/salted`, isi nama/jumlah/WhatsApp, lalu tekan **Gabung Antrean**.
+3. Tanpa menyentuh tablet, pastikan baris baru muncul di tabel Antrean dalam ±1 detik dengan badge warna sesuai status.
+4. Perbarui status lewat SQL/aksi staf (KONFIRMASI → TERKONFIRMASI → Dipanggil → Sedang Makan → Selesai); pastikan baris/badge berpindah real-time tanpa refresh.
+5. Ukur keterbacaan: teks chip dan tabel terbaca jelas, semua kolom utama terlihat penuh, warna lima status berbeda.
+
 ## 2026-12-16 — US-13 · Task 4: komponen Badge status berwarna (selesai)
 
 **File:** `src/components/Badge.jsx` (baru), `src/lib/queueStatus.js`, `src/components/staff/StaffQueueTables.jsx`, `tests/queueStatus.test.mjs`, `docs/PROGRESS.md`

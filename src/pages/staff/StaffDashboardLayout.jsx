@@ -12,7 +12,7 @@ function StaffDashboardLayout() {
       <div className="flex min-h-screen min-w-0 flex-1 flex-col">
         <StaffTopbar />
 
-        <div className="flex flex-1 items-stretch gap-6 p-6 xl:gap-8 xl:p-8">
+        <div className="flex flex-1 items-stretch gap-5 p-5 xl:gap-6 xl:p-6">
           <main className="min-w-0 flex-1">
             <Outlet />
           </main>

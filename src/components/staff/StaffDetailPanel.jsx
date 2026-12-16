@@ -21,7 +21,7 @@ function PeopleSearchIcon() {
 // Ruang panel kanan dashboard staf; isi detail pelanggan menyusul di US-10.
 function StaffDetailPanel() {
   return (
-    <aside className="hidden w-[280px] shrink-0 lg:block xl:w-[340px]">
+    <aside className="hidden w-[280px] shrink-0 xl:block">
       <div className="flex h-full min-h-[560px] flex-col items-center justify-center rounded-[22px] border border-slate-200/70 bg-white px-6 text-center shadow-[0_8px_30px_rgba(27,37,89,0.05)]">
         <span className="flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 text-brand-navy">
           <PeopleSearchIcon />

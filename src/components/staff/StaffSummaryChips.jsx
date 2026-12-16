@@ -96,7 +96,7 @@ function StaffSummaryChips({ overview, status }) {
         {CHIP_STYLES.map(({ key, label, hint, unit, Icon, color, tint }) => (
           <article
             key={key}
-            className="flex items-center gap-4 rounded-[22px] border border-slate-200/70 bg-white px-5 py-4 shadow-[0_8px_30px_rgba(27,37,89,0.05)]"
+            className="flex items-center gap-3.5 rounded-[22px] border border-slate-200/70 bg-white px-4 py-4 shadow-[0_8px_30px_rgba(27,37,89,0.05)]"
           >
             <span
               aria-hidden="true"
@@ -126,7 +126,7 @@ function StaffSummaryChips({ overview, status }) {
                   )}
                 </p>
               )}
-              <p className="mt-0.5 truncate text-xs text-brand-muted">{hint}</p>
+              <p className="mt-0.5 text-xs leading-snug text-brand-muted">{hint}</p>
             </div>
           </article>
         ))}

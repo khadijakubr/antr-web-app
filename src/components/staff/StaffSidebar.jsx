@@ -109,7 +109,7 @@ function StaffSidebar() {
   }
 
   return (
-    <aside className="sticky top-0 flex h-screen w-[232px] shrink-0 flex-col border-r border-slate-200/80 bg-white xl:w-[264px]">
+    <aside className="sticky top-0 flex h-screen w-[220px] shrink-0 flex-col border-r border-slate-200/80 bg-white xl:w-[240px]">
       <div className="border-b border-slate-200/80 px-6 py-5">
         <div className="flex items-center gap-2">
           <span className="text-2xl font-extrabold tracking-tight text-brand-navy">

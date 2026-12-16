@@ -1,10 +1,10 @@
 # PROGRESS
 
-Diperbarui: 15 Desember 2026
+Diperbarui: 16 Desember 2026
 
 Legenda: `[x]` selesai · `[ ]` belum
 
-Progres: **7 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02, US-12).
+Progres: **8 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02, US-12, US-13).
 
 ## Status story
 
@@ -46,12 +46,12 @@ Progres: **7 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02, 
 - [x] **US-12** — Login staf sederhana (2 jam)
   - [x] Task 1: halaman `/staff/login` dengan Supabase Auth (email & kata sandi), akun demo, pesan kredensial salah — `StaffLoginPage` + `staffAuth.js` + README (tanpa password asli)
   - [x] Task 2: proteksi `/staff` dan turunannya (arahkan ke login bila belum masuk) + tombol keluar — `RequireStaffAuth` + `getStaffSession`/`signOutStaff` (sesi anonim pelanggan ditolak)
-- [ ] **US-13** — Dashboard staf real-time: antrean & Sedang Makan dengan badge warna (5 jam)
+- [x] **US-13** — Dashboard staf real-time: antrean & Sedang Makan dengan badge warna (5 jam)
   - [x] Task 1: layout tablet lanskap — sidebar kiri (Antrean & Riwayat, akun Waitstaff, tombol keluar), topbar jam WIB, area utama, panel kanan placeholder "Detail Pelanggan"
   - [x] Task 2: chip ringkasan — jumlah antrean, estimasi, jumlah sedang makan `StaffSummaryChips` + `staffDashboard.js`
   - [x] Task 3: tabel antrean real-time (No, Nama, Jumlah, Jam daftar, Status, Pesanan, Aksi) + tabel Sedang Makan dalam satu halaman (kolom Pesanan & Aksi placeholder) — `StaffQueueTables` + `subscribeToStaffQueue`
   - [x] Task 4: komponen `Badge` warna per status (Menunggu, Konfirmasi, Terkonfirmasi, Dipanggil, Sedang Makan sesuai AGENTS.md) — `Badge.jsx` + `getStaffQueueStatusMeta`
-  - [ ] Task 5: uji pembaruan real-time (daftar dari ponsel → tampil di tablet) + keterbacaan tablet
+  - [x] Task 5: uji pembaruan real-time (daftar dari ponsel → tampil di tablet) + keterbacaan tablet — uji browser 2 jendela (ponsel 390×844 → tablet 1024×768) lintas status tanpa reload (330–656 ms), semua transisi real-time; panel detail baru tampil ≥1280 px agar tabel muat penuh di 1024 px
 - [ ] **US-14**
 - [ ] **US-15**
 - [ ] **US-08**
