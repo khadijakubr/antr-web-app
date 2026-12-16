@@ -2,6 +2,31 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-16 — US-12 · Task 1: halaman login staf (selesai)
+
+**File:** `src/pages/staff/StaffLoginPage.jsx` (baru), `src/lib/staffAuth.js` (baru), `tests/staffAuth.test.mjs` (baru), `src/App.jsx`, `README.md`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Halaman `/staff/login` bertema sama dengan layar pelanggan (navy `#1b2559`, latar `#f5f7fb`, kartu putih rounded): logo Salted, badge "Staf", field Email + Kata Sandi berikon, tombol utama "Masuk", info akun demo (`staf@salted.test`).
+- `signInStaff(client, { email, password })` memakai `client.auth.signInWithPassword`; email di-trim; validasi field kosong; error `invalid_credentials` dipetakan ke pesan **"Email atau kata sandi salah."**; error lain diteruskan; sesi kosong ditolak.
+- Submit menampilkan spinner "Memeriksa…", mengunci field/tombol, lalu `navigate('/staff', { replace: true })` saat berhasil.
+- Pesan error tampil di kotak merah dengan `role="alert"`.
+- README: bagian **Akun staf demo (US-12)** — email demo `staf@salted.test`, kata sandi tidak di-commit (diatur di Supabase / `.env.test` lokal), syarat baris `staff_members`; tabel rute menambah `/staff/login`.
+
+**Bukti verifikasi:**
+- `npm run lint` — bersih.
+- `npm run test:unit` — 42 PASS / 0 FAIL (4 uji baru `signInStaff`).
+- `npm run build` — sukses.
+- Uji langsung Supabase (memakai kredensial `.env.test`, tanpa mencetak rahasia): login akun demo **OK** (`session: true`), baris `staff_members` **Staf Demo/staff**, `signOut` **OK**, kata sandi salah → **"Email atau kata sandi salah."**.
+
+**Cara uji:**
+1. Jalankan `npm run dev`, buka `/staff/login` di tablet/ponsel.
+2. Tampilan senada dengan layar pelanggan; info "Akun demo: staf@salted.test" tampil di bawah form.
+3. Kosongkan field lalu klik **Masuk** → "Email wajib diisi." / "Kata sandi wajib diisi."
+4. Masukkan email demo + kata sandi salah → **"Email atau kata sandi salah."**
+5. Masukkan email demo + kata sandi benar (dari Supabase/.env.test) → tombol berubah "Memeriksa…" lalu pindah ke `/staff`.
+6. Catatan: proteksi rute `/staff` dan tombol keluar menyusul Task 2.
+
 ## 2026-12-16 — US-02 · Task 5 (revisi): halaman Status Antrean sesuai desain C2 (selesai)
 
 **File:** `src/pages/customer/QueueStatusPage.jsx` (baru), `src/hooks/useQueueStatus.js` (baru), `src/components/customer/QueueStatusCard.jsx`, `src/pages/customer/CustomerLayout.jsx`, `src/App.jsx`, `src/lib/queue.js`, `tests/queue.test.mjs`, `src/components/customer/QueueDetailSheet.jsx` (dihapus), `docs/PROGRESS.md`

@@ -7,6 +7,7 @@ import QueueStatusPage from './pages/customer/QueueStatusPage.jsx'
 import HelloAPage from './pages/HelloAPage.jsx'
 import HelloBPage from './pages/HelloBPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
+import StaffLoginPage from './pages/staff/StaffLoginPage.jsx'
 import StaffPage from './pages/staff/StaffPage.jsx'
 
 function App() {
@@ -19,6 +20,7 @@ function App() {
         <Route path="pesanan" element={<OrdersPage />} />
         <Route path="status" element={<QueueStatusPage />} />
       </Route>
+      <Route path="/staff/login" element={<StaffLoginPage />} />
       <Route path="/staff" element={<StaffPage />} />
       <Route path="/hello-a" element={<HelloAPage />} />
       <Route path="/hello-b" element={<HelloBPage />} />

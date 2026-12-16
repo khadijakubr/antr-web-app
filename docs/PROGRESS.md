@@ -43,7 +43,9 @@ Progres: **6 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02).
   - [x] Task 3: keterangan posisi & estimasi atau hitung mundur dari timestamp tenggat server (komponen `Countdown` reusable) — `countdown.js` + `Countdown.jsx`, tenggat `confirm`/`arrive` dibawa dari `get_queue_info`
   - [x] Task 4: langganan real-time perubahan antrean + kartu hilang saat status akhir (SELESAI/DIBATALKAN/DIBATALKAN_OTOMATIS/DILEWATI) — `subscribeToQueueEntry` + `isTerminalQueueStatus`; uji langsung Supabase OK tanpa refresh
   - [x] Task 5: halaman detail `/r/salted/status` sesuai desain C2 saat kartu diketuk (nomor besar, status, nama · jumlah orang, posisi, estimasi, CTA menu) + tombol "Batalkan Antrean" nonaktif (fungsi di US-06) — menggantikan bottom sheet; `QueueStatusPage` + hook `useQueueStatus` + `fetchQueueGuest`
-- [ ] **US-12**
+- [ ] **US-12** — Login staf sederhana (2 jam)
+  - [x] Task 1: halaman `/staff/login` dengan Supabase Auth (email & kata sandi), akun demo, pesan kredensial salah — `StaffLoginPage` + `staffAuth.js` + README (tanpa password asli)
+  - [ ] Task 2: proteksi `/staff` dan turunannya (arahkan ke login bila belum masuk) + tombol keluar
 - [ ] **US-13**
 - [ ] **US-14**
 - [ ] **US-15**

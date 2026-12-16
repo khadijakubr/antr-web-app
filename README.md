@@ -161,12 +161,21 @@ Tabel `hello` hanya untuk uji. Jangan menyimpan data pelanggan di sana.
 
 Anon key adalah key **publik**; keamanan datang dari grant + RLS, bukan dari merahasiakan key. `service_role`/secret key tidak boleh masuk frontend.
 
+## Akun staf demo (US-12)
+
+Login staf ada di `/staff/login` memakai **Supabase Auth** (email + kata sandi).
+
+- **Email:** `staf@salted.test`
+- **Kata sandi:** tidak disimpan di repo. Buat/atur ulang lewat Supabase Dashboard → **Authentication → Users** (minimal 6 karakter, centang **Auto Confirm User**). Untuk pengujian lokal, nilainya disimpan di `.env.test` (variabel `TS03_STAFF_PASSWORD`); `.env.test` diabaikan Git. Minta kata sandi demo ke pemilik proyek saat presentasi.
+- Akun harus punya baris di `staff_members` (lihat langkah SQL di [docs/SETUP-SUPABASE.md](docs/SETUP-SUPABASE.md#buat-1-akun-staf-demo)). Tanpa itu login berhasil tetapi akun tidak dianggap staf.
+
 ## Rute
 
 | URL | Halaman | Status |
 | --- | --- | --- |
 | `/` | Redirect ke `/r/salted` | Aktif |
 | `/r/salted` | Placeholder pelanggan | Placeholder |
+| `/staff/login` | Login staf (Supabase Auth) | Aktif |
 | `/staff` | Placeholder staf | Placeholder |
 | `/hello-a` | Ubah teks tabel `hello` | Butuh Supabase |
 | `/hello-b` | Tampilkan teks real-time | Butuh Supabase |
