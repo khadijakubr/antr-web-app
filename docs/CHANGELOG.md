@@ -2,6 +2,32 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-08 · Task 1: halaman Menu dari data seed + penanda Habis (selesai)
+
+**File:** `src/lib/menu.js` (baru), `tests/menu.test.mjs` (baru), `src/pages/customer/MenuPage.jsx`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- `src/lib/menu.js`: `normalizeMenuItem`, `fetchMenuItems` (query `menu_items` join `restaurants!inner(slug)` untuk `salted`, urut `sort_order`), `groupMenuItems` (urutan kategori Pastry → Dessert → Minuman), `formatRupiah` (`Rp45.000`), dan `canAddMenuItem`.
+- `MenuPage` kini memuat menu dari database (bukan placeholder) dengan keadaan loading, error + **Coba lagi**, dan menu kosong.
+- Kartu menu menampilkan thumbnail (foto `image_url` bila ada; fallback inisial berwarna per kategori), nama, deskripsi, harga, serta badge **Habis** untuk item `is_available = false`.
+- Item Habis tampil redup dan memiliki tombol **Habis** nonaktif (`aria-label="<nama> habis, tidak dapat ditambahkan"`), sehingga tidak bisa ditambahkan.
+- Navbar dua tab **Menu** / **Pesanan** dan sticky status tetap tampil dari layout pelanggan; halaman Pesanan masih placeholder.
+
+**Bukti verifikasi:**
+- Unit test `npm run test:unit`: **71 PASS / 0 FAIL**; `npm run lint` bersih; `npm run build` sukses.
+- Uji browser ponsel 390×844 dengan antrean aktif: **8** menu tampil dari seed, urut kategori **PASTRY → DESSERT → MINUMAN**, harga terformat (`Rp45.000`, `Rp28.000`, dst.).
+- **Almond Croissant** (`data-available="false"`) menampilkan badge **Habis** dan tombol **Habis** `disabled`; 7 item lain `data-available="true"` tanpa tombol Habis.
+- Navbar dua tab tampil, tab **Menu** aktif; sticky status (`KONFIRMASI`) tampil di atas navbar.
+- Tidak ada overflow horizontal (`scrollWidth = clientWidth = 390`).
+- Baris uji sudah dibersihkan.
+
+**Cara uji manual:**
+1. Daftar antrean di `/r/salted`, lalu masuk ke `/r/salted/menu` di ponsel.
+2. Pastikan 8 menu dari seed tampil terkelompok Pastry, Dessert, Minuman dengan harga rupiah.
+3. Cari **Almond Croissant** → tampil penanda **Habis** dan tombolnya nonaktif.
+4. Pastikan navbar **Menu | Pesanan** dan sticky status tetap terlihat; tab **Menu** aktif.
+5. Refresh halaman → menu tetap dimuat dari database.
+
 ## 2026-12-17 — US-15 · Task 2: aksi server seat_customer, timer berhenti, pindah ke Sedang Makan (selesai)
 
 **File:** `scripts/test-status-transitions.mjs`, `docs/PROGRESS.md`

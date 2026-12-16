@@ -59,7 +59,8 @@ Progres: **10 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02,
 - [x] **US-15** — Staf menandai pelanggan sudah duduk (2 jam)
   - [x] Task 1: tombol "Sudah duduk" hanya untuk pelanggan berstatus DIPANGGIL — `SeatButton` + `canSeatCustomer`/`seatCustomer`, pindah ke tabel Sedang Makan tanpa refresh
   - [x] Task 2: aksi server DIPANGGIL → SEDANG_MAKAN lewat `seat_customer`, hentikan hitung mundur, catat `seated_at`, pindah baris ke tabel Sedang Makan — `test:transitions` PASS 29; uji browser 2 perangkat: baris pindah 869 ms, sticky berubah "Sedang Makan" 870 ms, timer hilang tanpa reload
-- [ ] **US-08**
+- [ ] **US-08** — Melihat menu dan menambahkan item ke keranjang (4 jam)
+  - [x] Task 1: halaman Menu dari data seed dengan navbar dua tab (Menu dan Pesanan), termasuk penanda item Habis (tidak dapat ditambahkan) — `menu.js` + `MenuPage` (8 item, Almond Croissant Habis nonaktif, tanpa overflow di 390 px)
 - [ ] **US-05**
 - [ ] **US-06**
 - [ ] **US-07**
