@@ -2,6 +2,33 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-06 · Task 3: layar hasil "Antrean dibatalkan" dan "Dibatalkan otomatis" (selesai)
+
+**File:** `src/lib/arrival.js`, `src/hooks/useQueueStatus.js`, `src/pages/customer/QueueStatusPage.jsx`, `tests/arrival.test.mjs`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Tambah `getQueueEndedScreen(status)` di `arrival.js`: `DIBATALKAN` → judul **Antrean dibatalkan** + alasan pelanggan membatalkan; `DIBATALKAN_OTOMATIS` → judul **Dibatalkan otomatis** + alasan waktu konfirmasi habis; status akhir lain/`null` → `null`.
+- `useQueueStatus` menyimpan `endedStatus` saat status terminal terdeteksi (tanpa mengubah perilaku `onEnded`, pembersihan storage, atau real-time).
+- `QueueStatusPage` memakai `EndedState` dinamis: layar khusus untuk dua status batal dengan tombol **Daftar Ulang** ke `/r/salted`; status akhir lain tetap memakai layar generik **Antrean sudah berakhir** / **Daftar antrean baru**. Dialog batal hanya dirender saat status halaman masih `ready`.
+- Tes unit `getQueueEndedScreen` (merah dulu sebelum helper dibuat, lalu hijau).
+
+**Bukti verifikasi:**
+- `npm run lint` bersih; `npm run test:unit` **91 PASS / 0 FAIL**; `npm run build` sukses.
+- Uji browser ponsel 390×844 — batal manual dari detail:
+  - Layar **Antrean dibatalkan** + alasan **"Kamu membatalkan antrean ini. Nomor antrean tidak berlaku lagi."**, tombol **Daftar Ulang** (`href="/r/salted"`), tanpa tombol batal.
+  - DB `DIBATALKAN` / `dibatalkan_pelanggan`; storage kosong; dock sticky dan navbar tidak ada; scroll pulih; tanpa overflow (`390 = 390`) atau exception.
+  - Klik **Daftar Ulang** → landing `/r/salted`, storage tetap kosong, sticky tidak muncul, tanpa overflow.
+- Uji browser ponsel 390×844 — batal otomatis (`confirm_minutes=1`, tunggu tenggat, `job_cancel_expired` → `1`):
+  - Pop-up konfirmasi tertutup; layar **Dibatalkan otomatis** + alasan **"Waktu konfirmasi habis sebelum kamu mengonfirmasi kedatangan, jadi antrean dibatalkan otomatis."**, tombol **Daftar Ulang** (`href="/r/salted"`), toast **"Waktu konfirmasi habis. Antrean dibatalkan otomatis."**.
+  - DB `DIBATALKAN_OTOMATIS` / `konfirmasi_lewat`; storage kosong; dock sticky dan navbar tidak ada; body scroll pulih; tanpa overflow/exception.
+- `confirm_minutes` dikembalikan ke `5`; baris uji dibersihkan.
+
+**Cara uji manual:**
+1. Buat antrean `MENUNGGU`/`KONFIRMASI`, buka `/r/salted/status`, tekan **Batalkan Antrean** → **Ya, batalkan**.
+2. Pastikan muncul layar **Antrean dibatalkan** beserta alasannya dan tombol **Daftar Ulang**.
+3. Tekan **Daftar Ulang** → kembali ke `/r/salted`; kartu sticky antrean tidak muncul lagi dan storage browser kosong.
+4. Untuk batal otomatis: buat antrean `KONFIRMASI`, biarkan pop-up terbuka sampai waktu konfirmasi habis (atau percepat `confirm_minutes` + panggil `job_cancel_expired()` di SQL editor) → layar berubah menjadi **Dibatalkan otomatis** dengan alasan waktu konfirmasi habis, pop-up tertutup, dan **Daftar Ulang** tersedia.
+
 ## 2026-12-17 — US-06 · Task 2: aksi batal ke `cancel_queue` + tombol batal hilang setelah `TERKONFIRMASI` (selesai)
 
 **File:** `src/lib/queueStatus.js`, `src/pages/customer/QueueStatusPage.jsx`, `tests/queueStatus.test.mjs`, `docs/PROGRESS.md`

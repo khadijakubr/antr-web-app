@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   getQueueEndedNotice,
+  getQueueEndedScreen,
   shouldShowArrivalPopup,
 } from '../src/lib/arrival.js'
 
@@ -39,4 +40,18 @@ test('getQueueEndedNotice menjelaskan alasan antrean berakhir', () => {
   assert.equal(getQueueEndedNotice('SELESAI'), '')
   assert.equal(getQueueEndedNotice('DILEWATI'), '')
   assert.equal(getQueueEndedNotice(null), '')
+})
+
+test('getQueueEndedScreen membedakan batal manual dan batal otomatis', () => {
+  const manual = getQueueEndedScreen('DIBATALKAN')
+  assert.equal(manual.title, 'Antrean dibatalkan')
+  assert.match(manual.description, /membatalkan/i)
+
+  const auto = getQueueEndedScreen('DIBATALKAN_OTOMATIS')
+  assert.equal(auto.title, 'Dibatalkan otomatis')
+  assert.match(auto.description, /waktu konfirmasi/i)
+
+  for (const status of ['SELESAI', 'DILEWATI', 'MENUNGGU', null]) {
+    assert.equal(getQueueEndedScreen(status), null, String(status))
+  }
 })

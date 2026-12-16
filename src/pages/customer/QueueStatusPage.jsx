@@ -8,6 +8,7 @@ import {
   fetchQueueGuest,
   readQueueEntryId,
 } from '../../lib/queue.js'
+import { getQueueEndedScreen } from '../../lib/arrival.js'
 import {
   canCustomerCancelQueue,
   getQueueStatusMeta,
@@ -178,21 +179,23 @@ function EmptyState() {
   )
 }
 
-function EndedState() {
+function EndedState({ endedStatus }) {
+  const screen = getQueueEndedScreen(endedStatus)
   return (
     <section className="mt-8 rounded-[22px] border border-slate-200/70 bg-white p-6 text-center shadow-[0_8px_30px_rgba(27,37,89,0.05)]">
       <p className="text-lg font-bold text-brand-navy">
-        Antrean sudah berakhir
+        {screen?.title ?? 'Antrean sudah berakhir'}
       </p>
       <p className="mt-2 text-sm leading-relaxed text-brand-muted">
-        Terima kasih sudah menunggu di Salted. Kamu bisa daftar lagi kapan saja.
+        {screen?.description ??
+          'Terima kasih sudah menunggu di Salted. Kamu bisa daftar lagi kapan saja.'}
       </p>
       <div className="mt-5 flex flex-col gap-2">
         <Link
           to="/r/salted"
           className="inline-flex h-11 items-center justify-center rounded-xl bg-brand-navy px-5 text-sm font-semibold text-white"
         >
-          Daftar antrean baru
+          {screen ? 'Daftar Ulang' : 'Daftar antrean baru'}
         </Link>
         <Link
           to="/r/salted/menu"
@@ -217,7 +220,8 @@ function LoadingState() {
 
 function QueueStatusPage() {
   const [entryId] = useState(() => readQueueEntryId())
-  const { info, status, errorMessage, retry, refresh } = useQueueStatus(entryId)
+  const { info, status, endedStatus, errorMessage, retry, refresh } =
+    useQueueStatus(entryId)
   const [showCancelDialog, setShowCancelDialog] = useState(false)
   const [guest, setGuest] = useState({
     status: entryId ? 'loading' : 'idle',
@@ -266,7 +270,7 @@ function QueueStatusPage() {
 
         <div className="px-5 pt-8 pb-10">
           {status === 'idle' && <EmptyState />}
-          {status === 'ended' && <EndedState />}
+          {status === 'ended' && <EndedState endedStatus={endedStatus} />}
           {status === 'loading' && <LoadingState />}
 
           {status === 'error' && (
@@ -406,7 +410,7 @@ function QueueStatusPage() {
         </div>
       </div>
 
-      {showCancelDialog && info && (
+      {showCancelDialog && status === 'ready' && info && (
         <CancelQueueDialog
           displayNumber={info.displayNumber}
           onClose={() => setShowCancelDialog(false)}

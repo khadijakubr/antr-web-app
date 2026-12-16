@@ -12,6 +12,7 @@ import { supabase } from '../lib/supabase.js'
 export function useQueueStatus(entryId, onEnded) {
   const [info, setInfo] = useState(null)
   const [status, setStatus] = useState(entryId ? 'loading' : 'idle')
+  const [endedStatus, setEndedStatus] = useState(null)
   const [errorMessage, setErrorMessage] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
   const onEndedRef = useRef(onEnded)
@@ -39,12 +40,14 @@ export function useQueueStatus(entryId, onEnded) {
 
         if (isTerminalQueueStatus(data.status)) {
           clearQueueEntryId()
+          setEndedStatus(data.status)
           setStatus('ended')
           onEndedRef.current?.(data.status)
           return
         }
 
         setErrorMessage('')
+        setEndedStatus(null)
         setInfo(data)
         setStatus('ready')
       } catch (error) {
@@ -83,6 +86,7 @@ export function useQueueStatus(entryId, onEnded) {
   return {
     info,
     status: entryId ? status : 'idle',
+    endedStatus,
     errorMessage,
     retry,
     refresh,

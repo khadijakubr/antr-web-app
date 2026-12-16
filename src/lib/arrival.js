@@ -12,3 +12,22 @@ export function getQueueEndedNotice(status) {
   if (status === 'DIBATALKAN') return 'Antrean berhasil dibatalkan.'
   return ''
 }
+
+// Konten layar hasil untuk pembatalan manual dan otomatis.
+export function getQueueEndedScreen(status) {
+  if (status === 'DIBATALKAN') {
+    return {
+      title: 'Antrean dibatalkan',
+      description:
+        'Kamu membatalkan antrean ini. Nomor antrean tidak berlaku lagi.',
+    }
+  }
+  if (status === 'DIBATALKAN_OTOMATIS') {
+    return {
+      title: 'Dibatalkan otomatis',
+      description:
+        'Waktu konfirmasi habis sebelum kamu mengonfirmasi kedatangan, jadi antrean dibatalkan otomatis.',
+    }
+  }
+  return null
+}
