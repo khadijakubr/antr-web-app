@@ -2,6 +2,27 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-16 — US-02 · Task 2: empat varian warna status (selesai)
+
+**File:** `src/lib/queueStatus.js` (baru), `tests/queueStatus.test.mjs` (baru), `src/components/customer/QueueStatusCard.jsx`, `src/pages/customer/MenuPage.jsx`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Peta status terpusat `getQueueStatusMeta(status)`: Menunggu `#78909C`, Konfirmasi `#F5A623`, Terkonfirmasi `#4A90D9`, Meja siap (`DIPANGGIL`) `#43A047`, plus status lain sesuai palet AGENTS.md.
+- Kartu mengambang memakai aksen warna status: garis kiri 4px, pill label dengan latar lembut + titik warna. Label `DIPANGGIL` ditampilkan **"Meja siap"**.
+- `MenuPage` memakai peta yang sama agar warna/label konsisten; duplikasi `STATUS_META` dihapus.
+- Status tak dikenal memakai fallback aman (label status asli, abu `#78909C`).
+
+**Bukti verifikasi:**
+- `npm run lint` — bersih.
+- `npm run test:unit` — 30 PASS / 0 FAIL (3 uji baru peta status).
+- `npm run build` — sukses.
+
+**Cara uji:**
+1. Daftar dari `/r/salted`, masuk `/r/salted/menu` → kartu mengambang beraksen abu kebiruan bertuliskan **Menunggu**.
+2. Di Supabase SQL Editor: `update public.queue_entries set status = 'KONFIRMASI' where id = '<id>';` lalu refresh → kartu jadi aksen oranye, label **Konfirmasi**.
+3. Lanjutkan transisi (lewat RPC/hitungan tenggat atau reset) → **Terkonfirmasi** biru `#4A90D9`, **Meja siap** hijau `#43A047`.
+4. Transisi `TERKONFIRMASI`/`DIPANGGIL` tidak bisa dari SQL Editor sembarang; uji lewat alur staf/aksi RPC. Warna kartu mengambang dan kartu besar di `/r/salted/menu` harus selalu sama karena sumber peta sama.
+
 ## 2026-12-16 — US-02 · Task 1: layout global, kartu mengambang & navbar (selesai)
 
 **File:** `src/pages/customer/CustomerLayout.jsx` (baru), `src/components/customer/QueueStatusCard.jsx` (baru), `src/components/customer/CustomerBottomNav.jsx` (baru), `src/pages/customer/OrdersPage.jsx` (baru), `src/App.jsx`, `docs/PROGRESS.md`

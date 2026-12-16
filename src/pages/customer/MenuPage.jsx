@@ -2,20 +2,9 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import CustomerHeader from '../../components/CustomerHeader.jsx'
 import { fetchQueueInfo, readQueueEntryId } from '../../lib/queue.js'
+import { getQueueStatusMeta } from '../../lib/queueStatus.js'
 import { supabase } from '../../lib/supabase.js'
 import { formatEstimateMinutes } from '../../lib/summary.js'
-
-const STATUS_META = {
-  MENUNGGU: { label: 'Menunggu', color: '#78909C' },
-  KONFIRMASI: { label: 'Konfirmasi', color: '#F5A623' },
-  TERKONFIRMASI: { label: 'Terkonfirmasi', color: '#4A90D9' },
-  DIPANGGIL: { label: 'Dipanggil', color: '#43A047' },
-  SEDANG_MAKAN: { label: 'Sedang Makan', color: '#26A69A' },
-  SELESAI: { label: 'Selesai', color: '#455A64' },
-  DIBATALKAN: { label: 'Dibatalkan', color: '#E53935' },
-  DIBATALKAN_OTOMATIS: { label: 'Dibatalkan Otomatis', color: '#E53935' },
-  DILEWATI: { label: 'Dilewati', color: '#9E9E9E' },
-}
 
 function BookIcon() {
   return (
@@ -37,10 +26,7 @@ function BookIcon() {
 }
 
 function QueueCard({ info }) {
-  const meta = STATUS_META[info.status] ?? {
-    label: info.status,
-    color: '#78909C',
-  }
+  const meta = getQueueStatusMeta(info.status)
 
   return (
     <section

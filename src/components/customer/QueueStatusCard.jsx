@@ -1,15 +1,8 @@
 import { useEffect, useState } from 'react'
 import { fetchQueueInfo } from '../../lib/queue.js'
+import { getQueueStatusMeta } from '../../lib/queueStatus.js'
 import { supabase } from '../../lib/supabase.js'
 import { formatEstimateMinutes } from '../../lib/summary.js'
-
-const STATUS_LABEL = {
-  MENUNGGU: 'Menunggu',
-  KONFIRMASI: 'Konfirmasi',
-  TERKONFIRMASI: 'Terkonfirmasi',
-  DIPANGGIL: 'Meja siap',
-  SEDANG_MAKAN: 'Sedang Makan',
-}
 
 // Kartu mengambang di atas navbar. Tampil hanya bila ada antrean tersimpan.
 function QueueStatusCard({ entryId }) {
@@ -72,31 +65,38 @@ function QueueStatusCard({ entryId }) {
     )
   }
 
+  const meta = getQueueStatusMeta(info.status)
+
   return (
     <section
       aria-label="Status antrean"
+      data-status={info.status}
       className="rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-[0_12px_32px_rgba(27,37,89,0.14)]"
+      style={{ borderLeft: `4px solid ${meta.color}` }}
     >
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold tracking-[0.14em] text-brand-muted uppercase">
-            Status antrean
-          </p>
-          <p className="mt-0.5 truncate text-base font-bold text-brand-navy">
-            {STATUS_LABEL[info.status] ?? info.status}
-          </p>
-        </div>
-        <div className="text-right">
-          <p className="text-xl font-extrabold tracking-tight text-brand-navy">
-            #{info.displayNumber}
-          </p>
-          <p className="text-xs font-medium text-brand-muted">
+          <span
+            className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-[0.1em] uppercase"
+            style={{ backgroundColor: `${meta.color}1F`, color: meta.color }}
+          >
+            <span
+              aria-hidden="true"
+              className="h-1.5 w-1.5 rounded-full"
+              style={{ backgroundColor: meta.color }}
+            />
+            {meta.label}
+          </span>
+          <p className="mt-1.5 truncate text-xs font-medium text-brand-muted">
             {info.groupsInFront === 0
               ? 'Urutan terdepan'
               : `${info.groupsInFront} antrean di depan`}{' '}
             · {formatEstimateMinutes(info.estimateMinutes)}
           </p>
         </div>
+        <p className="shrink-0 text-2xl font-extrabold tracking-tight text-brand-navy">
+          #{info.displayNumber}
+        </p>
       </div>
     </section>
   )

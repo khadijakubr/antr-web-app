@@ -39,7 +39,7 @@ Progres: **5 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01).
   - [x] Task 4: submit `join_queue`, simpan id di browser, redirect halaman Menu placeholder, refresh tetap ingat antrean — `/r/salted/menu` + `queue.js` (uji langsung Supabase OK)
 - [ ] **US-02** — Sticky status antrean mengambang + real-time (6 jam)
   - [x] Task 1: layout global pelanggan + kartu mengambang di atas navbar (tab Menu & Pesanan, Pesanan placeholder) tampil setelah daftar
-  - [ ] Task 2: empat varian warna (Menunggu, Konfirmasi, Terkonfirmasi, Meja siap/DIPANGGIL)
+  - [x] Task 2: empat varian warna (Menunggu, Konfirmasi, Terkonfirmasi, Meja siap/DIPANGGIL) — `queueStatus.js` + kartu & Menu
   - [ ] Task 3: keterangan posisi & estimasi atau hitung mundur dari timestamp tenggat server (komponen `Countdown` reusable)
   - [ ] Task 4: langganan real-time perubahan antrean + kartu hilang saat status akhir (SELESAI/DIBATALKAN/DIBATALKAN_OTOMATIS/DILEWATI)
   - [ ] Task 5: lembar detail saat diketuk + tempat tombol "Batalkan antrean" (belum berfungsi)
