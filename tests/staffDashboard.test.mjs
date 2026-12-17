@@ -7,10 +7,12 @@ import {
   SKIP_WAITING_REASON,
   callCustomer,
   canCallCustomer,
+  canFinishCustomer,
   canSeatCustomer,
   canSkipCustomer,
   fetchStaffDashboard,
   fetchStaffOverview,
+  finishCustomer,
   getJakartaDateString,
   normalizeStaffEntry,
   normalizeStaffOverview,
@@ -496,6 +498,74 @@ test('seatCustomer menolak input kosong dan meneruskan pesan error server', asyn
         'entry-1',
       ),
     /hanya dari status DIPANGGIL/,
+  )
+})
+
+test('Selesai makan hanya aktif untuk status SEDANG_MAKAN', () => {
+  assert.equal(canFinishCustomer('SEDANG_MAKAN'), true)
+  for (const status of [
+    'MENUNGGU',
+    'KONFIRMASI',
+    'TERKONFIRMASI',
+    'DIPANGGIL',
+    'SELESAI',
+    'DIBATALKAN',
+  ]) {
+    assert.equal(canFinishCustomer(status), false, `status ${status} seharusnya nonaktif`)
+  }
+})
+
+test('finishCustomer memanggil RPC finish_customer dan mengembalikan baris yang diperbarui', async () => {
+  const rpcCalls = []
+  const client = {
+    async rpc(name, params) {
+      rpcCalls.push({ name, params })
+      return {
+        data: {
+          id: 'entry-1',
+          queue_number: 4,
+          name: 'Raka',
+          party_size: 3,
+          status: 'SELESAI',
+          created_at: '2026-12-17T04:00:00.000Z',
+          seated_at: '2026-12-17T04:20:00.000Z',
+          finished_at: '2026-12-17T05:05:00.000Z',
+        },
+        error: null,
+      }
+    },
+  }
+
+  const entry = await finishCustomer(client, 'entry-1')
+
+  assert.deepEqual(rpcCalls, [
+    { name: 'finish_customer', params: { p_queue_entry_id: 'entry-1' } },
+  ])
+  assert.equal(entry.id, 'entry-1')
+  assert.equal(entry.displayNumber, 'A-104')
+  assert.equal(entry.status, 'SELESAI')
+})
+
+test('finishCustomer menolak input kosong dan meneruskan pesan error server', async () => {
+  await assert.rejects(() => finishCustomer(null, 'entry-1'), /Supabase belum dikonfigurasi/)
+  await assert.rejects(() => finishCustomer({}, ''), /ID antrean tidak ditemukan/)
+
+  await assert.rejects(
+    () =>
+      finishCustomer(
+        {
+          async rpc() {
+            return {
+              data: null,
+              error: {
+                message: 'Bisa selesai hanya dari status SEDANG_MAKAN, bukan DIPANGGIL',
+              },
+            }
+          },
+        },
+        'entry-1',
+      ),
+    /hanya dari status SEDANG_MAKAN/,
   )
 })
 

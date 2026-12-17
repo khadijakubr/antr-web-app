@@ -2,6 +2,30 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-17 · Task 1: tombol Selesai makan di tabel Sedang Makan (selesai)
+
+**File:** `src/lib/staffDashboard.js`, `src/components/staff/StaffQueueTables.jsx`, `src/pages/staff/StaffQueuePage.jsx`, `tests/staffDashboard.test.mjs`, `tests/staffFinishButton.test.mjs` (baru), `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Tambah `canFinishCustomer(status)` (hanya `SEDANG_MAKAN`) dan `finishCustomer(client, entryId)` yang memanggil RPC `finish_customer` lalu menormalkan baris hasil.
+- Tabel **Sedang Makan** kini punya tombol **Selesai makan** di kolom Aksi (`FinishButton`); saat diproses label menjadi **Menyelesaikan…** dan tombol nonaktif. Tabel Antrean tidak menampilkan tombol ini.
+- `StaffQueuePage` menyimpan `finishingId`, memanggil `finishCustomer`, lalu memuat ulang dashboard; galat server ditampilkan lewat alert yang sudah ada.
+
+**Bukti verifikasi:**
+- `npm run lint` bersih; `npm run test:unit` **142 PASS / 0 FAIL**; `npm run build` sukses.
+- E2E 1024×768:
+  - Tamu uji `A-198` (`Uji US-17 Selesai`) tampil di tabel **Sedang Makan** dengan tombol **Selesai makan** aktif; `1 tamu`; tanpa overflow (`1024 = 1024`).
+  - Klik **Selesai makan** → baris hilang tanpa refresh dalam **681 ms**, header berubah `0 tamu` + **Belum ada tamu yang sedang makan.**, tanpa alert/exception.
+  - DB: `status=SELESAI`, `end_reason=selesai`, `seated_at=2026-12-17T06:15:27.951718+00:00`, `finished_at=2026-12-17T06:15:30.029516+00:00` (durasi ±2 dtk).
+  - Panggil ulang `finish_customer` ditolak server: `"Bisa selesai hanya dari status SEDANG_MAKAN, bukan SELESAI"`.
+  - Data uji dihapus.
+
+**Cara uji manual:**
+1. Buat tamu berstatus **Sedang Makan** (daftar → konfirmasi → panggil → **Sudah duduk**).
+2. Buka `/staff`; baris tamu muncul di tabel **Sedang Makan** dengan tombol **Selesai makan**.
+3. Klik **Selesai makan**; baris langsung hilang dan jumlah tamu berkurang tanpa refresh.
+4. Cek database `queue_entries`: `status = SELESAI`, `finished_at` terisi, `end_reason = selesai`.
+
 ## 2026-12-17 — US-10 · Task 2: isi pesanan di panel dan jumlah item di tabel (selesai)
 
 **File:** `src/components/staff/StaffDetailPanel.jsx`, `src/components/staff/StaffOrderCell.jsx`, `src/lib/staffDashboard.js`, `tests/staffDetailPanel.test.mjs`, `tests/staffOrderCell.test.mjs`, `tests/staffDashboard.test.mjs`, `docs/PROGRESS.md`

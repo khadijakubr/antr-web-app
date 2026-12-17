@@ -5,9 +5,11 @@ import StaffOrderCell from './StaffOrderCell.jsx'
 import { formatWibTime } from '../../lib/format.js'
 import {
   CALL_DISABLED_REASON,
+  FINISH_DISABLED_REASON,
   SEAT_DISABLED_REASON,
   SKIP_WAITING_REASON,
   canCallCustomer,
+  canFinishCustomer,
   canSeatCustomer,
   canSkipCustomer,
   shouldShowArriveCountdown,
@@ -77,6 +79,30 @@ function SeatButton({ entry, onSeat, seatingId, busy }) {
       className={`inline-flex h-8 cursor-pointer items-center justify-center rounded-lg bg-[#26A69A] px-2.5 text-xs font-semibold whitespace-nowrap text-white shadow-sm transition hover:bg-[#26A69A]/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#26A69A] disabled:cursor-not-allowed disabled:opacity-70`}
     >
       {pending ? 'Menyimpan…' : 'Sudah duduk'}
+    </button>
+  )
+}
+
+function FinishButton({ entry, onFinish, finishingId, busy }) {
+  const canFinish = canFinishCustomer(entry.status)
+  const pending = finishingId === entry.id
+  const disabled = !canFinish || busy
+
+  return (
+    <button
+      type="button"
+      data-finish-entry={entry.id}
+      onClick={() => onFinish?.(entry)}
+      disabled={disabled}
+      title={canFinish ? 'Tandai tamu selesai makan' : FINISH_DISABLED_REASON}
+      aria-label={
+        canFinish
+          ? `Tandai ${entry.name} selesai makan`
+          : `Selesai makan ${entry.name} nonaktif. ${FINISH_DISABLED_REASON}`
+      }
+      className="inline-flex h-8 cursor-pointer items-center justify-center rounded-lg bg-brand-navy px-2.5 text-xs font-semibold whitespace-nowrap text-white shadow-sm transition hover:bg-brand-navy/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy disabled:cursor-not-allowed disabled:opacity-70"
+    >
+      {pending ? 'Menyelesaikan…' : 'Selesai makan'}
     </button>
   )
 }
@@ -178,12 +204,14 @@ function StaffQueueTables({
   callingId = '',
   onSeat,
   seatingId = '',
+  onFinish,
+  finishingId = '',
   onSkip,
   skippingId = '',
   selectedEntryId = '',
   onSelectEntry,
 }) {
-  const busy = Boolean(callingId || seatingId || skippingId)
+  const busy = Boolean(callingId || seatingId || finishingId || skippingId)
   const loading = status === 'loading'
   const queueCount = loading ? '—' : queueEntries.length
   const diningCount = loading ? '—' : diningEntries.length
@@ -399,11 +427,13 @@ function StaffQueueTables({
                     <td className="px-2 py-3.5 align-top">
                       <StaffOrderCell order={entry.order} />
                     </td>
-                    <td
-                      className="px-2 py-3.5 pr-4 text-brand-muted"
-                      title="Aksi akan tersedia pada story berikutnya"
-                    >
-                      —
+                    <td className="px-2 py-3.5 pr-4">
+                      <FinishButton
+                        entry={entry}
+                        onFinish={onFinish}
+                        finishingId={finishingId}
+                        busy={busy}
+                      />
                     </td>
                   </tr>
                 ))}

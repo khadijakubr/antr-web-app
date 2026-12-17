@@ -13,6 +13,7 @@ const DASHBOARD_STATUSES = [...ACTIVE_QUEUE_STATUSES, 'SEDANG_MAKAN']
 export const CALL_DISABLED_REASON = 'Menunggu konfirmasi kedatangan'
 export const SEAT_DISABLED_REASON = 'Hanya untuk tamu yang sudah dipanggil'
 export const SKIP_WAITING_REASON = 'Aktif setelah hitung mundur selesai'
+export const FINISH_DISABLED_REASON = 'Hanya untuk tamu yang sedang makan'
 
 // Panggil hanya boleh untuk tamu yang sudah konfirmasi kedatangan.
 export function canCallCustomer(status) {
@@ -22,6 +23,11 @@ export function canCallCustomer(status) {
 // Tandai sudah duduk hanya untuk tamu yang sedang dipanggil.
 export function canSeatCustomer(status) {
   return status === 'DIPANGGIL'
+}
+
+// Selesai makan hanya untuk tamu berstatus SEDANG_MAKAN.
+export function canFinishCustomer(status) {
+  return status === 'SEDANG_MAKAN'
 }
 
 // Lewati hanya boleh untuk DIPANGGIL setelah arrive_deadline_at lewat.
@@ -199,6 +205,23 @@ export async function seatCustomer(client, entryId) {
   })
   if (error) {
     throw new Error(error.message || 'Gagal menandai tamu sudah duduk')
+  }
+  if (!data) throw new Error('Server tidak mengembalikan data antrean')
+  return normalizeStaffEntry(data)
+}
+
+// Tandai tamu selesai makan; server mengubah status ke SELESAI dan mengisi finished_at.
+export async function finishCustomer(client, entryId) {
+  if (!client) {
+    throw new Error('Supabase belum dikonfigurasi. Isi .env lalu jalankan ulang aplikasi.')
+  }
+  if (!entryId) throw new Error('ID antrean tidak ditemukan')
+
+  const { data, error } = await client.rpc('finish_customer', {
+    p_queue_entry_id: entryId,
+  })
+  if (error) {
+    throw new Error(error.message || 'Gagal menandai selesai makan')
   }
   if (!data) throw new Error('Server tidak mengembalikan data antrean')
   return normalizeStaffEntry(data)

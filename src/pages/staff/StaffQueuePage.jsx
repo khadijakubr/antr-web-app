@@ -6,8 +6,10 @@ import StaffSummaryChips from '../../components/staff/StaffSummaryChips.jsx'
 import {
   callCustomer,
   canCallCustomer,
+  canFinishCustomer,
   canSeatCustomer,
   fetchStaffDashboard,
+  finishCustomer,
   seatCustomer,
   skipCustomer,
   subscribeToStaffQueue,
@@ -34,6 +36,7 @@ function StaffQueuePage() {
   const [reloadKey, setReloadKey] = useState(0)
   const [callingId, setCallingId] = useState('')
   const [seatingId, setSeatingId] = useState('')
+  const [finishingId, setFinishingId] = useState('')
   const [skipTarget, setSkipTarget] = useState(null)
   const [skippingId, setSkippingId] = useState('')
   const loadedRef = useRef(false)
@@ -103,6 +106,21 @@ function StaffQueuePage() {
     }
   }
 
+  async function handleFinish(entry) {
+    if (finishingId || callingId || seatingId || !canFinishCustomer(entry.status)) return
+
+    setFinishingId(entry.id)
+    setErrorMessage('')
+    try {
+      await finishCustomer(supabase, entry.id)
+      setReloadKey((value) => value + 1)
+    } catch (error) {
+      setErrorMessage(error.message || 'Gagal menandai selesai makan')
+    } finally {
+      setFinishingId('')
+    }
+  }
+
   async function handleSkipConfirm() {
     if (!skipTarget || skippingId) return
     const targetId = skipTarget.id
@@ -159,6 +177,8 @@ function StaffQueuePage() {
           callingId={callingId}
           onSeat={handleSeat}
           seatingId={seatingId}
+          onFinish={handleFinish}
+          finishingId={finishingId}
           onSkip={setSkipTarget}
           skippingId={skippingId}
           selectedEntryId={selectedEntry?.id ?? ''}
