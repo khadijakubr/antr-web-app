@@ -14,6 +14,7 @@ import {
   getJakartaDateString,
   normalizeStaffEntry,
   normalizeStaffOverview,
+  orderItemCount,
   seatCustomer,
   shouldShowArriveCountdown,
   skipCustomer,
@@ -165,6 +166,21 @@ test('normalizeStaffEntry memetakan pesanan beserta item dan catatannya', () => 
       },
     ],
   })
+})
+
+test('orderItemCount menjumlahkan qty seluruh item pesanan', () => {
+  assert.equal(
+    orderItemCount({
+      items: [
+        { qty: 3, name: 'Butter Croissant' },
+        { qty: 1, name: 'Iced Americano' },
+      ],
+    }),
+    4,
+  )
+  assert.equal(orderItemCount({ items: [] }), 0)
+  assert.equal(orderItemCount({ items: [{ qty: '2' }, { qty: 0 }, { qty: -1 }] }), 2)
+  assert.equal(orderItemCount(null), 0)
 })
 
 test('normalizeStaffEntry membawa waktu panggil dan tenggat kedatangan', () => {

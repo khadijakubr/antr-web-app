@@ -4,7 +4,7 @@ Diperbarui: 17 Desember 2026
 
 Legenda: `[x]` selesai · `[ ]` belum
 
-Progres: **16 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02, US-05, US-06, US-07, US-08, US-09, US-12, US-13, US-14, US-15, US-16).
+Progres: **17 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02, US-05, US-06, US-07, US-08, US-09, US-10, US-12, US-13, US-14, US-15, US-16).
 
 ## Status story
 
@@ -89,9 +89,9 @@ Progres: **16 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02,
   - [x] Task 4: kirim pesanan: simpan ke tabel orders dan order_items, validasi di server bahwa item tidak berstatus Habis; tampil di dashboard — tombol **Kirim pesanan** memanggil RPC `replace_order_items` (qty + catatan item, harga/total dihitung server); item Habis ditolak server → alert `Menu Kouign-Amann sedang habis`, keranjang tetap, DB pesanan tetap kosong; kirim sukses menyimpan `orders.total=Rp200.000` + 2 `order_items` (`3×` catatan `Tanpa gula`, `1×`) dan kartu pesanan muncul real-time di dashboard staf (1,1 dtk); E2E 390×844 & 1024×768 tanpa overflow/exception
   - [x] Task 5: tombol "Kembali ke Menu" dan tab Pesanan (status Terkirim, keadaan kosong bila belum ada); uji alurnya — `SubmittedOrderCard` read-only (badge **Terkirim**, item, jumlah, catatan, harga baris, total, **Bayar di kasir**, tombol **Kembali ke Menu** → `/r/salted/menu`) dari server via `fetchSubmittedOrder`; E2E 390×844: keadaan kosong (**Belum ada pesanan** + **Lihat menu**) → kirim → kartu Terkirim 379 ms → reload tetap Terkirim → klik **Kembali ke Menu** tiba di halaman Menu; tanpa overflow/exception; 125 unit test PASS
   - [x] Penyesuaian UI C5 Keranjang: judul **Keranjang** + `N Item dipilih`, kartu **Rincian Menu** dengan **Ubah**/**Selesai** (stepper `−`/`+` + **Hapus** di mode Ubah), ikon kategori, harga `Rp xx.xxx`, total + pajak resto 10% + **Bayar di kasir**, kotak info dengan peringatan wajib, **Kirim Pesanan** + **Tambah Menu Lain**; E2E 390×844 verifikasi tampilan & alur, 127 unit test PASS
-- [ ] **US-10** — Panel kanan: detail pelanggan dan isi pesanan (2 jam)
+- [x] **US-10** — Panel kanan: detail pelanggan dan isi pesanan (2 jam)
   - [x] Task 1: Klik baris di dashboard menampilkan panel kanan berisi detail pelanggan (nama, jumlah orang, nomor ponsel, status). Sediakan keadaan kosong "Pilih pelanggan untuk melihat detail". — `phone` ikut diambil & dinormalisasi; `StaffDetailPanel` menampilkan nomor antrean, nama, jumlah orang, nomor ponsel, status; baris tabel Antrean & Sedang Makan bisa diklik/di-Enter (tombol aksi tidak memilih baris); pilihan via Outlet context + sinkron saat data real-time dimuat ulang; E2E 1280×800: keadaan kosong tepat `Pilih pelanggan untuk melihat detail`, klik baris A-194 → panel `Uji US-10 Satu · 3 orang · 081211112222 · Menunggu`, klik baris A-195 → panel berubah ke `Uji US-10 Dua · 5 orang · 081233334444`; tanpa overflow/exception; 132 unit test PASS
-  - [ ] Task 2: Tampilkan isi pesanan (item, jumlah, catatan), total, dan "Bayar di kasir". Isi kolom Pesanan di tabel dengan jumlah item. Perbarui real-time.
+  - [x] Task 2: Tampilkan isi pesanan (item, jumlah, catatan), total, dan "Bayar di kasir". Isi kolom Pesanan di tabel dengan jumlah item. Perbarui real-time. — `StaffDetailPanel` menampilkan **Isi Pesanan** (`2× Kouign-Amann`, catatan, total, **Bayar di kasir**) atau **Belum ada pesanan**; kolom **Pesanan** tabel kini berisi total porsi (`3 item`) lewat `orderItemCount`, bukan rincian panjang; real-time E2E 1280×800: kirim pesanan `2× + 1×` → sel `3 item` & panel `Rp155.000` dalam 1,46 dtk, ubah jadi `2× Chocolate Soufflé` + catatan `Less ice` → sel `2 item`, panel `Rp130.000`, baris tetap terpilih; tanpa exception; 136 unit test PASS
 - [ ] **US-17**
 - [ ] **US-18**
 - [ ] **US-19**

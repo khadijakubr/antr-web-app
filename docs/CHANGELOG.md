@@ -2,6 +2,31 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-10 · Task 2: isi pesanan di panel dan jumlah item di tabel (selesai)
+
+**File:** `src/components/staff/StaffDetailPanel.jsx`, `src/components/staff/StaffOrderCell.jsx`, `src/lib/staffDashboard.js`, `tests/staffDetailPanel.test.mjs`, `tests/staffOrderCell.test.mjs`, `tests/staffDashboard.test.mjs`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- `StaffDetailPanel` kini punya bagian **Isi Pesanan**: setiap item tampil `qty× Nama` beserta catatan item, lalu **Total** (format `Rp124.000`) dan label **Bayar di kasir**. Bila pelanggan belum memesan, panel menampilkan **Belum ada pesanan**.
+- Badge status di header panel dihapus agar tidak dobel dengan baris **Status**.
+- Kolom **Pesanan** di tabel Antrean dan Sedang Makan (`StaffOrderCell`) kini hanya menampilkan jumlah total porsi (`3 item`, atau `—` bila kosong); rincian item, catatan, dan total pindah ke panel kanan.
+- Helper `orderItemCount(order)` ditambahkan untuk menjumlahkan `qty` item pesanan.
+- Panel dan tabel memakai data real-time yang sudah ada (`subscribeToStaffQueue` pada `queue_entries`, `orders`, `order_items`); `StaffQueuePage` menyinkronkan ulang pelanggan terpilih setiap data dimuat ulang sehingga isi pesanan ikut berubah tanpa refresh.
+
+**Bukti verifikasi:**
+- `npm run lint` bersih; `npm run test:unit` **136 PASS / 0 FAIL**; `npm run build` sukses.
+- E2E 1280×800:
+  - Pilih tamu uji `A-197` (`Uji US-10 Pesanan`): panel `ISI PESANAN Belum ada pesanan`, kolom Pesanan `—`.
+  - Kirim pesanan `2× Kouign-Amann` (catatan `Tanpa gula`) + `1× Chocolate Soufflé`: tanpa reload sel berubah `3 item`, panel menampilkan `2× Kouign-Amann CATATAN Tanpa gula`, `1× Chocolate Soufflé`, `Total Rp155.000`, `Bayar di kasir` dalam 1,46 dtk; baris tetap terpilih.
+  - Ubah pesanan menjadi `2× Chocolate Soufflé` + catatan `Less ice`: tanpa reload sel `2 item`, panel `Rp130.000`, catatan lama hilang, dalam 1,12 dtk; baris tetap terpilih.
+  - Tanpa exception; data uji dihapus.
+
+**Cara uji manual:**
+1. Daftar antrean dari ponsel, buka `/staff` (≥1280 px), pilih baris tamu → panel menampilkan **Belum ada pesanan**.
+2. Dari ponsel, tambah item + catatan lalu **Kirim Pesanan**; tanpa refresh, kolom **Pesanan** berubah jadi `N item` dan panel menampilkan item, jumlah, catatan, total, serta **Bayar di kasir**.
+3. Ubah pesanan dari ponsel (selama status masih awal) lalu kirim ulang; panel dan sel **Pesanan** ikut berubah otomatis.
+4. Pilih tamu lain tanpa pesanan → panel kembali menampilkan **Belum ada pesanan**.
+
 ## 2026-12-17 — US-10 · Task 1: panel kanan detail pelanggan (selesai)
 
 **File:** `src/lib/staffDashboard.js`, `src/components/staff/StaffDetailPanel.jsx`, `src/components/staff/StaffQueueTables.jsx`, `src/pages/staff/StaffDashboardLayout.jsx`, `src/pages/staff/StaffQueuePage.jsx`, `tests/staffDashboard.test.mjs`, `tests/staffDetailPanel.test.mjs` (baru), `tests/staffRowSelection.test.mjs` (baru), `docs/PROGRESS.md`

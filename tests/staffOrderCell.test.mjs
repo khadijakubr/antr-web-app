@@ -17,7 +17,7 @@ after(async () => {
   await vite.close()
 })
 
-test('sel pesanan staf menampilkan item, jumlah, catatan, dan total', () => {
+test('sel pesanan staf menampilkan jumlah total item', () => {
   const html = renderToStaticMarkup(
     React.createElement(StaffOrderCell, {
       order: {
@@ -43,10 +43,23 @@ test('sel pesanan staf menampilkan item, jumlah, catatan, dan total', () => {
     }),
   )
 
-  assert.match(html, /3× Butter Croissant/)
-  assert.match(html, /1× Iced Americano/)
-  assert.match(html, /Tanpa gula/)
-  assert.match(html, /Total Rp124\.000/)
+  assert.match(html, />4 item</)
+  assert.match(html, /data-staff-order-count="4"/)
+  assert.doesNotMatch(html, /Butter Croissant|Iced Americano|Tanpa gula|Total/)
+})
+
+test('sel pesanan staf menampilkan satu item untuk satu porsi', () => {
+  const html = renderToStaticMarkup(
+    React.createElement(StaffOrderCell, {
+      order: {
+        note: '',
+        total: 28000,
+        items: [{ menuItemId: 'menu-2', name: 'Iced Americano', qty: 1, note: '' }],
+      },
+    }),
+  )
+
+  assert.match(html, />1 item</)
 })
 
 test('sel pesanan staf menampilkan tanda strip saat belum ada pesanan', () => {
@@ -56,5 +69,5 @@ test('sel pesanan staf menampilkan tanda strip saat belum ada pesanan', () => {
     }),
   )
   assert.match(html, />—</)
-  assert.doesNotMatch(html, /Total/)
+  assert.doesNotMatch(html, /item|Total/)
 })

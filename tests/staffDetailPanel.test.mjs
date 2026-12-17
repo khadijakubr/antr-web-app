@@ -51,6 +51,54 @@ test('panel detail menampilkan nama, jumlah orang, nomor ponsel, dan status pela
   assert.doesNotMatch(html, /Pilih pelanggan untuk melihat detail/)
 })
 
+test('panel detail menampilkan isi pesanan, catatan, total, dan Bayar di kasir', () => {
+  const html = renderToStaticMarkup(
+    React.createElement(StaffDetailPanel, {
+      entry: {
+        ...ENTRY,
+        order: {
+          note: '',
+          total: 124000,
+          items: [
+            {
+              menuItemId: 'menu-1',
+              name: 'Butter Croissant',
+              qty: 3,
+              note: 'Tanpa gula',
+              priceSnapshot: 32000,
+            },
+            {
+              menuItemId: 'menu-2',
+              name: 'Iced Americano',
+              qty: 1,
+              note: '',
+              priceSnapshot: 28000,
+            },
+          ],
+        },
+      },
+    }),
+  )
+
+  assert.match(html, /3×<\/span> Butter Croissant/)
+  assert.match(html, /1×<\/span> Iced Americano/)
+  assert.match(html, /Tanpa gula/)
+  assert.match(html, /Rp124\.000/)
+  assert.match(html, /Bayar di kasir/)
+  assert.doesNotMatch(html, /Belum ada pesanan/)
+})
+
+test('panel detail menampilkan pesanan kosong bila pelanggan belum memesan', () => {
+  const html = renderToStaticMarkup(
+    React.createElement(StaffDetailPanel, {
+      entry: { ...ENTRY, order: { note: '', total: 0, items: [] } },
+    }),
+  )
+
+  assert.match(html, /Belum ada pesanan/)
+  assert.doesNotMatch(html, /Bayar di kasir/)
+})
+
 test('panel detail berubah mengikuti pelanggan yang dipilih', () => {
   const first = renderToStaticMarkup(
     React.createElement(StaffDetailPanel, { entry: ENTRY }),

@@ -77,6 +77,16 @@ export function normalizeStaffOrder(orderRow) {
   }
 }
 
+// Total porsi seluruh item dalam satu pesanan.
+export function orderItemCount(order) {
+  const items = Array.isArray(order?.items) ? order.items : []
+  return items.reduce((total, item) => {
+    const qty = Number(item?.qty)
+    if (!Number.isFinite(qty) || qty <= 0) return total
+    return total + Math.trunc(qty)
+  }, 0)
+}
+
 // Bentuk satu baris antrean untuk tabel staf.
 export function normalizeStaffEntry(row) {
   return {
