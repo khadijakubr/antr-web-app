@@ -45,9 +45,11 @@ test('daftar keranjang menampilkan nama, jumlah, dan catatan di bawah nama', () 
 
   assert.match(html, /Butter Croissant/)
   assert.match(html, /Iced Americano/)
-  assert.match(html, />3×</)
-  assert.match(html, />1×</)
+  assert.match(html, />3x</)
+  assert.match(html, />1x</)
   assert.match(html, /Bungkus terpisah/)
+  assert.match(html, /Rp 96\.000/)
+  assert.match(html, /Rp 28\.000/)
 
   const firstName = html.indexOf('Butter Croissant')
   const note = html.indexOf('Bungkus terpisah')
@@ -74,22 +76,32 @@ test('daftar keranjang aman untuk daftar kosong', () => {
   assert.doesNotMatch(html, /Butter Croissant/)
 })
 
-test('setiap item punya tombol ubah jumlah, hapus, dan harga baris', () => {
+test('tampilan ringkas keranjang tidak menampilkan tombol ubah jumlah dan hapus', () => {
   const html = renderToStaticMarkup(
     React.createElement(CartItemList, { items: ITEMS }),
+  )
+
+  assert.doesNotMatch(html, /Kurangi jumlah/)
+  assert.doesNotMatch(html, /Tambah jumlah/)
+  assert.doesNotMatch(html, /Hapus/)
+})
+
+test('mode ubah menampilkan tombol ubah jumlah, hapus, dan harga baris', () => {
+  const html = renderToStaticMarkup(
+    React.createElement(CartItemList, { items: ITEMS, editable: true }),
   )
 
   assert.match(html, /aria-label="Kurangi jumlah Butter Croissant"/)
   assert.match(html, /aria-label="Tambah jumlah Butter Croissant"/)
   assert.match(html, /aria-label="Hapus Butter Croissant"/)
   assert.match(html, />Hapus</)
-  assert.match(html, /Rp96\.000/)
-  assert.match(html, /Rp28\.000/)
+  assert.match(html, /Rp 96\.000/)
+  assert.match(html, /Rp 28\.000/)
 })
 
 test('tombol kurangi nonaktif saat jumlah 1 dan tambah nonaktif saat 30', () => {
   const single = renderToStaticMarkup(
-    React.createElement(CartItemList, { items: [ITEMS[1]] }),
+    React.createElement(CartItemList, { items: [ITEMS[1]], editable: true }),
   )
   assert.match(
     single,
@@ -99,6 +111,7 @@ test('tombol kurangi nonaktif saat jumlah 1 dan tambah nonaktif saat 30', () => 
   const maxed = renderToStaticMarkup(
     React.createElement(CartItemList, {
       items: [{ ...ITEMS[1], quantity: 30 }],
+      editable: true,
     }),
   )
   assert.match(

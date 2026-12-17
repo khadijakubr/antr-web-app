@@ -26,4 +26,9 @@ test('kotak peringatan sebelum kirim menampilkan pesan yang diminta', () => {
     html,
     /Pesanan tidak dapat diubah atau dibatalkan setelah dikirim\./,
   )
+  assert.match(
+    html,
+    /Pesanan akan diteruskan ke dapur saat meja kamu dipanggil\./,
+  )
+  assert.match(html, /Pembayaran dilakukan di kasir\./)
 })

@@ -5,6 +5,7 @@ import {
   canAddMenuItem,
   fetchMenuItems,
   formatRupiah,
+  formatRupiahSpaced,
   groupMenuItems,
   normalizeMenuItem,
 } from '../src/lib/menu.js'
@@ -61,6 +62,12 @@ test('formatRupiah memakai pemisah ribuan titik', () => {
   assert.equal(formatRupiah(28000), 'Rp28.000')
   assert.equal(formatRupiah(0), 'Rp0')
   assert.equal(formatRupiah('bukan-angka'), 'Rp0')
+})
+
+test('formatRupiahSpaced memberi spasi setelah Rp untuk kartu keranjang', () => {
+  assert.equal(formatRupiahSpaced(45000), 'Rp 45.000')
+  assert.equal(formatRupiahSpaced(0), 'Rp 0')
+  assert.equal(formatRupiahSpaced('bukan-angka'), 'Rp 0')
 })
 
 test('groupMenuItems mengikuti urutan kategori dan mempertahankan urutan item', () => {

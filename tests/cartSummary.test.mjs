@@ -17,12 +17,13 @@ after(async () => {
   await vite.close()
 })
 
-test('ringkasan keranjang menampilkan total harga dan tulisan Bayar di kasir', () => {
+test('ringkasan keranjang menampilkan total, pajak resto, dan tulisan Bayar di kasir', () => {
   const html = renderToStaticMarkup(
     React.createElement(CartSummary, { total: 174000 }),
   )
 
-  assert.match(html, /Total harga/)
-  assert.match(html, /Rp174\.000/)
+  assert.match(html, /Total/)
+  assert.match(html, /Rp 174\.000/)
+  assert.match(html, /Termasuk pajak resto 10%/i)
   assert.match(html, /Bayar di kasir/)
 })

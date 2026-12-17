@@ -1,28 +1,30 @@
-import { formatRupiah } from '../../lib/menu.js'
+import { formatRupiahSpaced } from '../../lib/menu.js'
 
-// Ringkasan keranjang: total harga dan info pembayaran di kasir.
+// Ringkasan di bagian bawah kartu Rincian Menu.
 function CartSummary({ total = 0 }) {
   return (
     <section
       aria-label="Ringkasan pembayaran"
-      className="mt-4 rounded-[26px] border border-slate-200/80 bg-white p-5 shadow-[0_8px_30px_rgba(27,37,89,0.06)]"
+      className="mt-4 border-t border-slate-100 pt-4"
     >
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="text-sm font-semibold text-brand-muted">
-          Total harga
-        </span>
+      <div className="flex items-end justify-between gap-2.5">
+        <div className="min-w-0">
+          <p className="text-base leading-tight font-bold text-brand-navy">
+            Total
+          </p>
+          <p className="mt-1.5 text-[9px] font-semibold tracking-[0.03em] whitespace-nowrap text-brand-muted uppercase">
+            Termasuk pajak resto 10%
+          </p>
+        </div>
         <strong
           data-cart-total
-          className="text-xl font-extrabold tracking-tight text-brand-navy tabular-nums"
+          className="shrink-0 text-2xl leading-none font-extrabold tracking-tight text-brand-navy tabular-nums"
         >
-          {formatRupiah(total)}
+          {formatRupiahSpaced(total)}
         </strong>
       </div>
-      <p className="mt-3 flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
-        <span className="text-xs font-semibold text-brand-muted">
-          Pembayaran
-        </span>
-        <span className="rounded-full bg-brand-bg px-3 py-1 text-xs font-bold text-brand-navy">
+      <p className="mt-2 flex justify-end">
+        <span className="rounded-full bg-brand-bg px-2.5 py-1 text-[11px] font-bold text-brand-navy">
           Bayar di kasir
         </span>
       </p>

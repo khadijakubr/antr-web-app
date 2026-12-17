@@ -38,6 +38,11 @@ export function formatRupiah(value) {
   return `Rp${digits}`
 }
 
+// Format harga dengan spasi setelah Rp untuk kartu keranjang.
+export function formatRupiahSpaced(value) {
+  return formatRupiah(value).replace(/^Rp/, 'Rp ')
+}
+
 export function groupMenuItems(items = []) {
   const byCategory = new Map()
 

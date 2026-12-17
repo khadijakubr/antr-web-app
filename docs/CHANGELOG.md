@@ -2,6 +2,29 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-09 · Penyesuaian UI C5 Keranjang (selesai)
+
+**File:** `src/pages/customer/OrdersPage.jsx`, `src/components/customer/CartItemList.jsx`, `src/components/customer/CartSummary.jsx`, `src/components/customer/OrderWarning.jsx`, `src/lib/menu.js`, `tests/cartItems.test.mjs`, `tests/cartSummary.test.mjs`, `tests/orderWarning.test.mjs`, `tests/menu.test.mjs`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Tampilan keranjang disesuaikan dengan desain **C5 - Keranjang**: judul **Keranjang** + `N Item dipilih`, kartu **Rincian Menu** dengan tombol **Ubah** (pensil) / **Selesai**, ikon kategori di kotak abu-abu, format `1x Nama` dan harga `Rp 45.000`, catatan tetap di bawah nama, total + **Termasuk pajak resto 10%** + **Bayar di kasir** di dalam kartu yang sama.
+- Mode **Ubah** menampilkan stepper `−`/`+` (batas 1–30) dan tombol **Hapus** per baris; tampilan ringkas menyembunyikan kontrol tersebut.
+- Kotak info abu-abu dengan ikon `i` memuat pesan dapur, peringatan wajib **"Pesanan tidak dapat diubah atau dibatalkan setelah dikirim."**, dan **"Pembayaran dilakukan di kasir."**
+- Tombol utama **Kirim Pesanan** (ikon kirim) dan tombol sekunder **Tambah Menu Lain** ke `/r/salted/menu`.
+- `formatRupiahSpaced` ditambahkan untuk format harga ber-spasi di keranjang; status Terkirim/keadaan kosong tidak diubah.
+
+**Bukti verifikasi:**
+- `npm run lint` bersih; `npm run test:unit` **127 PASS / 0 FAIL**; `npm run build` sukses.
+- E2E 390×844: judul **Keranjang**, `2 Item dipilih`, **Rincian Menu** + **Ubah**, baris `1x Kouign-Amann Rp 45.000` dan `1x Chocolate Soufflé Rp 65.000`, total `Rp 110.000`, teks pajak satu baris, **Bayar di kasir**, kotak info lengkap, **Kirim Pesanan**, **Tambah Menu Lain**; tanpa overflow/exception.
+- Mode **Ubah**: tombol menjadi **Selesai**, stepper & **Hapus** tampil, `−` nonaktif di jumlah 1; `+` mengubah baris menjadi `2x` dan total `Rp 155.000` (`3 Item dipilih`); **Hapus** menyisakan 1 item `Rp 65.000`; **Tambah Menu Lain** membuka `/r/salted/menu`; **Kirim Pesanan** tetap sukses menyimpan pesanan dan menampilkan status **Terkirim**.
+- Data uji dibersihkan.
+
+**Cara uji manual:**
+1. Daftar antrean, tambah 2 item dari Menu, buka tab **Pesanan**.
+2. Pastikan tampilan sesuai desain C5: **Keranjang**, `2 Item dipilih`, kartu **Rincian Menu** dengan **Ubah**, ikon item, harga `Rp xx.xxx`, total + pajak + **Bayar di kasir**, kotak info, **Kirim Pesanan**, **Tambah Menu Lain**.
+3. Klik **Ubah** → stepper `−`/`+` dan **Hapus** muncul; ubah jumlah, pastikan total dan jumlah item berubah; klik **Selesai**.
+4. Klik **Tambah Menu Lain** → kembali ke Menu. Kembali ke tab **Pesanan**, klik **Kirim Pesanan** → status **Terkirim** tampil.
+
 ## 2026-12-17 — US-09 · Task 5: status Terkirim di tab Pesanan + tombol Kembali ke Menu (selesai)
 
 **File:** `src/lib/order.js`, `src/pages/customer/OrdersPage.jsx`, `src/components/customer/SubmittedOrderCard.jsx` (baru), `tests/order.test.mjs`, `tests/submittedOrderCard.test.mjs` (baru), `docs/PROGRESS.md`

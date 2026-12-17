@@ -30,6 +30,42 @@ function ReceiptIcon() {
   )
 }
 
+function PencilIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-4 w-4"
+    >
+      <path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16v4Z" />
+      <path d="m13.5 6.5 4 4" />
+    </svg>
+  )
+}
+
+function SendIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-4 w-4"
+    >
+      <path d="M21 3 10 14" />
+      <path d="m21 3-7 18-4-7-7-4 18-7Z" />
+    </svg>
+  )
+}
+
 function OrdersPage() {
   const { items, updateQuantity, removeItem, clearCart } = useCart()
   const [submitting, setSubmitting] = useState(false)
@@ -41,9 +77,11 @@ function OrdersPage() {
   )
   const [orderError, setOrderError] = useState('')
   const [orderReloadKey, setOrderReloadKey] = useState(0)
+  const [editingCart, setEditingCart] = useState(false)
   const submittingRef = useRef(false)
   const count = cartItemCount(items)
   const hasItems = items.length > 0
+  const showCart = hasItems && !submittedOrder
 
   // Muat pesanan yang sudah terkirim untuk antrean ini (sumber: server).
   useEffect(() => {
@@ -111,17 +149,14 @@ function OrdersPage() {
         <CustomerHeader />
 
         <section className="px-1 pt-8">
-          <p className="text-xs font-semibold tracking-[0.18em] text-brand-muted uppercase">
-            Salted
-          </p>
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-brand-navy">
-            Pesanan
+          <h1 className="text-[28px] leading-tight font-extrabold tracking-tight text-brand-navy">
+            {showCart ? 'Keranjang' : 'Pesanan'}
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-brand-muted">
+          <p className="mt-1.5 text-sm leading-relaxed text-brand-muted">
             {submittedOrder
               ? 'Pesananmu sudah terkirim ke restoran.'
-              : hasItems
-                ? 'Periksa kembali item yang akan kamu pesan.'
+              : showCart
+                ? `${count} Item dipilih`
                 : 'Rincian pesananmu akan tampil di halaman ini.'}
           </p>
         </section>
@@ -158,32 +193,41 @@ function OrdersPage() {
             aria-label="Memuat pesanan"
             className="mt-5 h-44 animate-pulse rounded-[26px] border border-slate-200/80 bg-white"
           />
-        ) : hasItems ? (
+        ) : showCart ? (
           <>
             <section
               aria-labelledby="cart-title"
-              className="mt-5 rounded-[26px] border border-slate-200/80 bg-white p-5 shadow-[0_8px_30px_rgba(27,37,89,0.06)]"
+              data-cart-card
+              className="mt-5 rounded-[22px] border border-slate-200/70 bg-white p-5 shadow-[0_8px_30px_rgba(27,37,89,0.06)]"
             >
               <div className="flex items-center justify-between gap-3">
                 <h2
                   id="cart-title"
-                  className="text-base font-bold text-brand-navy"
+                  className="text-lg font-bold text-brand-navy"
                 >
-                  Keranjang
+                  Rincian Menu
                 </h2>
-                <span className="rounded-full bg-brand-bg px-3 py-1 text-xs font-semibold text-brand-navy">
-                  {count} item
-                </span>
+                <button
+                  type="button"
+                  onClick={() => setEditingCart((value) => !value)}
+                  aria-expanded={editingCart}
+                  data-edit-cart
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-semibold text-brand-navy transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy"
+                >
+                  <PencilIcon />
+                  {editingCart ? 'Selesai' : 'Ubah'}
+                </button>
               </div>
               <div className="mt-4">
                 <CartItemList
                   items={items}
+                  editable={editingCart}
                   onQuantityChange={updateQuantity}
                   onRemove={removeItem}
                 />
               </div>
+              <CartSummary total={cartTotal(items)} />
             </section>
-            <CartSummary total={cartTotal(items)} />
             <OrderWarning />
             {submitError && (
               <div
@@ -198,10 +242,18 @@ function OrdersPage() {
               onClick={handleSubmitOrder}
               disabled={submitting}
               data-submit-order
-              className="mt-4 inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-2xl bg-brand-navy px-5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(27,37,89,0.2)] transition hover:bg-brand-navy/95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-5 inline-flex h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-brand-navy px-5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(27,37,89,0.2)] transition hover:bg-brand-navy/95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {submitting ? 'Mengirim pesanan…' : 'Kirim pesanan'}
+              {submitting ? 'Mengirim pesanan…' : 'Kirim Pesanan'}
+              {!submitting && <SendIcon />}
             </button>
+            <Link
+              to="/r/salted/menu"
+              data-add-more
+              className="mt-3 inline-flex h-[52px] w-full items-center justify-center rounded-2xl bg-[#E9ECF2] px-5 text-sm font-semibold text-brand-navy transition hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy"
+            >
+              Tambah Menu Lain
+            </Link>
           </>
         ) : (
           <section className="mt-5 rounded-[26px] border border-dashed border-slate-300 bg-white/60 p-6 text-center">
