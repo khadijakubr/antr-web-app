@@ -1,8 +1,9 @@
 import { Link } from 'react-router'
 import CustomerHeader from '../../components/CustomerHeader.jsx'
 import CartItemList from '../../components/customer/CartItemList.jsx'
+import CartSummary from '../../components/customer/CartSummary.jsx'
 import { useCart } from '../../hooks/useCart.js'
-import { cartItemCount } from '../../lib/cart.js'
+import { cartItemCount, cartTotal } from '../../lib/cart.js'
 
 function ReceiptIcon() {
   return (
@@ -24,7 +25,7 @@ function ReceiptIcon() {
 }
 
 function OrdersPage() {
-  const { items } = useCart()
+  const { items, updateQuantity, removeItem } = useCart()
   const count = cartItemCount(items)
   const hasItems = items.length > 0
 
@@ -48,25 +49,32 @@ function OrdersPage() {
         </section>
 
         {hasItems ? (
-          <section
-            aria-labelledby="cart-title"
-            className="mt-5 rounded-[26px] border border-slate-200/80 bg-white p-5 shadow-[0_8px_30px_rgba(27,37,89,0.06)]"
-          >
-            <div className="flex items-center justify-between gap-3">
-              <h2
-                id="cart-title"
-                className="text-base font-bold text-brand-navy"
-              >
-                Keranjang
-              </h2>
-              <span className="rounded-full bg-brand-bg px-3 py-1 text-xs font-semibold text-brand-navy">
-                {count} item
-              </span>
-            </div>
-            <div className="mt-4">
-              <CartItemList items={items} />
-            </div>
-          </section>
+          <>
+            <section
+              aria-labelledby="cart-title"
+              className="mt-5 rounded-[26px] border border-slate-200/80 bg-white p-5 shadow-[0_8px_30px_rgba(27,37,89,0.06)]"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <h2
+                  id="cart-title"
+                  className="text-base font-bold text-brand-navy"
+                >
+                  Keranjang
+                </h2>
+                <span className="rounded-full bg-brand-bg px-3 py-1 text-xs font-semibold text-brand-navy">
+                  {count} item
+                </span>
+              </div>
+              <div className="mt-4">
+                <CartItemList
+                  items={items}
+                  onQuantityChange={updateQuantity}
+                  onRemove={removeItem}
+                />
+              </div>
+            </section>
+            <CartSummary total={cartTotal(items)} />
+          </>
         ) : (
           <section className="mt-5 rounded-[26px] border border-dashed border-slate-300 bg-white/60 p-6 text-center">
             <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-brand-navy">

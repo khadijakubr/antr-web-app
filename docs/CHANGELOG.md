@@ -2,6 +2,32 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-09 · Task 2: ubah/hapus item, total harga, dan "Bayar di kasir" (selesai)
+
+**File:** `src/lib/cart.js`, `src/context/CartContext.jsx`, `src/components/customer/CartItemList.jsx`, `src/components/customer/CartSummary.jsx` (baru), `src/pages/customer/OrdersPage.jsx`, `tests/cart.test.mjs`, `tests/cartItems.test.mjs`, `tests/cartSummary.test.mjs` (baru), `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Helper keranjang baru: `cartTotal` menjumlahkan `harga × jumlah`; `updateCartLineQuantity` mengubah jumlah baris (batas 1–30, tanpa mutasi array lama); `removeCartLine` menghapus baris berdasarkan posisi.
+- `CartProvider` menyediakan `updateQuantity` dan `removeItem`; perubahan otomatis tersimpan ke localStorage lewat efek yang sudah ada.
+- `CartItemList` menampilkan harga baris (`Rp64.000`), tombol `−` (nonaktif di jumlah 1), `+` (nonaktif di jumlah 30), dan tombol **Hapus** merah `#E53935`.
+- `CartSummary` menampilkan **Total harga** dan tulisan **Bayar di kasir** di halaman Pesanan.
+
+**Bukti verifikasi:**
+- `npm run lint` bersih; `npm run test:unit` **114 PASS / 0 FAIL**; `npm run build` sukses.
+- E2E ponsel 390×844:
+  - Awal (`2×` Butter Croissant @Rp32.000 + `1×` Iced Americano @Rp28.000): total `Rp92.000`, ringkasan `Total harga Rp92.000 · Pembayaran · Bayar di kasir`, badge `3`, tanpa overflow/exception.
+  - Klik `+` Butter Croissant → `3×`, harga baris `Rp96.000`, total `Rp124.000`, badge `4`, storage `quantity:3`; **reload** → tetap `3×` dan `Rp124.000`.
+  - Klik `−` → kembali `2×` dan `Rp92.000`; tombol `−` Iced Americano `disabled` di jumlah 1 dan klik paksa tidak mengubah total.
+  - **Hapus** Butter Croissant → tersisa Iced Americano `1×`, total `Rp28.000`, badge `1`.
+  - **Hapus** item terakhir → keadaan kosong **Belum ada pesanan**, daftar/ringkasan/badge hilang, `localStorage` `antre:cart:salted` terhapus.
+
+**Cara uji manual:**
+1. Isi keranjang dari menu (mis. 2 Butter Croissant + 1 Iced Americano), lalu buka tab **Pesanan**.
+2. Cek total harga dan tulisan **Bayar di kasir**.
+3. Tekan `+` / `−` pada item: jumlah, harga baris, total, badge navbar ikut berubah; refresh halaman → perubahan tetap.
+4. Tekan **Hapus** pada satu item → item hilang dan total menyesuaikan.
+5. Hapus item terakhir → tampil **Belum ada pesanan**.
+
 ## 2026-12-17 — US-09 · Task 1: daftar item keranjang dengan jumlah dan catatan (selesai)
 
 **File:** `src/components/customer/CartItemList.jsx` (baru), `src/pages/customer/OrdersPage.jsx`, `tests/cartItems.test.mjs` (baru), `docs/PROGRESS.md`

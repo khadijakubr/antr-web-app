@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
-import { readCart, saveCart } from '../lib/cart.js'
+import {
+  readCart,
+  removeCartLine,
+  saveCart,
+  updateCartLineQuantity,
+} from '../lib/cart.js'
 import { CartContext } from './cartContext.js'
 
 // Keranjang pelanggan: dibaca dari localStorage saat mount, disimpan tiap berubah.
@@ -14,8 +19,16 @@ export function CartProvider({ children }) {
     setItems((current) => [...current, line])
   }, [])
 
+  const updateQuantity = useCallback((index, delta) => {
+    setItems((current) => updateCartLineQuantity(current, index, delta))
+  }, [])
+
+  const removeItem = useCallback((index) => {
+    setItems((current) => removeCartLine(current, index))
+  }, [])
+
   return (
-    <CartContext.Provider value={{ items, addItem }}>
+    <CartContext.Provider value={{ items, addItem, updateQuantity, removeItem }}>
       {children}
     </CartContext.Provider>
   )

@@ -95,6 +95,42 @@ export function cartItemCount(items = []) {
   }, 0)
 }
 
+export function cartTotal(items = []) {
+  if (!Array.isArray(items)) return 0
+  return items.reduce((total, line) => total + cartLineTotal(line), 0)
+}
+
+// Ubah jumlah satu baris keranjang berdasarkan posisinya; batas 1–30.
+export function updateCartLineQuantity(items = [], index, delta = 0) {
+  if (!Array.isArray(items)) return []
+  const position = Number(index)
+  if (
+    !Number.isInteger(position) ||
+    position < 0 ||
+    position >= items.length
+  ) {
+    return items
+  }
+  return items.map((line, i) =>
+    i === position
+      ? { ...line, quantity: stepQuantity(line.quantity, delta) }
+      : line,
+  )
+}
+
+export function removeCartLine(items = [], index) {
+  if (!Array.isArray(items)) return []
+  const position = Number(index)
+  if (
+    !Number.isInteger(position) ||
+    position < 0 ||
+    position >= items.length
+  ) {
+    return items
+  }
+  return items.filter((_, i) => i !== position)
+}
+
 export function readCart(storage = defaultStorage()) {
   if (!storage) return []
 

@@ -73,3 +73,36 @@ test('daftar keranjang aman untuk daftar kosong', () => {
   )
   assert.doesNotMatch(html, /Butter Croissant/)
 })
+
+test('setiap item punya tombol ubah jumlah, hapus, dan harga baris', () => {
+  const html = renderToStaticMarkup(
+    React.createElement(CartItemList, { items: ITEMS }),
+  )
+
+  assert.match(html, /aria-label="Kurangi jumlah Butter Croissant"/)
+  assert.match(html, /aria-label="Tambah jumlah Butter Croissant"/)
+  assert.match(html, /aria-label="Hapus Butter Croissant"/)
+  assert.match(html, />Hapus</)
+  assert.match(html, /Rp96\.000/)
+  assert.match(html, /Rp28\.000/)
+})
+
+test('tombol kurangi nonaktif saat jumlah 1 dan tambah nonaktif saat 30', () => {
+  const single = renderToStaticMarkup(
+    React.createElement(CartItemList, { items: [ITEMS[1]] }),
+  )
+  assert.match(
+    single,
+    /<button[^>]*disabled=""[^>]*aria-label="Kurangi jumlah Iced Americano"|<button[^>]*aria-label="Kurangi jumlah Iced Americano"[^>]*disabled=""/,
+  )
+
+  const maxed = renderToStaticMarkup(
+    React.createElement(CartItemList, {
+      items: [{ ...ITEMS[1], quantity: 30 }],
+    }),
+  )
+  assert.match(
+    maxed,
+    /<button[^>]*disabled=""[^>]*aria-label="Tambah jumlah Iced Americano"|<button[^>]*aria-label="Tambah jumlah Iced Americano"[^>]*disabled=""/,
+  )
+})

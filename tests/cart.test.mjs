@@ -6,10 +6,13 @@ import {
   MIN_ITEM_QUANTITY,
   cartItemCount,
   cartLineTotal,
+  cartTotal,
   createCartLine,
   readCart,
+  removeCartLine,
   saveCart,
   stepQuantity,
+  updateCartLineQuantity,
 } from '../src/lib/cart.js'
 
 const item = {
@@ -157,4 +160,52 @@ test('cartItemCount menjumlahkan kuantitas semua baris', () => {
     5,
   )
   assert.equal(cartItemCount([{ quantity: 'bukan-angka' }, { quantity: 2 }]), 2)
+})
+
+test('cartTotal menjumlahkan harga × jumlah semua baris', () => {
+  const lines = [
+    createCartLine(item, 2, ''), // 90.000
+    createCartLine({ ...item, id: 'menu-7', price: 28000 }, 3, ''), // 84.000
+  ]
+
+  assert.equal(cartTotal(lines), 174000)
+  assert.equal(cartTotal([]), 0)
+  assert.equal(cartTotal(null), 0)
+  assert.equal(cartTotal([{ price: 'rusak', quantity: 2 }]), 0)
+})
+
+test('updateCartLineQuantity mengubah jumlah baris dan berhenti di batas 1–30', () => {
+  const lines = [
+    createCartLine(item, 2, 'Tanpa gula'),
+    createCartLine({ ...item, id: 'menu-7', price: 28000 }, 5, ''),
+  ]
+
+  const increased = updateCartLineQuantity(lines, 0, 1)
+  assert.equal(increased[0].quantity, 3)
+  assert.equal(increased[0].note, 'Tanpa gula')
+  assert.equal(increased[1].quantity, 5)
+  assert.notEqual(increased, lines)
+  assert.equal(lines[0].quantity, 2, 'array lama tidak dimutasi')
+
+  assert.equal(updateCartLineQuantity(lines, 0, -5)[0].quantity, 1)
+  assert.equal(updateCartLineQuantity(lines, 1, 99)[1].quantity, 30)
+  assert.equal(updateCartLineQuantity(lines, 9, 1), lines)
+  assert.deepEqual(updateCartLineQuantity(null, 0, 1), [])
+})
+
+test('removeCartLine menghapus baris berdasarkan posisinya tanpa mengubah array lama', () => {
+  const lines = [
+    createCartLine(item, 1, ''),
+    createCartLine({ ...item, id: 'menu-7', price: 28000 }, 2, ''),
+    createCartLine({ ...item, id: 'menu-8', price: 32000 }, 1, ''),
+  ]
+
+  const removed = removeCartLine(lines, 1)
+  assert.deepEqual(
+    removed.map((line) => line.menuItemId),
+    ['menu-1', 'menu-8'],
+  )
+  assert.equal(lines.length, 3)
+  assert.equal(removeCartLine(lines, 9), lines)
+  assert.deepEqual(removeCartLine(null, 0), [])
 })
