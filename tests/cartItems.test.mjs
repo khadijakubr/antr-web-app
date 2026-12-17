@@ -1,0 +1,75 @@
+import test, { after } from 'node:test'
+import assert from 'node:assert/strict'
+import React from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { createServer } from 'vite'
+
+const vite = await createServer({
+  server: { middlewareMode: true },
+  appType: 'custom',
+  logLevel: 'silent',
+})
+const { default: CartItemList } = await vite.ssrLoadModule(
+  '/src/components/customer/CartItemList.jsx',
+)
+
+after(async () => {
+  await vite.close()
+})
+
+const ITEMS = [
+  {
+    menuItemId: 'menu-1',
+    name: 'Butter Croissant',
+    price: 32000,
+    imageUrl: null,
+    category: 'pastry',
+    quantity: 3,
+    note: 'Bungkus terpisah',
+  },
+  {
+    menuItemId: 'menu-2',
+    name: 'Iced Americano',
+    price: 28000,
+    imageUrl: null,
+    category: 'minuman',
+    quantity: 1,
+    note: '',
+  },
+]
+
+test('daftar keranjang menampilkan nama, jumlah, dan catatan di bawah nama', () => {
+  const html = renderToStaticMarkup(
+    React.createElement(CartItemList, { items: ITEMS }),
+  )
+
+  assert.match(html, /Butter Croissant/)
+  assert.match(html, /Iced Americano/)
+  assert.match(html, />3×</)
+  assert.match(html, />1×</)
+  assert.match(html, /Bungkus terpisah/)
+
+  const firstName = html.indexOf('Butter Croissant')
+  const note = html.indexOf('Bungkus terpisah')
+  assert.ok(note > firstName, 'catatan tampil setelah nama item')
+  assert.equal(html.match(/Bungkus terpisah/g)?.length, 1)
+  assert.doesNotMatch(html, /Catatan:/)
+})
+
+test('daftar keranjang meletakkan catatan tepat di bawah nama item', () => {
+  const html = renderToStaticMarkup(
+    React.createElement(CartItemList, { items: [ITEMS[0]] }),
+  )
+
+  const nameEnd = html.indexOf('Butter Croissant') + 'Butter Croissant'.length
+  const between = html.slice(nameEnd, html.indexOf('Bungkus terpisah'))
+  assert.match(between, /Catatan/)
+  assert.ok(between.indexOf('Catatan') < between.length)
+})
+
+test('daftar keranjang aman untuk daftar kosong', () => {
+  const html = renderToStaticMarkup(
+    React.createElement(CartItemList, { items: [] }),
+  )
+  assert.doesNotMatch(html, /Butter Croissant/)
+})

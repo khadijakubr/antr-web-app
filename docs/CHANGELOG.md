@@ -2,6 +2,28 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-09 · Task 1: daftar item keranjang dengan jumlah dan catatan (selesai)
+
+**File:** `src/components/customer/CartItemList.jsx` (baru), `src/pages/customer/OrdersPage.jsx`, `tests/cartItems.test.mjs` (baru), `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Komponen `CartItemList` menampilkan daftar item keranjang: thumbnail/initial, nama, jumlah (`3×` dengan `aria-label="Jumlah 3"`), dan catatan item tepat di bawah nama (label **Catatan** + isi).
+- Halaman **Pesanan** (`/r/salted/pesanan`) kini memakai `useCart()`: bila keranjang berisi, tampil kartu **Keranjang** dengan jumlah item (`4 item`) dan daftar item; bila kosong tetap ada keadaan kosong **Belum ada pesanan** + tombol **Lihat menu**.
+- Tes SSR `tests/cartItems.test.mjs` memastikan nama, jumlah, catatan muncul sekali dan berada setelah nama.
+
+**Bukti verifikasi:**
+- `npm run lint` bersih; `npm run test:unit` **108 PASS / 0 FAIL**; `npm run build` sukses.
+- E2E ponsel 390×844:
+  - Keranjang berisi 2 item: **Butter Croissant** `3×` dengan `CATATAN Bungkus terpisah` di bawah nama (muncul sekali), **Iced Americano** `1×` tanpa catatan; badge `4 item`; navbar `Pesanan 4`; tanpa overflow (`390 = 390`), tanpa exception.
+  - Keranjang dikosongkan: keadaan kosong **Belum ada pesanan** dan tautan **Lihat menu** ke `/r/salted/menu`.
+  - Tambah item dari Menu lewat UI (lembar **Tambah ke keranjang**) lalu buka tab **Pesanan**: **Kouign-Amann** `1×` tampil, badge `1`, tanpa overflow.
+
+**Cara uji manual:**
+1. Buka `/r/salted/menu`, pilih item, atur jumlah dan isi catatan (mis. `Bungkus terpisah`), lalu tambahkan ke keranjang.
+2. Buka tab **Pesanan** di navbar bawah.
+3. Pastikan nama item, jumlah (`2×`), dan catatan tampil di bawah nama; badge jumlah item di navbar sesuai total.
+4. Kosongkan keranjang (hapus storage browser atau nanti lewat tombol hapus) lalu buka tab **Pesanan**: harus tampil **Belum ada pesanan** dengan tombol **Lihat menu**.
+
 ## 2026-12-17 — US-16 · Task 4: uji tiga kondisi waktu (sebelum, tepat saat, sesudah) (selesai)
 
 **File:** `tests/staffDashboard.test.mjs`, `docs/PROGRESS.md` (verifikasi; kode produk tidak berubah)
