@@ -3,11 +3,15 @@ import { Link, useOutletContext } from 'react-router'
 import CustomerHeader from '../../components/CustomerHeader.jsx'
 import AddToCartSheet from '../../components/customer/AddToCartSheet.jsx'
 import MenuBanner from '../../components/customer/MenuBanner.jsx'
+import MenuCategoryFilter from '../../components/customer/MenuCategoryFilter.jsx'
 import { useCart } from '../../hooks/useCart.js'
 import { createCartLine } from '../../lib/cart.js'
 import {
+  DEFAULT_MENU_FILTER,
+  MENU_FILTERS,
   canAddMenuItem,
   fetchMenuItems,
+  filterMenuItems,
   formatRupiah,
   groupMenuItems,
 } from '../../lib/menu.js'
@@ -151,6 +155,8 @@ function MenuList({
   errorMessage,
   onRetry,
   onSelect,
+  emptyTitle = 'Menu belum tersedia',
+  emptyMessage = 'Silakan tanyakan ke staf untuk pilihan hari ini.',
 }) {
   if (status === 'loading') {
     return (
@@ -183,10 +189,8 @@ function MenuList({
   if (status === 'ready' && items.length === 0) {
     return (
       <section className="mt-4 rounded-[22px] border border-dashed border-slate-300 bg-white/60 p-6 text-center">
-        <p className="font-semibold text-brand-ink">Menu belum tersedia</p>
-        <p className="mt-1 text-sm text-brand-muted">
-          Silakan tanyakan ke staf untuk pilihan hari ini.
-        </p>
+        <p className="font-semibold text-brand-ink">{emptyTitle}</p>
+        <p className="mt-1 text-sm text-brand-muted">{emptyMessage}</p>
       </section>
     )
   }
@@ -227,6 +231,12 @@ function MenuPage() {
   const [menuReloadKey, setMenuReloadKey] = useState(0)
   const [selectedItem, setSelectedItem] = useState(null)
   const [cartNotice, setCartNotice] = useState('')
+  const [categoryFilter, setCategoryFilter] = useState(DEFAULT_MENU_FILTER)
+
+  const activeFilter =
+    MENU_FILTERS.find((filter) => filter.value === categoryFilter) ??
+    MENU_FILTERS[0]
+  const visibleMenuItems = filterMenuItems(menuItems, categoryFilter)
 
   useEffect(() => {
     if (!cartNotice) return undefined
@@ -332,11 +342,30 @@ function MenuPage() {
 
         {status === 'ready' && info && <QueueCard info={info} />}
 
+        {menuStatus === 'ready' && (
+          <div className="mt-5">
+            <MenuCategoryFilter
+              value={categoryFilter}
+              onChange={setCategoryFilter}
+            />
+          </div>
+        )}
+
         <MenuList
           status={menuStatus}
-          items={menuItems}
+          items={visibleMenuItems}
           errorMessage={menuError}
           onSelect={setSelectedItem}
+          emptyTitle={
+            categoryFilter === 'all'
+              ? 'Menu belum tersedia'
+              : `Belum ada menu ${activeFilter.label}`
+          }
+          emptyMessage={
+            categoryFilter === 'all'
+              ? 'Silakan tanyakan ke staf untuk pilihan hari ini.'
+              : 'Coba pilih kategori lain.'
+          }
           onRetry={() => {
             setMenuStatus('loading')
             setMenuError('')

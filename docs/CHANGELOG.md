@@ -2,6 +2,30 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-19 · Task 2: filter kategori menu (selesai)
+
+**File:** `src/lib/menu.js`, `src/components/customer/MenuCategoryFilter.jsx` (baru), `src/pages/customer/MenuPage.jsx`, `tests/menuCategoryFilter.test.mjs` (baru), `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Tambah `MENU_FILTERS` dan `filterMenuItems(items, filter)` dengan urutan opsi **Semua, Makanan, Minuman, Camilan**.
+- Pemetaan kategori data ke filter: `pastry` → **Camilan**, `dessert` → **Makanan**, `minuman` → **Minuman**; filter tidak dikenal kembali ke **Semua** dan urutan item tidak berubah.
+- Komponen `MenuCategoryFilter` (dropdown native `<select>` berlabel **Filter kategori menu**) tampil di atas daftar menu saat menu siap; state filter hanya menyaring tampilan, tidak menyentuh keranjang.
+- Keadaan kosong per filter memberi pesan **Belum ada menu <Kategori>** + **Coba pilih kategori lain.**
+
+**Bukti verifikasi:**
+- `npm run lint` bersih; `npm run test:unit` **148 PASS / 0 FAIL**; `npm run build` sukses.
+- E2E 390×844:
+  - Opsi dropdown: `Semua`, `Makanan`, `Minuman`, `Camilan`.
+  - **Semua** → 8 item (Pastry/Dessert/Minuman); **Minuman** → 1 item (`Iced Americano`, grup Minuman); **Makanan** → 1 item (`Chocolate Soufflé`, grup Dessert); **Camilan** → 6 item pastry; **Semua** → 8 item lagi.
+  - Tambah `1× Kouign-Amann` ke keranjang sebelum filter: badge keranjang tetap `1` di setiap filter; tab **Pesanan** menampilkan `1x Kouign-Amann Rp 45.000`, total `Rp 45.000`, **Bayar di kasir**.
+  - Tanpa overflow (`390 = 390`) atau exception; data uji dihapus.
+
+**Cara uji manual:**
+1. Buka `/r/salted/menu` di layar ponsel; tambah satu item ke keranjang.
+2. Buka dropdown **Kategori**; coba **Minuman**, **Makanan**, **Camilan**, lalu **Semua**.
+3. Pastikan daftar menu tersaring sesuai kategori dan badge keranjang di tab **Pesanan** tidak hilang.
+4. Buka tab **Pesanan**; item yang ditambahkan tetap ada di keranjang.
+
 ## 2026-12-17 — US-19 · Task 1: banner di halaman Menu (selesai)
 
 **File:** `src/components/customer/MenuBanner.jsx` (baru), `src/pages/customer/MenuPage.jsx`, `tests/menuBanner.test.mjs` (baru), `docs/PROGRESS.md`

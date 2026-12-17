@@ -4,7 +4,7 @@ Diperbarui: 17 Desember 2026
 
 Legenda: `[x]` selesai · `[ ]` belum
 
-Progres: **18 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02, US-05, US-06, US-07, US-08, US-09, US-10, US-12, US-13, US-14, US-15, US-16, US-17).
+Progres: **19 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02, US-05, US-06, US-07, US-08, US-09, US-10, US-12, US-13, US-14, US-15, US-16, US-17, US-19).
 
 ## Status story
 
@@ -96,9 +96,9 @@ Progres: **18 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02,
   - [x] Task 1: Tombol "Selesai makan" pada tabel Sedang Makan. — `FinishButton` di kolom Aksi tabel Sedang Makan (hanya status `SEDANG_MAKAN`, label proses **Menyelesaikan…**, nonaktif saat aksi berjalan); `canFinishCustomer` + `finishCustomer` memanggil RPC `finish_customer`; E2E 1024×768: klik **Selesai makan** → baris A-198 hilang dari Sedang Makan tanpa refresh dalam 681 ms (`1 tamu` → `0 tamu`, tanpa overflow/exception), DB `SELESAI`/`selesai`, `finished_at` terisi; panggil ulang ditolak `"Bisa selesai hanya dari status SEDANG_MAKAN, bukan SELESAI"`; 142 unit test PASS
   - [x] Task 2: Aksi SEDANG_MAKAN → SELESAI (finish_customer) dan catat finished_at serta durasi makan. — kolom generated `queue_entries.dining_duration_seconds` (`finished_at - seated_at`) di migrasi `20261217000000_dining_duration.sql` + skema awal; `normalizeStaffEntry` memetakan `finishedAt`/`diningDurationSeconds`; `scripts/test-status-transitions.mjs` memverifikasi `finished_at`, `end_reason`, dan kecocokan durasi; **langkah manual:** jalankan migrasi baru di Supabase SQL Editor sebelum verifikasi kolom/`npm run test:transitions`; 143 unit test PASS
 - [ ] **US-18**
-- [ ] **US-19** — Banner dan filter kategori pada menu (2 jam, Could)
+- [x] **US-19** — Banner dan filter kategori pada menu (2 jam, Could)
   - [x] Task 1: Banner di bagian atas halaman Menu. — komponen `MenuBanner` (ilustrasi pastry SVG + teks **Salted Bakery · Pastry hangat untuk menemanimu.**) tampil di atas judul Menu, tanpa tombol/tautan; E2E 390×844: banner di atas judul (top 97–283 px, lebar 350 px), 8 item menu tetap tampil, tanpa overflow/exception; 145 unit test PASS
-  - [ ] Task 2: Filter kategori menu (dropdown: Semua, Makanan, Minuman, Camilan).
+  - [x] Task 2: Filter kategori menu (dropdown: Semua, Makanan, Minuman, Camilan). — `MenuCategoryFilter` + `MENU_FILTERS`/`filterMenuItems` (mapping: pastry → Camilan, dessert → Makanan, minuman → Minuman); dropdown tampil di atas daftar menu, kelompok kosong punya pesan khusus; E2E 390×844: Semua 8 item, Minuman 1 (`Iced Americano`), Makanan 1 (`Chocolate Soufflé`), Camilan 6 pastry, Semua 8 lagi; keranjang berisi `1× Kouign-Amann` tetap utuh (`badge 1` di semua filter, kartu Pesanan `Rp 45.000`), tanpa overflow/exception; 148 unit test PASS
 - [ ] **US-20**
 - [ ] **TS-10**
 - [ ] **TS-08**

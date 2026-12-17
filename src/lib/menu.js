@@ -8,6 +8,24 @@ export const MENU_CATEGORY_LABELS = {
   minuman: 'Minuman',
 }
 
+// Filter tampilan menu pelanggan. Pastry = camilan, dessert = makanan.
+export const MENU_FILTERS = [
+  { value: 'all', label: 'Semua', categories: null },
+  { value: 'makanan', label: 'Makanan', categories: ['dessert'] },
+  { value: 'minuman', label: 'Minuman', categories: ['minuman'] },
+  { value: 'camilan', label: 'Camilan', categories: ['pastry'] },
+]
+
+export const DEFAULT_MENU_FILTER = 'all'
+
+export function filterMenuItems(items = [], filter = DEFAULT_MENU_FILTER) {
+  const list = Array.isArray(items) ? items : []
+  const option =
+    MENU_FILTERS.find((entry) => entry.value === filter) ?? MENU_FILTERS[0]
+  if (!option.categories) return list
+  return list.filter((item) => option.categories.includes(item?.category))
+}
+
 export function normalizeMenuItem(row) {
   if (!row) return null
 
