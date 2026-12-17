@@ -4,7 +4,7 @@ Diperbarui: 17 Desember 2026
 
 Legenda: `[x]` selesai · `[ ]` belum
 
-Progres: **15 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02, US-05, US-06, US-07, US-08, US-12, US-13, US-14, US-15, US-16).
+Progres: **16 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02, US-05, US-06, US-07, US-08, US-09, US-12, US-13, US-14, US-15, US-16).
 
 ## Status story
 
@@ -82,12 +82,12 @@ Progres: **15 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02,
   - [x] Task 2: dialog konfirmasi yang menyebut nomor dan nama pelanggan yang sama (contoh "Lewati A-104 · Raka?") dengan tombol "Batal" dan "Ya, lewati" — `SkipCustomerDialog` global di `StaffQueuePage` + `skipCustomer` RPC; judul dialog `Lewati A-184 · Uji US-16 Task2?` sama dengan baris tabel, fokus awal di **Batal**, Escape/scroll lock, **Ya, lewati** → baris hilang dalam 963 ms, DB `DILEWATI`/`dilewati`, 103 unit test PASS
   - [x] Task 3: server menolak `skip_customer` sebelum tenggat; aksi `DIPANGGIL` → `DILEWATI` sinkron ke layar pelanggan — RPC nyata sebelum tenggat (sisa 59,6 dtk) ditolak `"Belum melewati tenggat kedatangan"` dan status tetap `DIPANGGIL`; staf klik **Ya, lewati** di UI dengan layar pelanggan terbuka di `/r/salted/menu`: pelanggan otomatis pindah ke `/r/salted/status` **Antrean dilewati** dalam 1,3 dtk tanpa refresh, sticky/pop-up/storage hilang, baris staf hilang, DB `DILEWATI`/`dilewati`
   - [x] Task 4: uji tiga kondisi dengan mode waktu cepat: sebelum, tepat saat, dan sesudah countdown — tes batas waktu dipecah eksplisit (`canSkipCustomer` sebelum/tepat/sesudah); E2E `arrive_minutes=1`: **sebelum** (sisa 59 dtk & 1,5 dtk) tombol abu-abu disabled + keterangan, RPC ditolak `"Belum melewati tenggat kedatangan"`, DB tetap `DIPANGGIL`; **tepat saat** countdown `00:00` tombol aktif/merah (tick pertama ≤1 dtk); **sesudah** (+2,3 dtk) klik dialog `Lewati A-186 · Uji US-16 Task4?` → `DILEWATI`/`dilewati` dalam 1,04 dtk, 105 unit test PASS
-- [ ] **US-09** — Tinjau keranjang dan kirim pesanan (5 jam)
+- [x] **US-09** — Tinjau keranjang dan kirim pesanan (5 jam)
   - [x] Task 1: halaman keranjang: daftar item, jumlah, dan catatan (catatan item tampil di bawah nama) — komponen `CartItemList` di tab **Pesanan** (`/r/salted/pesanan`) menampilkan nama, jumlah `3×`/`1×`, catatan di bawah nama; E2E 390×844: 2 baris, `4 item`, `Catatan Bungkus terpisah` muncul sekali; tambah item dari Menu lewat UI langsung tampil di keranjang (`Kouign-Amann`, `1×`), tanpa overflow/exception
   - [x] Task 2: ubah dan hapus item, tampilkan total harga dan tulisan "Bayar di kasir" — tombol `−`/`+` (batas 1–30, tombol nonaktif di batas) dan **Hapus** per baris; harga baris + `CartSummary` total harga dan **Bayar di kasir**; E2E 390×844: `2×`+`1×` = `Rp92.000` → plus `3×` = `Rp124.000` (bertahan setelah reload) → minus kembali `Rp92.000` → hapus Butter Croissant sisa `Rp28.000` → hapus terakhir jadi keadaan kosong, storage terhapus, badge hilang
   - [x] Task 3: kotak peringatan sebelum kirim: "Pesanan tidak dapat diubah atau dibatalkan setelah dikirim." — komponen `OrderWarning` (`role="note"`, ikon segitiga amber, latar amber) tampil di bawah ringkasan total saat keranjang berisi; E2E 390×844: teks persis muncul sekali, berada setelah ringkasan, lebar 358 px tanpa overflow; keadaan kosong tanpa peringatan
   - [x] Task 4: kirim pesanan: simpan ke tabel orders dan order_items, validasi di server bahwa item tidak berstatus Habis; tampil di dashboard — tombol **Kirim pesanan** memanggil RPC `replace_order_items` (qty + catatan item, harga/total dihitung server); item Habis ditolak server → alert `Menu Kouign-Amann sedang habis`, keranjang tetap, DB pesanan tetap kosong; kirim sukses menyimpan `orders.total=Rp200.000` + 2 `order_items` (`3×` catatan `Tanpa gula`, `1×`) dan kartu pesanan muncul real-time di dashboard staf (1,1 dtk); E2E 390×844 & 1024×768 tanpa overflow/exception
-  - [ ] Task 5: tombol "Kembali ke Menu" dan tab Pesanan (status Terkirim, keadaan kosong bila belum ada); uji alurnya
+  - [x] Task 5: tombol "Kembali ke Menu" dan tab Pesanan (status Terkirim, keadaan kosong bila belum ada); uji alurnya — `SubmittedOrderCard` read-only (badge **Terkirim**, item, jumlah, catatan, harga baris, total, **Bayar di kasir**, tombol **Kembali ke Menu** → `/r/salted/menu`) dari server via `fetchSubmittedOrder`; E2E 390×844: keadaan kosong (**Belum ada pesanan** + **Lihat menu**) → kirim → kartu Terkirim 379 ms → reload tetap Terkirim → klik **Kembali ke Menu** tiba di halaman Menu; tanpa overflow/exception; 125 unit test PASS
 - [ ] **US-10**
 - [ ] **US-17**
 - [ ] **US-18**

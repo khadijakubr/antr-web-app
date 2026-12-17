@@ -1,12 +1,13 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import CustomerHeader from '../../components/CustomerHeader.jsx'
 import CartItemList from '../../components/customer/CartItemList.jsx'
 import CartSummary from '../../components/customer/CartSummary.jsx'
 import OrderWarning from '../../components/customer/OrderWarning.jsx'
+import SubmittedOrderCard from '../../components/customer/SubmittedOrderCard.jsx'
 import { useCart } from '../../hooks/useCart.js'
 import { cartItemCount, cartTotal } from '../../lib/cart.js'
-import { submitOrder } from '../../lib/order.js'
+import { fetchSubmittedOrder, submitOrder } from '../../lib/order.js'
 import { readQueueEntryId } from '../../lib/queue.js'
 import { supabase } from '../../lib/supabase.js'
 
@@ -34,9 +35,45 @@ function OrdersPage() {
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
   const [submitNotice, setSubmitNotice] = useState('')
+  const [submittedOrder, setSubmittedOrder] = useState(null)
+  const [orderStatus, setOrderStatus] = useState(() =>
+    readQueueEntryId() ? 'loading' : 'ready',
+  )
+  const [orderError, setOrderError] = useState('')
+  const [orderReloadKey, setOrderReloadKey] = useState(0)
   const submittingRef = useRef(false)
   const count = cartItemCount(items)
   const hasItems = items.length > 0
+
+  // Muat pesanan yang sudah terkirim untuk antrean ini (sumber: server).
+  useEffect(() => {
+    const entryId = readQueueEntryId()
+    if (!entryId) return undefined
+
+    let ignore = false
+    fetchSubmittedOrder(supabase, entryId)
+      .then((order) => {
+        if (ignore) return
+        setSubmittedOrder(order)
+        setOrderError('')
+        setOrderStatus('ready')
+      })
+      .catch((error) => {
+        if (ignore) return
+        setOrderError(error.message || 'Gagal memuat pesanan')
+        setOrderStatus('error')
+      })
+
+    return () => {
+      ignore = true
+    }
+  }, [orderReloadKey])
+
+  function handleRetryOrder() {
+    setOrderError('')
+    setOrderStatus('loading')
+    setOrderReloadKey((value) => value + 1)
+  }
 
   async function handleSubmitOrder() {
     if (submittingRef.current || !hasItems) return
@@ -57,6 +94,9 @@ function OrdersPage() {
       await submitOrder(supabase, entryId, items)
       clearCart()
       setSubmitNotice('Pesanan berhasil dikirim.')
+      setOrderError('')
+      setOrderStatus('loading')
+      setOrderReloadKey((value) => value + 1)
     } catch (error) {
       setSubmitError(error.message || 'Gagal mengirim pesanan')
     } finally {
@@ -78,9 +118,11 @@ function OrdersPage() {
             Pesanan
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-brand-muted">
-            {hasItems
-              ? 'Periksa kembali item yang akan kamu pesan.'
-              : 'Rincian pesananmu akan tampil di halaman ini.'}
+            {submittedOrder
+              ? 'Pesananmu sudah terkirim ke restoran.'
+              : hasItems
+                ? 'Periksa kembali item yang akan kamu pesan.'
+                : 'Rincian pesananmu akan tampil di halaman ini.'}
           </p>
         </section>
 
@@ -93,7 +135,30 @@ function OrdersPage() {
           </div>
         )}
 
-        {hasItems ? (
+        {orderError && (
+          <div
+            role="alert"
+            className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          >
+            <span>{orderError}</span>
+            <button
+              type="button"
+              onClick={handleRetryOrder}
+              className="shrink-0 cursor-pointer font-semibold underline underline-offset-4"
+            >
+              Coba lagi
+            </button>
+          </div>
+        )}
+
+        {submittedOrder ? (
+          <SubmittedOrderCard order={submittedOrder} />
+        ) : orderStatus === 'loading' ? (
+          <div
+            aria-label="Memuat pesanan"
+            className="mt-5 h-44 animate-pulse rounded-[26px] border border-slate-200/80 bg-white"
+          />
+        ) : hasItems ? (
           <>
             <section
               aria-labelledby="cart-title"

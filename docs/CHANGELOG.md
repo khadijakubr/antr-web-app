@@ -2,6 +2,31 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-09 · Task 5: status Terkirim di tab Pesanan + tombol Kembali ke Menu (selesai)
+
+**File:** `src/lib/order.js`, `src/pages/customer/OrdersPage.jsx`, `src/components/customer/SubmittedOrderCard.jsx` (baru), `tests/order.test.mjs`, `tests/submittedOrderCard.test.mjs` (baru), `docs/PROGRESS.md`
+
+**Ringkasan:**
+- `fetchSubmittedOrder(client, entryId)` membaca `orders` beserta `order_items` dan nama menu dari server, lalu `normalizeSubmittedOrder` memetakan item, jumlah, catatan (`null` → `''`), `price_snapshot`, dan total. Pesanan tanpa item dianggap belum ada (`null`).
+- Komponen `SubmittedOrderCard` menampilkan kartu read-only: badge **Terkirim**, daftar item `jumlah× nama` + catatan + harga baris, **Total harga**, **Bayar di kasir**, dan tombol **Kembali ke Menu** ke `/r/salted/menu`. Tidak ada tombol ubah/hapus.
+- Tab **Pesanan** (`/r/salted/pesanan`) memuat pesanan terkirim saat halaman dibuka (tetap tampil setelah reload), menampilkan skeleton saat memuat dan alert + **Coba lagi** bila gagal. Bila belum ada pesanan dan keranjang kosong, keadaan kosong **Belum ada pesanan** tetap tampil. Setelah kirim sukses, kartu Terkirim langsung dimuat ulang dari server.
+- Story **US-09 selesai**; progres 16/24.
+
+**Bukti verifikasi:**
+- `npm run lint` bersih; `npm run test:unit` **125 PASS / 0 FAIL**; `npm run build` sukses.
+- E2E ponsel 390×844 (pelanggan baru, keranjang `3× Kouign-Amann` catatan `Tanpa gula` + `1× Chocolate Soufflé`, total `Rp200.000`):
+  - Sebelum kirim: **Belum ada pesanan**, **Lihat menu** → `/r/salted/menu`, tanpa kartu Terkirim/tombol Kembali ke Menu.
+  - Klik **Kirim pesanan** → dalam **379 ms** muncul kartu **Terkirim** berisi `3× Kouign-Amann Rp135.000 · Catatan Tanpa gula`, `1× Chocolate Soufflé Rp65.000`, `Total harga Rp200.000`, `Bayar di kasir`, tombol **Kembali ke Menu**; keranjang kosong/tidak tersimpan; tidak ada tombol ubah/hapus; tanpa overflow (`390 = 390`) atau exception.
+  - Reload halaman: status **Terkirim** dan rincian tetap sama dari server, notifikasi sukses tidak muncul lagi.
+  - Klik **Kembali ke Menu** → tiba di `/r/salted/menu` dengan judul **Menu**, tanpa overflow.
+  - Data uji dihapus setelah tes.
+
+**Cara uji manual:**
+1. Daftar antrean baru, buka tab **Pesanan** tanpa isi keranjang → harus tampil **Belum ada pesanan** dan tautan **Lihat menu**.
+2. Tambah item dari Menu lalu klik **Kirim pesanan** di tab **Pesanan** → kartu **Terkirim** tampil dengan item, jumlah, catatan, total, **Bayar di kasir**, dan tombol **Kembali ke Menu**.
+3. Muat ulang halaman → status **Terkirim** tetap tampil (diambil dari server).
+4. Klik **Kembali ke Menu** → kembali ke halaman Menu.
+
 ## 2026-12-17 — US-09 · Task 4: kirim pesanan ke server + tampil di dashboard staf (selesai)
 
 **File:** `src/lib/order.js` (baru), `src/context/CartContext.jsx`, `src/pages/customer/OrdersPage.jsx`, `src/lib/staffDashboard.js`, `src/components/staff/StaffOrderCell.jsx` (baru), `src/components/staff/StaffQueueTables.jsx`, `tests/order.test.mjs` (baru), `tests/staffOrderCell.test.mjs` (baru), `tests/staffDashboard.test.mjs`, `docs/PROGRESS.md`
