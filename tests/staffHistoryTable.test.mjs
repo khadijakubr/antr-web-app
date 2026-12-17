@@ -73,6 +73,7 @@ test('tabel Riwayat menampilkan hasil dengan badge status sesuai warna', () => {
   assert.match(html, /<th[^>]*>No<\/th>/)
   assert.match(html, /<th[^>]*>Nama<\/th>/)
   assert.match(html, /<th[^>]*>Jumlah<\/th>/)
+  assert.match(html, /<th[^>]*>Durasi Makan<\/th>/)
   assert.match(html, /<th[^>]*>Hasil<\/th>/)
 
   assert.match(html, /data-history-row="entry-1"/)
@@ -89,6 +90,15 @@ test('tabel Riwayat menampilkan hasil dengan badge status sesuai warna', () => {
   assert.match(html, /color:#455A64/)
   assert.match(html, /color:#9E9E9E/)
   assert.match(html, /color:#E53935/)
+})
+
+test('tabel Riwayat menampilkan durasi makan per pelanggan', () => {
+  const html = renderTable()
+
+  assert.match(html, /data-history-duration="entry-1"[^>]*>45 menit</)
+  assert.match(html, /data-history-duration="entry-2"[^>]*>—</)
+  assert.match(html, /data-history-duration="entry-3"[^>]*>—</)
+  assert.match(html, /data-history-duration="entry-4"[^>]*>—</)
 })
 
 test('tabel Riwayat menampilkan keadaan kosong saat belum ada hasil', () => {

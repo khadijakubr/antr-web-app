@@ -29,3 +29,20 @@ export function formatQueueDisplay(queueNumber) {
   if (!Number.isFinite(value) || value <= 0) return '—'
   return `A-${100 + Math.trunc(value)}`
 }
+
+// Durasi makan dari detik menjadi teks singkat bahasa Indonesia.
+export function formatDiningDuration(value) {
+  if (value === null || value === undefined || value === '') return '—'
+  const totalSeconds = Number(value)
+  if (!Number.isFinite(totalSeconds) || totalSeconds < 0) return '—'
+
+  const seconds = Math.floor(totalSeconds)
+  if (seconds < 60) return `${seconds} detik`
+
+  const totalMinutes = Math.floor(seconds / 60)
+  if (totalMinutes < 60) return `${totalMinutes} menit`
+
+  const hours = Math.floor(totalMinutes / 60)
+  const minutes = totalMinutes % 60
+  return minutes > 0 ? `${hours} jam ${minutes} menit` : `${hours} jam`
+}

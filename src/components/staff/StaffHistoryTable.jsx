@@ -1,9 +1,10 @@
 import Badge from '../Badge.jsx'
+import { formatDiningDuration } from '../../lib/format.js'
 
 function LoadingRows() {
   return Array.from({ length: 3 }, (_, rowIndex) => (
     <tr key={rowIndex} className="border-t border-slate-100" data-history-loading>
-      {Array.from({ length: 4 }, (_, cellIndex) => (
+      {Array.from({ length: 5 }, (_, cellIndex) => (
         <td key={cellIndex} className="px-3 py-4">
           <span
             className={`block h-4 animate-pulse rounded bg-slate-100 ${
@@ -45,7 +46,7 @@ function StaffHistoryTable({ entries = [], status }) {
       </header>
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[520px] border-collapse text-left text-sm">
+        <table className="w-full min-w-[620px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-y border-slate-200/80 bg-slate-50/70 text-xs font-semibold tracking-[0.06em] text-brand-muted uppercase whitespace-nowrap">
               <th scope="col" className="px-2 py-3 pl-4">
@@ -56,6 +57,9 @@ function StaffHistoryTable({ entries = [], status }) {
               </th>
               <th scope="col" className="px-2 py-3">
                 Jumlah
+              </th>
+              <th scope="col" className="px-2 py-3">
+                Durasi Makan
               </th>
               <th scope="col" className="px-2 py-3 pr-4">
                 Hasil
@@ -68,7 +72,7 @@ function StaffHistoryTable({ entries = [], status }) {
             {!loading && entries.length === 0 && (
               <tr className="border-t border-slate-100">
                 <td
-                  colSpan={4}
+                  colSpan={5}
                   className="px-5 py-10 text-center text-sm text-brand-muted"
                 >
                   Belum ada riwayat antrean.
@@ -91,6 +95,12 @@ function StaffHistoryTable({ entries = [], status }) {
                   </td>
                   <td className="px-2 py-3.5 whitespace-nowrap text-brand-muted">
                     {entry.partySize} orang
+                  </td>
+                  <td
+                    data-history-duration={entry.id}
+                    className="px-2 py-3.5 whitespace-nowrap text-brand-ink tabular-nums"
+                  >
+                    {formatDiningDuration(entry.diningDurationSeconds)}
                   </td>
                   <td className="px-2 py-3.5 pr-4 whitespace-nowrap">
                     <Badge status={entry.status} />

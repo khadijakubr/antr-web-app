@@ -143,6 +143,41 @@ test('normalizeStaffEntry memetakan finished_at dan durasi makan dari database',
   assert.equal(entry.diningDurationSeconds, 2700)
 })
 
+test('normalizeStaffEntry menghitung durasi dari timestamp bila kolom durasi tidak ada', () => {
+  const entry = normalizeStaffEntry({
+    id: 'entry-2b',
+    queue_number: 8,
+    name: 'Citra',
+    party_size: 2,
+    status: 'SELESAI',
+    seated_at: '2026-12-17T04:20:00.000Z',
+    finished_at: '2026-12-17T05:05:00.000Z',
+  })
+
+  assert.equal(entry.diningDurationSeconds, 2700)
+})
+
+test('normalizeStaffEntry memakai durasi database dan mengabaikan timestamp tidak valid', () => {
+  const fromDb = normalizeStaffEntry({
+    id: 'entry-2c',
+    queue_number: 9,
+    status: 'SELESAI',
+    seated_at: '2026-12-17T04:20:00.000Z',
+    finished_at: '2026-12-17T05:05:00.000Z',
+    dining_duration_seconds: 1234,
+  })
+  const invalid = normalizeStaffEntry({
+    id: 'entry-2d',
+    queue_number: 10,
+    status: 'SELESAI',
+    seated_at: 'bukan-tanggal',
+    finished_at: '2026-12-17T05:05:00.000Z',
+  })
+
+  assert.equal(fromDb.diningDurationSeconds, 1234)
+  assert.equal(invalid.diningDurationSeconds, null)
+})
+
 test('normalizeStaffEntry memetakan pesanan beserta item dan catatannya', () => {
   const entry = normalizeStaffEntry({
     id: 'entry-3',

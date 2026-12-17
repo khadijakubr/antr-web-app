@@ -2,6 +2,25 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-18 · Task 2: durasi makan per pelanggan di Riwayat (selesai)
+
+**File:** `src/lib/format.js`, `src/lib/staffDashboard.js`, `src/components/staff/StaffHistoryTable.jsx`, `tests/format.test.mjs`, `tests/staffDashboard.test.mjs`, `tests/staffHistoryTable.test.mjs`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Tambah `formatDiningDuration(seconds)`: `2 detik`, `45 menit`, `1 jam 5 menit`, `2 jam`; nilai kosong/negatif/tidak valid menjadi `—`.
+- `normalizeStaffEntry` memakai `dining_duration_seconds` bila tersedia; bila belum ada, durasi dihitung dari `finished_at - seated_at` (detik, minimal 0). Ini membuat Riwayat tetap menampilkan durasi walau migrasi kolom generated belum dijalankan di database remote (dicek: kolom belum ada).
+- Tabel Riwayat menambah kolom **Durasi Makan** antara **Jumlah** dan **Hasil**; tamu yang selesai menampilkan durasi, tamu dilewati/dibatalkan menampilkan `—`. Lebar minimum tabel disesuaikan menjadi 620 px.
+
+**Bukti verifikasi:**
+- `npm run lint` bersih; `npm run test:unit` **160 PASS / 0 FAIL**; `npm run build` sukses.
+- E2E 1024×768 (database remote tanpa kolom `dining_duration_seconds`): header tabel `NO / NAMA / JUMLAH / DURASI MAKAN / HASIL`; `Uji US-18T2 Menit` (`SELESAI`, `seated_at` 25 menit lalu, `finished_at` 5 menit lalu) → **20 menit**; `Uji US-18T2 Jam` (selisih 65 menit) → **1 jam 5 menit**; `Uji US-18T2 Dilewati` → **—**; tanpa overflow (`1024 = 1024`, lebar tabel 764 px) atau exception; data uji dihapus.
+
+**Cara uji manual:**
+1. Buat tamu sampai **Selesai makan** (atau gunakan data riwayat yang punya `seated_at` dan `finished_at`).
+2. Buka `/staff/riwayat`; kolom **Durasi Makan** menampilkan durasi sesuai selisih waktu duduk sampai selesai (mis. `45 menit`, `1 jam 5 menit`).
+3. Tamu berstatus **Dilewati/Dibatalkan** menampilkan `—` di kolom durasi.
+4. Bila migrasi `dining_duration_seconds` sudah dijalankan, nilai durasi diambil langsung dari kolom database; bila belum, aplikasi menghitung dari timestamp.
+
 ## 2026-12-17 — US-18 · Task 1: tabel hasil di halaman Riwayat (selesai)
 
 **File:** `src/lib/staffDashboard.js`, `src/components/staff/StaffHistoryTable.jsx` (baru), `src/pages/staff/StaffHistoryPage.jsx`, `tests/staffDashboard.test.mjs`, `tests/staffHistoryTable.test.mjs` (baru), `docs/PROGRESS.md`

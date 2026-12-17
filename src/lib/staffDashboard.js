@@ -108,6 +108,15 @@ function normalizeDurationSeconds(value) {
   return Math.trunc(seconds)
 }
 
+// Cadangan bila kolom generated dining_duration_seconds belum tersedia.
+function computeDiningDurationSeconds(seatedAt, finishedAt) {
+  if (!seatedAt || !finishedAt) return null
+  const seated = Date.parse(seatedAt)
+  const finished = Date.parse(finishedAt)
+  if (!Number.isFinite(seated) || !Number.isFinite(finished)) return null
+  return Math.max(0, Math.floor((finished - seated) / 1000))
+}
+
 // Bentuk satu baris antrean untuk tabel staf.
 export function normalizeStaffEntry(row) {
   return {
@@ -123,7 +132,9 @@ export function normalizeStaffEntry(row) {
     calledAt: row.called_at ?? null,
     arriveDeadlineAt: row.arrive_deadline_at ?? null,
     finishedAt: row.finished_at ?? null,
-    diningDurationSeconds: normalizeDurationSeconds(row.dining_duration_seconds),
+    diningDurationSeconds:
+      normalizeDurationSeconds(row.dining_duration_seconds) ??
+      computeDiningDurationSeconds(row.seated_at, row.finished_at),
     order: normalizeStaffOrder(row.orders),
   }
 }
