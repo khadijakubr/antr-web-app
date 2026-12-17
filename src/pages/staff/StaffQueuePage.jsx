@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import SkipCustomerDialog from '../../components/staff/SkipCustomerDialog.jsx'
 import StaffQueueTables from '../../components/staff/StaffQueueTables.jsx'
 import StaffSummaryChips from '../../components/staff/StaffSummaryChips.jsx'
 import {
@@ -7,6 +8,7 @@ import {
   canSeatCustomer,
   fetchStaffDashboard,
   seatCustomer,
+  skipCustomer,
   subscribeToStaffQueue,
 } from '../../lib/staffDashboard.js'
 import { supabase } from '../../lib/supabase.js'
@@ -25,6 +27,8 @@ function StaffQueuePage() {
   const [reloadKey, setReloadKey] = useState(0)
   const [callingId, setCallingId] = useState('')
   const [seatingId, setSeatingId] = useState('')
+  const [skipTarget, setSkipTarget] = useState(null)
+  const [skippingId, setSkippingId] = useState('')
   const loadedRef = useRef(false)
 
   useEffect(() => {
@@ -91,6 +95,24 @@ function StaffQueuePage() {
     }
   }
 
+  async function handleSkipConfirm() {
+    if (!skipTarget || skippingId) return
+    const targetId = skipTarget.id
+    setSkippingId(targetId)
+    try {
+      await skipCustomer(supabase, targetId)
+      setSkipTarget(null)
+      setReloadKey((value) => value + 1)
+    } finally {
+      setSkippingId('')
+    }
+  }
+
+  function handleSkipClose() {
+    if (skippingId) return
+    setSkipTarget(null)
+  }
+
   return (
     <div className="space-y-5">
       <div>
@@ -129,6 +151,16 @@ function StaffQueuePage() {
           callingId={callingId}
           onSeat={handleSeat}
           seatingId={seatingId}
+          onSkip={setSkipTarget}
+          skippingId={skippingId}
+        />
+      )}
+
+      {skipTarget && (
+        <SkipCustomerDialog
+          entry={skipTarget}
+          onClose={handleSkipClose}
+          onConfirm={handleSkipConfirm}
         />
       )}
     </div>

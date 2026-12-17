@@ -2,6 +2,31 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-16 · Task 2: dialog konfirmasi "Lewati <nomor> · <nama>?" (selesai)
+
+**File:** `src/lib/staffDashboard.js`, `src/components/staff/SkipCustomerDialog.jsx`, `src/pages/staff/StaffQueuePage.jsx`, `tests/staffDashboard.test.mjs`, `tests/skipCustomerDialog.test.mjs`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Tambah `skipCustomer(client, entryId)` yang memanggil RPC `skip_customer` dengan `p_queue_entry_id`; meneruskan pesan error server apa adanya (mis. `"Belum melewati tenggat kedatangan"`).
+- Komponen baru `SkipCustomerDialog`: judul **`Lewati <nomor> · <nama>?`** yang diambil langsung dari entri baris (`displayNumber` + `name`), teks singkat alasan, tombol merah **Ya, lewati** dan tombol sekunder **Batal** (fokus awal di **Batal** untuk aksi aman). Escape menutup saat tidak mengirim, scroll dikunci, error server tampil di dalam dialog (`role="alert"`) dan dialog tetap terbuka.
+- `StaffQueuePage` menyimpan `skipTarget`; tombol **Lewati pelanggan** membuka dialog; konfirmasi memanggil `skipCustomer`, menutup dialog, dan memuat ulang dashboard (baris `DIPANGGIL` hilang dari tabel Antrean).
+- Tes unit `skipCustomer` (RPC + validasi input + error server) dan tes SSR dialog (judul sama dengan nomor/nama baris, label tombol, entri lain tidak bocor) ditulis lebih dulu (merah) lalu hijau.
+
+**Bukti verifikasi:**
+- `npm run lint` bersih; `npm run test:unit` **103 PASS / 0 FAIL**; `npm run build` sukses.
+- Uji browser staf 1024×768 (alur nyata `call_customer`, `arrive_minutes=1`, tunggu tenggat):
+  - Klik **Lewati pelanggan** → dialog `role="dialog"` tunggal, judul **`Lewati A-184 · Uji US-16 Task2?`** sama persis dengan nomor/nama baris tabel; tombol **Ya, lewati** dan **Batal**; fokus awal di **Batal**; scroll terkunci; tanpa alert; tanpa overflow (`1024 = 1024`).
+  - Klik **Batal** → dialog tertutup, scroll pulih, tombol tetap aktif, status DB tetap `DIPANGGIL`.
+  - Buka lagi → klik **Ya, lewati** → dialog tertutup, baris hilang dari tabel dalam **963 ms**, scroll pulih, DB `status=DILEWATI`, `end_reason=dilewati`; tanpa exception.
+- Baris uji dibersihkan; `arrive_minutes=15`.
+
+**Cara uji manual:**
+1. Atur `app_config.arrive_minutes` ke `1`, buat antrean → konfirmasi kedatangan → staf panggil (`DIPANGGIL`).
+2. Di `/staff`, tunggu tenggat lewat sampai tombol **Lewati pelanggan** merah, lalu klik.
+3. Pastikan dialog menampilkan `Lewati <nomor> · <nama>?` sesuai baris, dengan tombol **Batal** dan **Ya, lewati**.
+4. Tekan **Batal** → dialog tertutup tanpa mengubah status. Buka lagi, tekan **Ya, lewati** → baris hilang dari tabel Antrean (status jadi `DILEWATI`).
+5. Kembalikan `arrive_minutes` ke `15`.
+
 ## 2026-12-17 — US-16 · Task 1: tombol "Lewati pelanggan" terkunci sampai tenggat (selesai)
 
 **File:** `src/lib/staffDashboard.js`, `src/components/staff/StaffQueueTables.jsx`, `tests/staffDashboard.test.mjs`, `tests/staffSkipButton.test.mjs`, `docs/PROGRESS.md`

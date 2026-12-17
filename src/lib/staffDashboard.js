@@ -169,6 +169,22 @@ export async function seatCustomer(client, entryId) {
   return normalizeStaffEntry(data)
 }
 
+// Lewati tamu yang tidak hadir setelah tenggat; server menolak jika belum lewat.
+export async function skipCustomer(client, entryId) {
+  if (!client) {
+    throw new Error('Supabase belum dikonfigurasi. Isi .env lalu jalankan ulang aplikasi.')
+  }
+  if (!entryId) throw new Error('ID antrean tidak ditemukan')
+
+  const { data, error } = await client.rpc('skip_customer', {
+    p_queue_entry_id: entryId,
+  })
+  if (error) {
+    throw new Error(error.message || 'Gagal melewati pelanggan')
+  }
+  return data ?? 'Pelanggan dilewati'
+}
+
 let staffQueueChannelSequence = 0
 
 // Berlangganan perubahan tabel antrean untuk dashboard staf.

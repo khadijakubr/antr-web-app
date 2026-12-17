@@ -16,6 +16,7 @@ import {
   normalizeStaffOverview,
   seatCustomer,
   shouldShowArriveCountdown,
+  skipCustomer,
   splitStaffEntries,
   subscribeToStaffQueue,
 } from '../src/lib/staffDashboard.js'
@@ -513,4 +514,42 @@ test('canSkipCustomer menolak status lain atau tenggat tidak valid', () => {
   )
   assert.equal(canSkipCustomer(null, Date.now()), false)
   assert.equal(SKIP_WAITING_REASON, 'Aktif setelah hitung mundur selesai')
+})
+
+test('skipCustomer memanggil RPC skip_customer dengan ID antrean', async () => {
+  const rpcCalls = []
+  const client = {
+    async rpc(name, params) {
+      rpcCalls.push({ name, params })
+      return { data: 'Pelanggan dilewati', error: null }
+    },
+  }
+
+  const result = await skipCustomer(client, 'entry-9')
+
+  assert.deepEqual(rpcCalls, [
+    { name: 'skip_customer', params: { p_queue_entry_id: 'entry-9' } },
+  ])
+  assert.equal(result, 'Pelanggan dilewati')
+})
+
+test('skipCustomer menolak input kosong dan meneruskan pesan error server', async () => {
+  await assert.rejects(() => skipCustomer(null, 'entry-9'), /Supabase belum dikonfigurasi/)
+  await assert.rejects(() => skipCustomer({}, ''), /ID antrean tidak ditemukan/)
+
+  await assert.rejects(
+    () =>
+      skipCustomer(
+        {
+          async rpc() {
+            return {
+              data: null,
+              error: { message: 'Belum melewati tenggat kedatangan' },
+            }
+          },
+        },
+        'entry-9',
+      ),
+    /Belum melewati tenggat kedatangan/,
+  )
 })
