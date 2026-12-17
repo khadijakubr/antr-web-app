@@ -2,6 +2,31 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-16 · Task 4: uji tiga kondisi waktu (sebelum, tepat saat, sesudah) (selesai)
+
+**File:** `tests/staffDashboard.test.mjs`, `docs/PROGRESS.md` (verifikasi; kode produk tidak berubah)
+
+**Ringkasan:**
+- Tes `canSkipCustomer` dipecah menjadi tiga kasus eksplisit: **sebelum tenggat** (`false`), **tepat saat tenggat** (`now === deadline` → `true`), dan **sesudah tenggat** (`true`) agar batas waktunya terdokumentasi jelas.
+- Uji E2E mode waktu cepat (`app_config.arrive_minutes=1`) di browser staf 1024×768, alur nyata `call_customer` → tombol **Lewati pelanggan** → dialog → **Ya, lewati**.
+
+**Bukti verifikasi:**
+- `npm run lint` bersih; `npm run test:unit` **105 PASS / 0 FAIL**; `npm run build` sukses.
+- **Sebelum tenggat:**
+  - Sisa ±59 dtk (countdown `01:00`): tombol `disabled` abu-abu + keterangan **Aktif setelah hitung mundur selesai**; RPC `skip_customer` ditolak `"Belum melewati tenggat kedatangan"`; DB tetap `DIPANGGIL`.
+  - Sisa ±1,5 dtk (countdown `00:03`): tombol masih `disabled` abu-abu; RPC tetap ditolak; DB tetap `DIPANGGIL`.
+- **Tepat saat countdown selesai:** begitu countdown menampilkan `00:00`, tombol menjadi aktif/merah pada tick berikutnya (**888 ms** setelah `arrive_deadline_at`), keterangan hilang; latar merah `rgb(229, 57, 53)`, teks putih.
+- **Sesudah tenggat** (+2,3 dtk): tombol tetap aktif merah; klik membuka dialog `Lewati A-186 · Uji US-16 Task4?` → **Ya, lewati** → dialog tertutup, baris hilang dalam **1,04 dtk**, DB `status=DILEWATI`, `end_reason=dilewati`.
+- Tanpa overflow (`1024 = 1024`) atau exception; baris uji dibersihkan; `arrive_minutes=15`.
+
+**Cara uji manual:**
+1. Atur `app_config.arrive_minutes` ke `1`.
+2. Buat antrean → konfirmasi kedatangan → staf panggil (`DIPANGGIL`); buka `/staff`.
+3. **Sebelum:** saat hitung mundur masih berjalan, pastikan tombol **Lewati pelanggan** abu-abu, tidak bisa ditekan, ada keterangan **Aktif setelah hitung mundur selesai**.
+4. **Tepat saat:** ketika hitung mundur tamu mencapai `00:00`, tombol berubah merah dan bisa ditekan tanpa refresh.
+5. **Sesudah:** klik tombol → dialog menyebut nomor & nama → **Ya, lewati** → baris hilang dan status jadi `DILEWATI`.
+6. Kembalikan `arrive_minutes` ke `15`.
+
 ## 2026-12-17 — US-16 · Task 3: penolakan server sebelum tenggat + sinkron layar pelanggan (selesai)
 
 **File:** `docs/PROGRESS.md` (verifikasi; tidak ada perubahan kode produk — aturan server `skip_customer` sudah ada di migrasi dan `skipCustomer`/dialog dari Task 1–2 meneruskan error server; sinkron `DILEWATI` sudah ada dari US-07 Task 2)

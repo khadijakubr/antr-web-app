@@ -4,7 +4,7 @@ Diperbarui: 17 Desember 2026
 
 Legenda: `[x]` selesai · `[ ]` belum
 
-Progres: **14 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02, US-05, US-06, US-07, US-08, US-12, US-13, US-14, US-15).
+Progres: **15 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02, US-05, US-06, US-07, US-08, US-12, US-13, US-14, US-15, US-16).
 
 ## Status story
 
@@ -77,11 +77,11 @@ Progres: **14 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02,
   - [x] Task 1: pop-up meja siap saat `DIPANGGIL` di halaman mana pun (judul, nomor besar, satu instruksi "Tunjukkan layar ini ke pelayan", hitung mundur dari `arrive_deadline_at`), tanpa pengulangan teks/notifikasi ganda; sticky hijau — `shouldShowTableReadyPopup` + `TableReadyPopup` global di `CustomerLayout`; pop-up 604 ms real-time, isi tepat satu instruksi, timer 15:00 → 14:58 dari deadline server (900 dtk), sticky hijau `#F4FBF5`/border `#43A047` muncul setelah pop-up ditutup dan tetap di Pesanan, pop-up juga tampil di `/status`, 93 unit test PASS
   - [x] Task 2: layar "Antrean dilewati" saat `DILEWATI`: alasan singkat + tombol Daftar Ulang; sticky menghilang — `getQueueEndedScreen('DILEWATI')` + redirect dari `CustomerLayout` ke `/r/salted/status` dengan state hasil; skip dari halaman Menu: layar **Antrean dilewati** + alasan dalam 567 ms, sticky/pop-up/storage hilang, tombol **Daftar Ulang** ke `/r/salted`, DB `DILEWATI`/`dilewati`, 93 unit test PASS
   - [x] Task 3: layar "Selamat makan" saat `SEDANG_MAKAN`: ringkasan pesanan (kosong dulu), "Bayar di kasir", tombol Kembali ke Beranda; sticky menghilang — `DiningScreen` global di `CustomerLayout` + `diningAcknowledgedId`; `seat_customer` dari halaman Menu 328 ms menampilkan **Selamat makan** `#A-181`, **Ringkasan Pesanan** kosong, **Bayar di kasir**, tombol **Kembali ke Beranda**, sticky/nav/dialog hilang, klik beranda ke `/r/salted`, 94 unit test PASS
-- [ ] **US-16** — Tombol Lewati terkunci sampai hitung mundur berakhir (3 jam)
+- [x] **US-16** — Tombol Lewati terkunci sampai hitung mundur berakhir (3 jam)
   - [x] Task 1: tombol "Lewati pelanggan" nonaktif abu-abu sampai `arrive_deadline_at` lewat dengan keterangan "Aktif setelah hitung mundur selesai"; setelah waktu habis aktif dan merah — `canSkipCustomer(entry, now)` + `SKIP_WAITING_REASON`; `SkipButton` di `StaffQueueTables` dengan tick tiap detik (hanya baris `DIPANGGIL`); E2E staf 1024×768: sebelum tenggat disabled abu-abu + keterangan, aktif `rgb(229, 57, 53)` + teks putih 569 ms setelah tenggat tanpa refresh, 99 unit test PASS
   - [x] Task 2: dialog konfirmasi yang menyebut nomor dan nama pelanggan yang sama (contoh "Lewati A-104 · Raka?") dengan tombol "Batal" dan "Ya, lewati" — `SkipCustomerDialog` global di `StaffQueuePage` + `skipCustomer` RPC; judul dialog `Lewati A-184 · Uji US-16 Task2?` sama dengan baris tabel, fokus awal di **Batal**, Escape/scroll lock, **Ya, lewati** → baris hilang dalam 963 ms, DB `DILEWATI`/`dilewati`, 103 unit test PASS
   - [x] Task 3: server menolak `skip_customer` sebelum tenggat; aksi `DIPANGGIL` → `DILEWATI` sinkron ke layar pelanggan — RPC nyata sebelum tenggat (sisa 59,6 dtk) ditolak `"Belum melewati tenggat kedatangan"` dan status tetap `DIPANGGIL`; staf klik **Ya, lewati** di UI dengan layar pelanggan terbuka di `/r/salted/menu`: pelanggan otomatis pindah ke `/r/salted/status` **Antrean dilewati** dalam 1,3 dtk tanpa refresh, sticky/pop-up/storage hilang, baris staf hilang, DB `DILEWATI`/`dilewati`
-  - [ ] Task 4: uji tiga kondisi dengan mode waktu cepat: sebelum, tepat saat, dan sesudah countdown
+  - [x] Task 4: uji tiga kondisi dengan mode waktu cepat: sebelum, tepat saat, dan sesudah countdown — tes batas waktu dipecah eksplisit (`canSkipCustomer` sebelum/tepat/sesudah); E2E `arrive_minutes=1`: **sebelum** (sisa 59 dtk & 1,5 dtk) tombol abu-abu disabled + keterangan, RPC ditolak `"Belum melewati tenggat kedatangan"`, DB tetap `DIPANGGIL`; **tepat saat** countdown `00:00` tombol aktif/merah (tick pertama ≤1 dtk); **sesudah** (+2,3 dtk) klik dialog `Lewati A-186 · Uji US-16 Task4?` → `DILEWATI`/`dilewati` dalam 1,04 dtk, 105 unit test PASS
 - [ ] **US-09**
 - [ ] **US-10**
 - [ ] **US-17**

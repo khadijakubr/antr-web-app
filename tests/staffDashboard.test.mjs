@@ -472,24 +472,24 @@ test('subscribeToStaffQueue berlangganan perubahan queue_entries dan bisa dilepa
   assert.equal(subscribeToStaffQueue(null, () => {})(), undefined)
 })
 
-test('canSkipCustomer hanya aktif untuk DIPANGGIL setelah tenggat kedatangan', () => {
-  const deadline = '2026-12-16T06:15:00.000Z'
-  const entry = { status: 'DIPANGGIL', arriveDeadlineAt: deadline }
+const SKIP_DEADLINE = '2026-12-16T06:15:00.000Z'
+const SKIP_ENTRY = { status: 'DIPANGGIL', arriveDeadlineAt: SKIP_DEADLINE }
 
+test('canSkipCustomer sebelum tenggat: tetap terkunci', () => {
   assert.equal(
-    canSkipCustomer(entry, Date.parse('2026-12-16T06:14:59.000Z')),
+    canSkipCustomer(SKIP_ENTRY, Date.parse('2026-12-16T06:14:59.000Z')),
     false,
-    'sebelum tenggat',
   )
+})
+
+test('canSkipCustomer tepat saat tenggat: sudah aktif', () => {
+  assert.equal(canSkipCustomer(SKIP_ENTRY, Date.parse(SKIP_DEADLINE)), true)
+})
+
+test('canSkipCustomer sesudah tenggat: tetap aktif', () => {
   assert.equal(
-    canSkipCustomer(entry, Date.parse(deadline)),
+    canSkipCustomer(SKIP_ENTRY, Date.parse('2026-12-16T06:15:01.000Z')),
     true,
-    'tepat saat tenggat',
-  )
-  assert.equal(
-    canSkipCustomer(entry, Date.parse('2026-12-16T06:15:01.000Z')),
-    true,
-    'sesudah tenggat',
   )
 })
 
