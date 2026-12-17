@@ -2,6 +2,29 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-18 · Task 3: urutan terbaru & real-time di Riwayat (selesai)
+
+**File:** `src/lib/staffDashboard.js`, `src/pages/staff/StaffHistoryPage.jsx`, `tests/staffDashboard.test.mjs`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Tambah `sortStaffHistory(entries)`: urutkan terbaru di atas berdasarkan `finishedAt ?? createdAt` (tanpa mengubah array asli); bila waktu sama, nomor antrean lebih besar di atas. `fetchStaffHistory` memakai urutan ini dan query database `.order('created_at', { ascending: false })`.
+- Tambah `subscribeToStaffHistory(client, onChange)`: berlangganan `postgres_changes` tabel `queue_entries` (channel `staff-history-<n>`), lepas channel saat unmount.
+- `StaffHistoryPage` memasang langganan real-time; setiap perubahan antrean memicu muat ulang riwayat sehingga baris hasil baru muncul di urutan teratas tanpa refresh.
+- Catatan: status `SELESAI` punya `finished_at`; `DILEWATI`/`DIBATALKAN` belum punya timestamp hasil di database, sehingga urutannya memakai `created_at` sebagai fallback.
+
+**Bukti verifikasi:**
+- `npm run lint` bersih; `npm run test:unit` **163 PASS / 0 FAIL**; `npm run build` sukses.
+- E2E 1024×768:
+  - Data uji awal tampil berurutan **terbaru di atas**: `A-236 Uji US-18T3 Baru` (selesai 2 jam lalu) → `A-235 Uji US-18T3 Tengah` (dilewati, daftar 4 jam lalu) → `A-234 Uji US-18T3 Lama` (selesai 6 jam lalu).
+  - Halaman dibiarkan terbuka, lalu baris `A-237 Uji US-18T3 Live` (selesai sekarang) di-insert dari klien lain: muncul di indeks 0 dalam **832 ms** tanpa reload (marker `window.__us18NoReload` tetap `tetap`).
+  - Tanpa overflow (`1024 = 1024`) atau exception; data uji dihapus.
+
+**Cara uji manual:**
+1. Buka `/staff/riwayat`; pastikan baris paling atas adalah hasil yang paling baru.
+2. Biarkan halaman terbuka di satu tab, lalu dari tab/perangkat lain tandai tamu **Selesai makan**, **Lewati pelanggan**, atau batalkan antrean.
+3. Kembali ke tab Riwayat tanpa refresh: baris hasil baru muncul di bagian atas dengan badge dan durasi yang benar.
+4. Muat ulang halaman; urutan terbaru di atas tetap sama.
+
 ## 2026-12-17 — US-18 · Task 2: durasi makan per pelanggan di Riwayat (selesai)
 
 **File:** `src/lib/format.js`, `src/lib/staffDashboard.js`, `src/components/staff/StaffHistoryTable.jsx`, `tests/format.test.mjs`, `tests/staffDashboard.test.mjs`, `tests/staffHistoryTable.test.mjs`, `docs/PROGRESS.md`

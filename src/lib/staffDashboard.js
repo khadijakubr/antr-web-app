@@ -225,11 +225,32 @@ export async function fetchStaffHistory(client) {
     )
     .eq('restaurant_id', row.restaurant_id)
     .in('status', HISTORY_QUEUE_STATUSES)
+    .order('created_at', { ascending: false })
 
   if (entriesError) {
     throw new Error(entriesError.message || 'Gagal memuat riwayat antrean')
   }
-  return (rows ?? []).map(normalizeStaffEntry)
+  return sortStaffHistory((rows ?? []).map(normalizeStaffEntry))
+}
+
+function historyTimestamp(entry) {
+  const value = entry?.finishedAt ?? entry?.createdAt
+  const ms = Date.parse(value)
+  return Number.isFinite(ms) ? ms : 0
+}
+
+// Riwayat terbaru di atas: waktu hasil (atau waktu daftar bila belum selesai).
+export function sortStaffHistory(entries = []) {
+  const list = Array.isArray(entries) ? [...entries] : []
+  return list.sort((a, b) => {
+    const timeDiff = historyTimestamp(b) - historyTimestamp(a)
+    if (timeDiff !== 0) return timeDiff
+    const numberA = Number(a?.queueNumber)
+    const numberB = Number(b?.queueNumber)
+    const safeA = Number.isFinite(numberA) ? numberA : 0
+    const safeB = Number.isFinite(numberB) ? numberB : 0
+    return safeB - safeA
+  })
 }
 
 // Panggil tamu yang sudah TERKONFIRMASI; server memulai tenggat kedatangan.
@@ -297,6 +318,31 @@ export async function skipCustomer(client, entryId) {
     throw new Error(error.message || 'Gagal melewati pelanggan')
   }
   return data ?? 'Pelanggan dilewati'
+}
+
+let staffHistoryChannelSequence = 0
+
+// Berlangganan perubahan antrean untuk halaman Riwayat staf.
+export function subscribeToStaffHistory(client, onChange) {
+  if (!client) return () => {}
+
+  staffHistoryChannelSequence += 1
+  const channel = client
+    .channel(`staff-history-${staffHistoryChannelSequence}`)
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: 'queue_entries',
+      },
+      () => onChange(),
+    )
+    .subscribe()
+
+  return () => {
+    client.removeChannel(channel)
+  }
 }
 
 let staffQueueChannelSequence = 0

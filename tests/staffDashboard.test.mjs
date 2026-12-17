@@ -22,7 +22,9 @@ import {
   seatCustomer,
   shouldShowArriveCountdown,
   skipCustomer,
+  sortStaffHistory,
   splitStaffEntries,
+  subscribeToStaffHistory,
   subscribeToStaffQueue,
 } from '../src/lib/staffDashboard.js'
 
@@ -440,8 +442,8 @@ test('fetchStaffHistory mengambil baris berstatus akhir untuk restoran staf', as
     entries.map((entry) => [entry.displayNumber, entry.name, entry.status]),
     [
       ['A-101', 'Raka', 'SELESAI'],
-      ['A-102', 'Sari', 'DILEWATI'],
       ['A-103', 'Bima', 'DIBATALKAN'],
+      ['A-102', 'Sari', 'DILEWATI'],
     ],
   )
   assert.equal(entries[0].finishedAt, '2026-12-17T05:05:00.000Z')
@@ -459,6 +461,112 @@ test('fetchStaffHistory mengambil baris berstatus akhir untuk restoran staf', as
     ['eq', 'restaurant_id', 'resto-1'],
     ['in', 'status', HISTORY_QUEUE_STATUSES],
   ])
+  assert.deepEqual(client.ordering, {
+    column: 'created_at',
+    options: { ascending: false },
+  })
+})
+
+test('sortStaffHistory mengurutkan terbaru di atas tanpa mengubah array asli', () => {
+  const entries = [
+    {
+      id: 'old-finished',
+      queueNumber: 1,
+      createdAt: '2026-12-17T04:00:00.000Z',
+      finishedAt: '2026-12-17T05:00:00.000Z',
+    },
+    {
+      id: 'new-finished',
+      queueNumber: 2,
+      createdAt: '2026-12-17T04:10:00.000Z',
+      finishedAt: '2026-12-17T05:10:00.000Z',
+    },
+    {
+      id: 'new-cancel',
+      queueNumber: 3,
+      createdAt: '2026-12-17T05:20:00.000Z',
+      finishedAt: null,
+    },
+    {
+      id: 'old-skip',
+      queueNumber: 4,
+      createdAt: '2026-12-17T04:30:00.000Z',
+      finishedAt: null,
+    },
+  ]
+
+  const sorted = sortStaffHistory(entries)
+
+  assert.deepEqual(
+    sorted.map((entry) => entry.id),
+    ['new-cancel', 'new-finished', 'old-finished', 'old-skip'],
+  )
+  assert.equal(entries[0].id, 'old-finished')
+})
+
+test('sortStaffHistory memakai nomor antrean sebagai tie-breaker dan aman input kosong', () => {
+  const sorted = sortStaffHistory([
+    {
+      id: 'lower',
+      queueNumber: 5,
+      createdAt: '2026-12-17T05:00:00.000Z',
+      finishedAt: null,
+    },
+    {
+      id: 'higher',
+      queueNumber: 7,
+      createdAt: '2026-12-17T05:00:00.000Z',
+      finishedAt: null,
+    },
+  ])
+
+  assert.deepEqual(sorted.map((entry) => entry.id), ['higher', 'lower'])
+  assert.deepEqual(sortStaffHistory(null), [])
+})
+
+test('subscribeToStaffHistory berlangganan queue_entries saja lalu bisa dilepas', () => {
+  const events = []
+  const removed = []
+  const client = {
+    channel(name) {
+      events.push(`channel:${name}`)
+      const channel = {
+        on(type, config, callback) {
+          events.push({ type, config, callback })
+          return channel
+        },
+        subscribe() {
+          events.push('subscribe')
+          return channel
+        },
+      }
+      return channel
+    },
+    removeChannel(channel) {
+      removed.push(channel)
+    },
+  }
+
+  let changed = 0
+  const unsubscribe = subscribeToStaffHistory(client, () => {
+    changed += 1
+  })
+
+  assert.match(events[0], /^channel:staff-history-\d+$/)
+  assert.equal(events[1].type, 'postgres_changes')
+  assert.deepEqual(events[1].config, {
+    event: '*',
+    schema: 'public',
+    table: 'queue_entries',
+  })
+  assert.equal(events[2], 'subscribe')
+
+  events[1].callback()
+  assert.equal(changed, 1)
+
+  unsubscribe()
+  assert.equal(removed.length, 1)
+  assert.equal(subscribeToStaffHistory(null, () => {})(), undefined)
 })
 
 test('fetchStaffHistory mengembalikan daftar kosong bila restoran tidak ada', async () => {

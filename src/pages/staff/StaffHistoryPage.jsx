@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import StaffHistoryTable from '../../components/staff/StaffHistoryTable.jsx'
-import { fetchStaffHistory } from '../../lib/staffDashboard.js'
+import {
+  fetchStaffHistory,
+  subscribeToStaffHistory,
+} from '../../lib/staffDashboard.js'
 import { supabase } from '../../lib/supabase.js'
 
 function StaffHistoryPage() {
@@ -31,6 +34,12 @@ function StaffHistoryPage() {
       ignore = true
     }
   }, [reloadKey])
+
+  useEffect(() => {
+    return subscribeToStaffHistory(supabase, () => {
+      setReloadKey((value) => value + 1)
+    })
+  }, [])
 
   function handleRetry() {
     if (status === 'error') setStatus('loading')
