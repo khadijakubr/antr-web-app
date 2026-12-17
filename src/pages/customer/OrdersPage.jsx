@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import CustomerHeader from '../../components/CustomerHeader.jsx'
 import CartItemList from '../../components/customer/CartItemList.jsx'
 import CartSummary from '../../components/customer/CartSummary.jsx'
+import OrderWarning from '../../components/customer/OrderWarning.jsx'
 import { useCart } from '../../hooks/useCart.js'
 import { cartItemCount, cartTotal } from '../../lib/cart.js'
 
@@ -74,6 +75,7 @@ function OrdersPage() {
               </div>
             </section>
             <CartSummary total={cartTotal(items)} />
+            <OrderWarning />
           </>
         ) : (
           <section className="mt-5 rounded-[26px] border border-dashed border-slate-300 bg-white/60 p-6 text-center">

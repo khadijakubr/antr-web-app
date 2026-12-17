@@ -2,6 +2,25 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-09 · Task 3: kotak peringatan sebelum kirim (selesai)
+
+**File:** `src/components/customer/OrderWarning.jsx` (baru), `src/pages/customer/OrdersPage.jsx`, `tests/orderWarning.test.mjs` (baru), `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Komponen `OrderWarning` menampilkan kotak peringatan amber dengan ikon segitiga dan teks persis: **"Pesanan tidak dapat diubah atau dibatalkan setelah dikirim."**
+- Ditempel di halaman **Pesanan** tepat setelah `CartSummary`, sebelum area tombol kirim (Task 4), dan hanya muncul saat keranjang berisi.
+
+**Bukti verifikasi:**
+- `npm run lint` bersih; `npm run test:unit` **115 PASS / 0 FAIL**; `npm run build` sukses.
+- E2E ponsel 390×844 (keranjang 2 Butter Croissant, total `Rp64.000`):
+  - Kotak peringatan tampil (`role="note"`, `aria-label="Peringatan sebelum kirim"`), teks persis muncul **1 kali**, berada di bawah ringkasan total, latar amber, lebar 358 px; tanpa overflow (`390 = 390`) atau exception.
+  - Tanpa item: keadaan **Belum ada pesanan**, kotak peringatan dan **Bayar di kasir** tidak tampil; tanpa overflow.
+
+**Cara uji manual:**
+1. Isi keranjang dari menu lalu buka tab **Pesanan**.
+2. Pastikan di bawah **Total harga / Bayar di kasir** tampil kotak kuning berisi **"Pesanan tidak dapat diubah atau dibatalkan setelah dikirim."**
+3. Hapus semua item → kotak peringatan ikut hilang dan tampil **Belum ada pesanan**.
+
 ## 2026-12-17 — US-09 · Task 2: ubah/hapus item, total harga, dan "Bayar di kasir" (selesai)
 
 **File:** `src/lib/cart.js`, `src/context/CartContext.jsx`, `src/components/customer/CartItemList.jsx`, `src/components/customer/CartSummary.jsx` (baru), `src/pages/customer/OrdersPage.jsx`, `tests/cart.test.mjs`, `tests/cartItems.test.mjs`, `tests/cartSummary.test.mjs` (baru), `docs/PROGRESS.md`

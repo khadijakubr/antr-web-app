@@ -85,7 +85,7 @@ Progres: **15 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02,
 - [ ] **US-09** — Tinjau keranjang dan kirim pesanan (5 jam)
   - [x] Task 1: halaman keranjang: daftar item, jumlah, dan catatan (catatan item tampil di bawah nama) — komponen `CartItemList` di tab **Pesanan** (`/r/salted/pesanan`) menampilkan nama, jumlah `3×`/`1×`, catatan di bawah nama; E2E 390×844: 2 baris, `4 item`, `Catatan Bungkus terpisah` muncul sekali; tambah item dari Menu lewat UI langsung tampil di keranjang (`Kouign-Amann`, `1×`), tanpa overflow/exception
   - [x] Task 2: ubah dan hapus item, tampilkan total harga dan tulisan "Bayar di kasir" — tombol `−`/`+` (batas 1–30, tombol nonaktif di batas) dan **Hapus** per baris; harga baris + `CartSummary` total harga dan **Bayar di kasir**; E2E 390×844: `2×`+`1×` = `Rp92.000` → plus `3×` = `Rp124.000` (bertahan setelah reload) → minus kembali `Rp92.000` → hapus Butter Croissant sisa `Rp28.000` → hapus terakhir jadi keadaan kosong, storage terhapus, badge hilang
-  - [ ] Task 3: kotak peringatan sebelum kirim: "Pesanan tidak dapat diubah atau dibatalkan setelah dikirim."
+  - [x] Task 3: kotak peringatan sebelum kirim: "Pesanan tidak dapat diubah atau dibatalkan setelah dikirim." — komponen `OrderWarning` (`role="note"`, ikon segitiga amber, latar amber) tampil di bawah ringkasan total saat keranjang berisi; E2E 390×844: teks persis muncul sekali, berada setelah ringkasan, lebar 358 px tanpa overflow; keadaan kosong tanpa peringatan
   - [ ] Task 4: kirim pesanan: simpan ke tabel orders dan order_items, validasi di server bahwa item tidak berstatus Habis; tampil di dashboard
   - [ ] Task 5: tombol "Kembali ke Menu" dan tab Pesanan (status Terkirim, keadaan kosong bila belum ada); uji alurnya
 - [ ] **US-10**
