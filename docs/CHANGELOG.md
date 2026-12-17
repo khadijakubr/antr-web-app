@@ -2,6 +2,26 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-18 · Task 1: tabel hasil di halaman Riwayat (selesai)
+
+**File:** `src/lib/staffDashboard.js`, `src/components/staff/StaffHistoryTable.jsx` (baru), `src/pages/staff/StaffHistoryPage.jsx`, `tests/staffDashboard.test.mjs`, `tests/staffHistoryTable.test.mjs` (baru), `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Tambah `HISTORY_QUEUE_STATUSES` (`SELESAI`, `DILEWATI`, `DIBATALKAN`, `DIBATALKAN_OTOMATIS`) dan `fetchStaffHistory(client)`: ambil `restaurant_id` dari RPC `get_queue_summary`, lalu baca `queue_entries` restoran tersebut dengan status akhir (semua tanggal), dinormalisasi lewat `normalizeStaffEntry`.
+- Komponen `StaffHistoryTable`: tabel **No / Nama / Jumlah / Hasil**, badge status memakai `Badge` yang sama dengan dashboard (warna konsisten), jumlah tamu, baris skeleton saat loading, dan keadaan kosong **Belum ada riwayat antrean.**
+- `StaffHistoryPage` memuat riwayat saat halaman dibuka, menampilkan alert + tombol **Coba lagi** bila gagal, dan tetap mempertahankan tabel saat muat ulang gagal setelah data pernah tampil.
+- `DIBATALKAN_OTOMATIS` tetap ditampilkan sebagai **Dibatalkan Otomatis** dengan warna merah `#E53935` agar hasil pembatalan otomatis tidak tertukar dengan pembatalan pelanggan.
+
+**Bukti verifikasi:**
+- `npm run lint` bersih; `npm run test:unit` **155 PASS / 0 FAIL**; `npm run build` sukses.
+- E2E 1024×768: login staf → klik **Riwayat** di sidebar → `/staff/riwayat` aktif (menu Riwayat `aria-current="page"`), heading **Riwayat**, tabel No/Nama/Jumlah/Hasil; data uji 4 status tampil dengan benar: `A-212 Uji US-18 Selesai` (`Selesai`, `rgb(69, 90, 100)`), `A-213 Uji US-18 Dilewati` (`Dilewati`, `rgb(158, 158, 158)`), `A-214 Uji US-18 Dibatalkan` (`Dibatalkan`, `rgb(229, 57, 53)`), `A-215 Uji US-18 Batal Otomatis` (`Dibatalkan Otomatis`, `rgb(229, 57, 53)`); tanpa overflow (`1024 = 1024`) atau exception; data uji dihapus.
+
+**Cara uji manual:**
+1. Login staf di `/staff/login`, klik **Riwayat** di sidebar kiri.
+2. Pastikan halaman `/staff/riwayat` terbuka dan menu **Riwayat** aktif.
+3. Buat tamu dengan hasil berbeda (selesai makan, dilewati, dibatalkan) lalu buka Riwayat: setiap baris tampil dengan nomor, nama, jumlah orang, dan badge **Selesai / Dilewati / Dibatalkan** berwarna sesuai palet status.
+4. Bila belum ada data akhir, pastikan pesan **Belum ada riwayat antrean.** tampil.
+
 ## 2026-12-17 — US-19 · Task 2: filter kategori menu (selesai)
 
 **File:** `src/lib/menu.js`, `src/components/customer/MenuCategoryFilter.jsx` (baru), `src/pages/customer/MenuPage.jsx`, `tests/menuCategoryFilter.test.mjs` (baru), `docs/PROGRESS.md`

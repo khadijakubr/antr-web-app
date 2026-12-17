@@ -10,6 +10,14 @@ export const ACTIVE_QUEUE_STATUSES = [
 
 const DASHBOARD_STATUSES = [...ACTIVE_QUEUE_STATUSES, 'SEDANG_MAKAN']
 
+// Status akhir yang tampil di halaman Riwayat staf.
+export const HISTORY_QUEUE_STATUSES = [
+  'SELESAI',
+  'DILEWATI',
+  'DIBATALKAN',
+  'DIBATALKAN_OTOMATIS',
+]
+
 export const CALL_DISABLED_REASON = 'Menunggu konfirmasi kedatangan'
 export const SEAT_DISABLED_REASON = 'Hanya untuk tamu yang sudah dipanggil'
 export const SKIP_WAITING_REASON = 'Aktif setelah hitung mundur selesai'
@@ -183,6 +191,34 @@ export async function fetchStaffDashboard(client) {
 export async function fetchStaffOverview(client) {
   const { overview } = await fetchStaffDashboard(client)
   return overview
+}
+
+// Ambil riwayat antrean yang sudah berakhir untuk restoran staf.
+export async function fetchStaffHistory(client) {
+  if (!client) {
+    throw new Error('Supabase belum dikonfigurasi. Isi .env lalu jalankan ulang aplikasi.')
+  }
+
+  const { data, error } = await client.rpc('get_queue_summary')
+  if (error) {
+    throw new Error(error.message || 'Gagal memuat ringkasan antrean')
+  }
+
+  const row = Array.isArray(data) ? data[0] : data
+  if (!row?.restaurant_id) return []
+
+  const { data: rows, error: entriesError } = await client
+    .from('queue_entries')
+    .select(
+      'id, queue_number, name, phone, party_size, status, created_at, seated_at, finished_at, end_reason',
+    )
+    .eq('restaurant_id', row.restaurant_id)
+    .in('status', HISTORY_QUEUE_STATUSES)
+
+  if (entriesError) {
+    throw new Error(entriesError.message || 'Gagal memuat riwayat antrean')
+  }
+  return (rows ?? []).map(normalizeStaffEntry)
 }
 
 // Panggil tamu yang sudah TERKONFIRMASI; server memulai tenggat kedatangan.

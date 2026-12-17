@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {
   ACTIVE_QUEUE_STATUSES,
   CALL_DISABLED_REASON,
+  HISTORY_QUEUE_STATUSES,
   SEAT_DISABLED_REASON,
   SKIP_WAITING_REASON,
   callCustomer,
@@ -11,6 +12,7 @@ import {
   canSeatCustomer,
   canSkipCustomer,
   fetchStaffDashboard,
+  fetchStaffHistory,
   fetchStaffOverview,
   finishCustomer,
   getJakartaDateString,
@@ -343,6 +345,112 @@ test('fetchStaffDashboard mengambil ringkasan dan baris antrean hari ini', async
     column: 'queue_number',
     options: { ascending: true },
   })
+})
+
+test('HISTORY_QUEUE_STATUSES mencakup selesai, dilewati, dan dibatalkan', () => {
+  assert.deepEqual(HISTORY_QUEUE_STATUSES, [
+    'SELESAI',
+    'DILEWATI',
+    'DIBATALKAN',
+    'DIBATALKAN_OTOMATIS',
+  ])
+})
+
+test('fetchStaffHistory mengambil baris berstatus akhir untuk restoran staf', async () => {
+  const client = clientWith({
+    summary: { restaurant_id: 'resto-1' },
+    rows: [
+      {
+        id: 'entry-1',
+        queue_number: 1,
+        name: 'Raka',
+        phone: '081234567890',
+        party_size: 4,
+        status: 'SELESAI',
+        created_at: '2026-12-17T04:00:00.000Z',
+        seated_at: '2026-12-17T04:20:00.000Z',
+        finished_at: '2026-12-17T05:05:00.000Z',
+        end_reason: 'selesai',
+      },
+      {
+        id: 'entry-2',
+        queue_number: 2,
+        name: 'Sari',
+        phone: '081234567891',
+        party_size: 2,
+        status: 'DILEWATI',
+        created_at: '2026-12-17T04:10:00.000Z',
+        seated_at: null,
+        finished_at: null,
+        end_reason: 'dilewati',
+      },
+      {
+        id: 'entry-3',
+        queue_number: 3,
+        name: 'Bima',
+        phone: '081234567892',
+        party_size: 2,
+        status: 'DIBATALKAN',
+        created_at: '2026-12-17T04:15:00.000Z',
+        seated_at: null,
+        finished_at: null,
+        end_reason: 'dibatalkan_pelanggan',
+      },
+    ],
+  })
+
+  const entries = await fetchStaffHistory(client)
+
+  assert.deepEqual(
+    entries.map((entry) => [entry.displayNumber, entry.name, entry.status]),
+    [
+      ['A-101', 'Raka', 'SELESAI'],
+      ['A-102', 'Sari', 'DILEWATI'],
+      ['A-103', 'Bima', 'DIBATALKAN'],
+    ],
+  )
+  assert.equal(entries[0].finishedAt, '2026-12-17T05:05:00.000Z')
+  assert.deepEqual(client.calls.slice(0, 2), [
+    'get_queue_summary',
+    'from:queue_entries',
+  ])
+  const selectedColumns = client.calls.find((call) =>
+    call.startsWith('select:'),
+  )
+  assert.match(selectedColumns, /finished_at/)
+  assert.match(selectedColumns, /seated_at/)
+  assert.match(selectedColumns, /end_reason/)
+  assert.deepEqual(client.filters, [
+    ['eq', 'restaurant_id', 'resto-1'],
+    ['in', 'status', HISTORY_QUEUE_STATUSES],
+  ])
+})
+
+test('fetchStaffHistory mengembalikan daftar kosong bila restoran tidak ada', async () => {
+  const client = clientWith({ summary: null, rows: [] })
+  assert.deepEqual(await fetchStaffHistory(client), [])
+})
+
+test('fetchStaffHistory melempar error RPC dan error daftar', async () => {
+  await assert.rejects(
+    () =>
+      fetchStaffHistory(
+        clientWith({ summary: null, rpcError: { message: 'rpc gagal' } }),
+      ),
+    /rpc gagal/,
+  )
+  await assert.rejects(
+    () =>
+      fetchStaffHistory(
+        clientWith({
+          summary: { restaurant_id: 'resto-1' },
+          rows: [],
+          rowsError: { message: 'daftar gagal' },
+        }),
+      ),
+    /daftar gagal/,
+  )
+  await assert.rejects(() => fetchStaffHistory(null), /Supabase belum dikonfigurasi/)
 })
 
 test('fetchStaffOverview mengembalikan ringkasan saja', async () => {
