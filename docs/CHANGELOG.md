@@ -2,6 +2,30 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-16 · Task 3: penolakan server sebelum tenggat + sinkron layar pelanggan (selesai)
+
+**File:** `docs/PROGRESS.md` (verifikasi; tidak ada perubahan kode produk — aturan server `skip_customer` sudah ada di migrasi dan `skipCustomer`/dialog dari Task 1–2 meneruskan error server; sinkron `DILEWATI` sudah ada dari US-07 Task 2)
+
+**Ringkasan:**
+- Memastikan RPC `skip_customer` menolak panggilan sebelum `arrive_deadline_at` dengan pesan `"Belum melewati tenggat kedatangan"` dan tidak mengubah baris (`DIPANGGIL`).
+- Memastikan jalur UI staf (klik **Lewati pelanggan** → dialog **Lewati A-185 · Uji US-16 Task3?** → **Ya, lewati**) memicu perubahan real-time pada layar pelanggan yang sedang terbuka di rute lain: `CustomerLayout` menerima status `DILEWATI` lewat Realtime, membersihkan storage/entry, dan mengarahkan ke layar **Antrean dilewati**.
+- Error server dari `skipCustomer` tetap tampil sebagai alert di dialog bila terjadi penolakan (perilaku dari Task 2, sudah ditutup tes unit).
+
+**Bukti verifikasi:**
+- Uji dua browser sekaligus (pelanggan 390×844 di `/r/salted/menu`, staf 1024×768 di `/staff`), alur nyata `call_customer` dengan `arrive_minutes=1`:
+  - Sebelum tenggat (sisa ±59,6 dtk): `skip_customer` ditolak `"Belum melewati tenggat kedatangan"`, `data=null`, status DB tetap `DIPANGGIL`.
+  - Sebelum skip, pelanggan di `/r/salted/menu` menampilkan sticky hijau `MEJA SIAP #A-185 · Tunjukkan layar ini ke pelayan Wajib tiba dalam 00:59`.
+  - Setelah tenggat, staf klik **Lewati pelanggan** → dialog `Lewati A-185 · Uji US-16 Task3?` → **Ya, lewati** → layar pelanggan pindah ke `/r/salted/status` menampilkan **Antrean dilewati** + alasan + **Daftar Ulang** dalam **±1,3 detik** tanpa refresh; sticky/pop-up hilang, storage kosong, tanpa overflow (`390 = 390`), tanpa exception.
+  - Tabel staf: baris hilang, dialog tertutup, tanpa alert, tanpa overflow (`1024 = 1024`); DB `status=DILEWATI`, `end_reason=dilewati`.
+- Baris uji dibersihkan; `arrive_minutes=15`.
+
+**Cara uji manual:**
+1. Atur `app_config.arrive_minutes` ke `1`; buat antrean → konfirmasi kedatangan → staf panggil (`DIPANGGIL`); buka halaman pelanggan di Menu dan tutup pop-up Meja Siap sehingga sticky hijau tampil.
+2. Sebelum hitung mundur habis, panggil RPC `skip_customer` langsung (mis. lewat Supabase SQL/JS): harus gagal dengan `"Belum melewati tenggat kedatangan"` dan status tetap `DIPANGGIL`.
+3. Tunggu tenggat lewat, lalu di `/staff` tekan **Lewati pelanggan** → **Ya, lewati**.
+4. Pastikan layar pelanggan berpindah sendiri ke halaman **Antrean dilewati** dengan tombol **Daftar Ulang**, sticky hilang; baris di tabel staf ikut hilang.
+5. Kembalikan `arrive_minutes` ke `15`.
+
 ## 2026-12-17 — US-16 · Task 2: dialog konfirmasi "Lewati <nomor> · <nama>?" (selesai)
 
 **File:** `src/lib/staffDashboard.js`, `src/components/staff/SkipCustomerDialog.jsx`, `src/pages/staff/StaffQueuePage.jsx`, `tests/staffDashboard.test.mjs`, `tests/skipCustomerDialog.test.mjs`, `docs/PROGRESS.md`
