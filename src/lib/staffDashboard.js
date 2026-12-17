@@ -54,6 +54,29 @@ export function normalizeStaffOverview(summaryData, diningCount = 0) {
   }
 }
 
+// Bentuk pesanan satu antrean untuk dashboard staf.
+export function normalizeStaffOrder(orderRow) {
+  const order = Array.isArray(orderRow) ? orderRow[0] : orderRow
+  const rawItems = Array.isArray(order?.order_items) ? order.order_items : []
+
+  return {
+    note: order?.note ?? '',
+    total: Number(order?.total ?? 0),
+    items: rawItems.map((item) => {
+      const menu = Array.isArray(item.menu_items)
+        ? item.menu_items[0]
+        : item.menu_items
+      return {
+        menuItemId: item.menu_item_id ?? '',
+        name: menu?.name ?? '',
+        qty: Number(item.qty ?? 0),
+        note: item.note ?? '',
+        priceSnapshot: Number(item.price_snapshot ?? 0),
+      }
+    }),
+  }
+}
+
 // Bentuk satu baris antrean untuk tabel staf.
 export function normalizeStaffEntry(row) {
   return {
@@ -67,6 +90,7 @@ export function normalizeStaffEntry(row) {
     seatedAt: row.seated_at ?? null,
     calledAt: row.called_at ?? null,
     arriveDeadlineAt: row.arrive_deadline_at ?? null,
+    order: normalizeStaffOrder(row.orders),
   }
 }
 
@@ -106,7 +130,7 @@ export async function fetchStaffDashboard(client) {
     const { data: rows, error: entriesError } = await client
       .from('queue_entries')
       .select(
-        'id, queue_number, name, party_size, status, created_at, seated_at, called_at, arrive_deadline_at',
+        'id, queue_number, name, party_size, status, created_at, seated_at, called_at, arrive_deadline_at, orders(note, total, order_items(qty, note, price_snapshot, menu_items(name)))',
       )
       .eq('restaurant_id', row.restaurant_id)
       .eq('queue_date', getJakartaDateString())
@@ -201,6 +225,24 @@ export function subscribeToStaffQueue(client, onChange) {
         event: '*',
         schema: 'public',
         table: 'queue_entries',
+      },
+      () => onChange(),
+    )
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: 'orders',
+      },
+      () => onChange(),
+    )
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: 'order_items',
       },
       () => onChange(),
     )

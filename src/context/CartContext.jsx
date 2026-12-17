@@ -27,8 +27,14 @@ export function CartProvider({ children }) {
     setItems((current) => removeCartLine(current, index))
   }, [])
 
+  const clearCart = useCallback(() => {
+    setItems([])
+  }, [])
+
   return (
-    <CartContext.Provider value={{ items, addItem, updateQuantity, removeItem }}>
+    <CartContext.Provider
+      value={{ items, addItem, updateQuantity, removeItem, clearCart }}
+    >
       {children}
     </CartContext.Provider>
   )

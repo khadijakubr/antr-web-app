@@ -111,8 +111,58 @@ test('normalizeStaffEntry memetakan kolom baris antrean', () => {
       seatedAt: null,
       calledAt: null,
       arriveDeadlineAt: null,
+      order: { note: '', total: 0, items: [] },
     },
   )
+})
+
+test('normalizeStaffEntry memetakan pesanan beserta item dan catatannya', () => {
+  const entry = normalizeStaffEntry({
+    id: 'entry-3',
+    queue_number: 5,
+    name: 'Dewi',
+    party_size: 2,
+    status: 'MENUNGGU',
+    orders: {
+      note: null,
+      total: 124000,
+      order_items: [
+        {
+          qty: 3,
+          note: 'Tanpa gula',
+          price_snapshot: 32000,
+          menu_items: { name: 'Butter Croissant' },
+        },
+        {
+          qty: 1,
+          note: null,
+          price_snapshot: 28000,
+          menu_items: { name: 'Iced Americano' },
+        },
+      ],
+    },
+  })
+
+  assert.deepEqual(entry.order, {
+    note: '',
+    total: 124000,
+    items: [
+      {
+        menuItemId: '',
+        name: 'Butter Croissant',
+        qty: 3,
+        note: 'Tanpa gula',
+        priceSnapshot: 32000,
+      },
+      {
+        menuItemId: '',
+        name: 'Iced Americano',
+        qty: 1,
+        note: '',
+        priceSnapshot: 28000,
+      },
+    ],
+  })
 })
 
 test('normalizeStaffEntry membawa waktu panggil dan tenggat kedatangan', () => {
@@ -240,6 +290,9 @@ test('fetchStaffDashboard mengambil ringkasan dan baris antrean hari ini', async
   )
   assert.match(selectedColumns, /called_at/)
   assert.match(selectedColumns, /arrive_deadline_at/)
+  assert.match(selectedColumns, /orders\(/)
+  assert.match(selectedColumns, /order_items\(/)
+  assert.match(selectedColumns, /menu_items\(name\)/)
   assert.deepEqual(client.filters, [
     ['eq', 'restaurant_id', 'resto-1'],
     ['eq', 'queue_date', getJakartaDateString()],
@@ -427,7 +480,7 @@ test('seatCustomer menolak input kosong dan meneruskan pesan error server', asyn
   )
 })
 
-test('subscribeToStaffQueue berlangganan perubahan queue_entries dan bisa dilepas', () => {
+test('subscribeToStaffQueue berlangganan queue_entries, orders, dan order_items lalu bisa dilepas', () => {
   const events = []
   const removed = []
   const client = {
@@ -462,10 +515,22 @@ test('subscribeToStaffQueue berlangganan perubahan queue_entries dan bisa dilepa
     schema: 'public',
     table: 'queue_entries',
   })
-  assert.equal(events[2], 'subscribe')
+  assert.deepEqual(events[2].config, {
+    event: '*',
+    schema: 'public',
+    table: 'orders',
+  })
+  assert.deepEqual(events[3].config, {
+    event: '*',
+    schema: 'public',
+    table: 'order_items',
+  })
+  assert.equal(events[4], 'subscribe')
 
   events[1].callback()
-  assert.equal(changed, 1)
+  events[2].callback()
+  events[3].callback()
+  assert.equal(changed, 3)
 
   unsubscribe()
   assert.equal(removed.length, 1)

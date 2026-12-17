@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import CustomerHeader from '../../components/CustomerHeader.jsx'
 import CartItemList from '../../components/customer/CartItemList.jsx'
@@ -5,6 +6,9 @@ import CartSummary from '../../components/customer/CartSummary.jsx'
 import OrderWarning from '../../components/customer/OrderWarning.jsx'
 import { useCart } from '../../hooks/useCart.js'
 import { cartItemCount, cartTotal } from '../../lib/cart.js'
+import { submitOrder } from '../../lib/order.js'
+import { readQueueEntryId } from '../../lib/queue.js'
+import { supabase } from '../../lib/supabase.js'
 
 function ReceiptIcon() {
   return (
@@ -26,9 +30,40 @@ function ReceiptIcon() {
 }
 
 function OrdersPage() {
-  const { items, updateQuantity, removeItem } = useCart()
+  const { items, updateQuantity, removeItem, clearCart } = useCart()
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState('')
+  const [submitNotice, setSubmitNotice] = useState('')
+  const submittingRef = useRef(false)
   const count = cartItemCount(items)
   const hasItems = items.length > 0
+
+  async function handleSubmitOrder() {
+    if (submittingRef.current || !hasItems) return
+
+    setSubmitError('')
+    setSubmitNotice('')
+    const entryId = readQueueEntryId()
+    if (!entryId) {
+      setSubmitError(
+        'Kamu belum punya antrean aktif. Daftar dulu dari halaman utama.',
+      )
+      return
+    }
+
+    submittingRef.current = true
+    setSubmitting(true)
+    try {
+      await submitOrder(supabase, entryId, items)
+      clearCart()
+      setSubmitNotice('Pesanan berhasil dikirim.')
+    } catch (error) {
+      setSubmitError(error.message || 'Gagal mengirim pesanan')
+    } finally {
+      submittingRef.current = false
+      setSubmitting(false)
+    }
+  }
 
   return (
     <main className="min-h-screen bg-brand-bg px-4 pb-10 text-brand-ink">
@@ -48,6 +83,15 @@ function OrdersPage() {
               : 'Rincian pesananmu akan tampil di halaman ini.'}
           </p>
         </section>
+
+        {submitNotice && (
+          <div
+            role="status"
+            className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800"
+          >
+            {submitNotice}
+          </div>
+        )}
 
         {hasItems ? (
           <>
@@ -76,6 +120,23 @@ function OrdersPage() {
             </section>
             <CartSummary total={cartTotal(items)} />
             <OrderWarning />
+            {submitError && (
+              <div
+                role="alert"
+                className="mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+              >
+                {submitError}
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={handleSubmitOrder}
+              disabled={submitting}
+              data-submit-order
+              className="mt-4 inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-2xl bg-brand-navy px-5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(27,37,89,0.2)] transition hover:bg-brand-navy/95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {submitting ? 'Mengirim pesanan…' : 'Kirim pesanan'}
+            </button>
           </>
         ) : (
           <section className="mt-5 rounded-[26px] border border-dashed border-slate-300 bg-white/60 p-6 text-center">

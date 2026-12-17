@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import Badge from '../Badge.jsx'
 import Countdown from '../Countdown.jsx'
+import StaffOrderCell from './StaffOrderCell.jsx'
 import { formatWibTime } from '../../lib/format.js'
 import {
   CALL_DISABLED_REASON,
@@ -254,11 +255,8 @@ function StaffQueueTables({
                           )}
                         </div>
                       </td>
-                      <td
-                        className="px-1.5 py-3.5 text-brand-muted"
-                        title="Kolom pesanan belum tersedia"
-                      >
-                        —
+                      <td className="px-1.5 py-3.5 align-top">
+                        <StaffOrderCell order={entry.order} />
                       </td>
                       <td className="px-1.5 py-3.5 pr-2">
                         <div className="flex flex-col items-start gap-1.5">
@@ -368,11 +366,8 @@ function StaffQueueTables({
                     <td className="px-2 py-3.5 whitespace-nowrap text-brand-muted">
                       {entry.partySize} orang
                     </td>
-                    <td
-                      className="px-2 py-3.5 text-brand-muted"
-                      title="Kolom pesanan belum tersedia"
-                    >
-                      —
+                    <td className="px-2 py-3.5 align-top">
+                      <StaffOrderCell order={entry.order} />
                     </td>
                     <td
                       className="px-2 py-3.5 pr-4 text-brand-muted"

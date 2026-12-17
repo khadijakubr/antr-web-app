@@ -2,6 +2,36 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-09 · Task 4: kirim pesanan ke server + tampil di dashboard staf (selesai)
+
+**File:** `src/lib/order.js` (baru), `src/context/CartContext.jsx`, `src/pages/customer/OrdersPage.jsx`, `src/lib/staffDashboard.js`, `src/components/staff/StaffOrderCell.jsx` (baru), `src/components/staff/StaffQueueTables.jsx`, `tests/order.test.mjs` (baru), `tests/staffOrderCell.test.mjs` (baru), `tests/staffDashboard.test.mjs`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- `submitOrder(client, entryId, items)` memanggil RPC server `replace_order_items` dengan `p_items` berisi `menu_item_id`, `qty`, dan `note` tiap baris; tidak ada harga/total yang dikirim dari browser. RPC yang sudah ada di skema memvalidasi pemilik, status antrean, menu restoran, jumlah 1–30, dan **item Habis**, lalu menyimpan `orders` + `order_items` dengan `price_snapshot` dan total hitungan server.
+- Halaman **Pesanan** menambah tombol **Kirim pesanan** (nonaktif saat mengirim), menampilkan error server sebagai alert, lalu mengosongkan keranjang dan menampilkan **Pesanan berhasil dikirim.** saat sukses.
+- `CartContext` mendapat aksi `clearCart`.
+- Dashboard staf: `fetchStaffDashboard` ikut mengambil `orders(note, total, order_items(qty, note, price_snapshot, menu_items(name)))`; `normalizeStaffEntry` memetakan pesanan ke `entry.order`; komponen `StaffOrderCell` menampilkan item, jumlah, catatan, dan total di kolom **Pesanan** kedua tabel (Antrean & Sedang Makan). Langganan real-time staf kini juga mendengarkan `orders` dan `order_items`.
+
+**Bukti verifikasi:**
+- `npm run lint` bersih; `npm run test:unit` **121 PASS / 0 FAIL**; `npm run build` sukses.
+- E2E dua browser sekaligus (pelanggan 390×844 di `/r/salted/pesanan`, staf 1024×768 di `/staff`):
+  - Menu uji: Kouign-Amann `Rp45.000` + Chocolate Soufflé `Rp65.000`; keranjang `3×` Kouign-Amann (catatan `Tanpa gula`) + `1×` Chocolate Soufflé, total `Rp200.000`; tombol **Kirim pesanan** aktif, peringatan Task 3 tampil.
+  - **Item Habis:** menu Kouign-Amann diubah `is_available=false` lalu tombol diklik → server menolak, alert **`Menu Kouign-Amann sedang habis`** tampil, 2 item keranjang tetap ada, localStorage tetap, tombol kembali aktif; DB `orders.total=0`, `order_items` kosong; dashboard staf tetap `—`.
+  - **Kirim sukses:** item dipulihkan, tombol diklik → **166 ms** muncul **Pesanan berhasil dikirim.**, keranjang kosong, localStorage `antre:cart:salted` hilang, tombol kirim hilang, tanpa alert/overflow/exception.
+  - DB: `orders.total=200000`; `order_items`: Kouign-Amann `qty=3`, `note=Tanpa gula`, `price_snapshot=45000`; Chocolate Soufflé `qty=1`, `note=null`, `price_snapshot=65000`.
+  - Dashboard staf (tanpa refresh) berubah dari `—` menjadi **`3× Kouign-Amann · Catatan: Tanpa gula · 1× Chocolate Soufflé · Total Rp200.000`** dalam **1,13 detik**; tanpa overflow (`1024 = 1024`).
+  - Data uji dihapus; ketersediaan menu dipulihkan (hanya Almond Croissant yang Habis).
+
+**Cara uji manual:**
+1. Daftar antrean di `/r/salted`, tambah 2 item berbeda dari Menu (beri catatan pada salah satu), lalu buka tab **Pesanan**.
+2. Buka `/staff` di jendela lain dan login; pastikan baris tamu tampil dengan kolom **Pesanan** `—`.
+3. Di Supabase Table Editor, ubah salah satu menu yang ada di keranjang menjadi `is_available = false`, lalu klik **Kirim pesanan** di halaman pelanggan.
+   - Harus muncul alert **`Menu <nama> sedang habis`**, keranjang tidak hilang, dan tabel `order_items` tetap kosong.
+4. Kembalikan `is_available = true`, lalu klik **Kirim pesanan** lagi.
+   - Harus muncul **Pesanan berhasil dikirim.**, keranjang kosong.
+   - Cek `orders` dan `order_items`: jumlah, catatan, `price_snapshot`, dan total sesuai.
+   - Di `/staff` tanpa refresh, kolom **Pesanan** menampilkan item, catatan, dan total.
+
 ## 2026-12-17 — US-09 · Task 3: kotak peringatan sebelum kirim (selesai)
 
 **File:** `src/components/customer/OrderWarning.jsx` (baru), `src/pages/customer/OrdersPage.jsx`, `tests/orderWarning.test.mjs` (baru), `docs/PROGRESS.md`
