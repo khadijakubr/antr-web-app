@@ -2,6 +2,24 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-19 · Task 1: banner di halaman Menu (selesai)
+
+**File:** `src/components/customer/MenuBanner.jsx` (baru), `src/pages/customer/MenuPage.jsx`, `tests/menuBanner.test.mjs` (baru), `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Tambah `MenuBanner`: banner hangat bergradasi krem-amber dengan ilustrasi pastry SVG dan teks **Salted Bakery** / **Pastry hangat untuk menemanimu.** / ajakan memilih menu sebelum dipanggil.
+- Banner diletakkan di bagian atas konten halaman Menu, setelah header dan sebelum judul **Menu**; tidak berisi tombol/tautan sehingga tidak mengganggu keranjang.
+- Jarak atas judul Menu disesuaikan (`pt-8` → `pt-6`) agar banner dan judul tetap rapat.
+
+**Bukti verifikasi:**
+- `npm run lint` bersih; `npm run test:unit` **145 PASS / 0 FAIL**; `npm run build` sukses.
+- E2E 390×844: banner tampil di atas judul (`top 97–283 px`, lebar 350 px), teks `SALTED BAKERY Pastry hangat untuk menemanimu. Pilih favoritmu dulu, kami siapkan saat kamu dipanggil.`, 8 item menu tetap tampil, tanpa overflow (`390 = 390`) atau exception; data uji dihapus.
+
+**Cara uji manual:**
+1. Daftar antrean, buka `/r/salted/menu` di layar ponsel 390 px.
+2. Banner tampil di atas judul **Menu** dengan ilustrasi pastry dan teksnya.
+3. Scroll ke daftar menu; semua item tetap tampil dan tombol **Tambah** tetap bisa membuka lembar tambah ke keranjang.
+
 ## 2026-12-17 — US-17 · Task 2: aksi selesai makan + catat finished_at & durasi (selesai, migrasi manual)
 
 **File:** `supabase/migrations/20261215000000_schema.sql`, `supabase/migrations/20261217000000_dining_duration.sql` (baru), `src/lib/staffDashboard.js`, `tests/staffDashboard.test.mjs`, `scripts/test-status-transitions.mjs`, `docs/schema.md`, `docs/status-machine.md`, `docs/SETUP-SUPABASE.md`, `docs/PROGRESS.md`

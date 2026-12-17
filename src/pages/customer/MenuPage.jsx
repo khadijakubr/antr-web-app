@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useOutletContext } from 'react-router'
 import CustomerHeader from '../../components/CustomerHeader.jsx'
 import AddToCartSheet from '../../components/customer/AddToCartSheet.jsx'
+import MenuBanner from '../../components/customer/MenuBanner.jsx'
 import { useCart } from '../../hooks/useCart.js'
 import { createCartLine } from '../../lib/cart.js'
 import {
@@ -271,7 +272,11 @@ function MenuPage() {
       <div className="mx-auto min-h-screen w-full max-w-[430px] bg-brand-bg">
         <CustomerHeader />
 
-        <section className="px-1 pt-8">
+        <div className="px-1">
+          <MenuBanner />
+        </div>
+
+        <section className="px-1 pt-6">
           <p className="text-xs font-semibold tracking-[0.18em] text-brand-muted uppercase">
             Salted
           </p>
