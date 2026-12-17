@@ -84,6 +84,7 @@ export function normalizeStaffEntry(row) {
     queueNumber: Number(row.queue_number ?? 0),
     displayNumber: formatQueueDisplay(row.queue_number),
     name: row.name ?? '',
+    phone: row.phone ?? '',
     partySize: Number(row.party_size ?? 0),
     status: row.status ?? '',
     createdAt: row.created_at ?? null,
@@ -130,7 +131,7 @@ export async function fetchStaffDashboard(client) {
     const { data: rows, error: entriesError } = await client
       .from('queue_entries')
       .select(
-        'id, queue_number, name, party_size, status, created_at, seated_at, called_at, arrive_deadline_at, orders(note, total, order_items(qty, note, price_snapshot, menu_items(name)))',
+        'id, queue_number, name, phone, party_size, status, created_at, seated_at, called_at, arrive_deadline_at, orders(note, total, order_items(qty, note, price_snapshot, menu_items(name)))',
       )
       .eq('restaurant_id', row.restaurant_id)
       .eq('queue_date', getJakartaDateString())

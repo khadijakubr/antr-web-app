@@ -142,6 +142,34 @@ function LoadingRows({ columns }) {
   ))
 }
 
+function isActionElement(target) {
+  return Boolean(target?.closest?.('button, a, input, select, textarea, label'))
+}
+
+function rowSelectionProps(entry, selectedEntryId, onSelectEntry) {
+  const selected = selectedEntryId === entry.id
+
+  return {
+    'data-entry-row': entry.id,
+    'data-selected': selected ? 'true' : 'false',
+    tabIndex: 0,
+    'aria-label': `Pilih pelanggan ${entry.name}`,
+    onClick(event) {
+      if (isActionElement(event.target)) return
+      onSelectEntry?.(entry)
+    },
+    onKeyDown(event) {
+      if (event.target !== event.currentTarget) return
+      if (event.key !== 'Enter' && event.key !== ' ') return
+      event.preventDefault()
+      onSelectEntry?.(entry)
+    },
+    className: `cursor-pointer border-t border-slate-100 transition focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-navy ${
+      selected ? 'bg-[#EEF2FF]' : 'hover:bg-slate-50/60'
+    }`,
+  }
+}
+
 function StaffQueueTables({
   queueEntries = [],
   diningEntries = [],
@@ -152,6 +180,8 @@ function StaffQueueTables({
   seatingId = '',
   onSkip,
   skippingId = '',
+  selectedEntryId = '',
+  onSelectEntry,
 }) {
   const busy = Boolean(callingId || seatingId || skippingId)
   const loading = status === 'loading'
@@ -227,7 +257,7 @@ function StaffQueueTables({
                   return (
                     <tr
                       key={entry.id}
-                      className="border-t border-slate-100 transition hover:bg-slate-50/60"
+                      {...rowSelectionProps(entry, selectedEntryId, onSelectEntry)}
                     >
                       <td className="px-1.5 py-3.5 pl-4 font-bold whitespace-nowrap text-brand-navy tabular-nums">
                         {entry.displayNumber}
@@ -355,7 +385,7 @@ function StaffQueueTables({
                 diningEntries.map((entry) => (
                   <tr
                     key={entry.id}
-                    className="border-t border-slate-100 transition hover:bg-slate-50/60"
+                    {...rowSelectionProps(entry, selectedEntryId, onSelectEntry)}
                   >
                     <td className="px-2 py-3.5 pl-4 font-bold whitespace-nowrap text-brand-navy tabular-nums">
                       {entry.displayNumber}

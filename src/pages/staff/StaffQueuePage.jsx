@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useOutletContext } from 'react-router'
 import SkipCustomerDialog from '../../components/staff/SkipCustomerDialog.jsx'
 import StaffQueueTables from '../../components/staff/StaffQueueTables.jsx'
 import StaffSummaryChips from '../../components/staff/StaffSummaryChips.jsx'
@@ -21,6 +22,12 @@ const EMPTY_DASHBOARD = {
 }
 
 function StaffQueuePage() {
+  const outletContext = useOutletContext() ?? {}
+  const {
+    selectedEntry,
+    onSelectEntry,
+    syncSelectedEntries,
+  } = outletContext
   const [dashboard, setDashboard] = useState(EMPTY_DASHBOARD)
   const [status, setStatus] = useState('loading')
   const [errorMessage, setErrorMessage] = useState('')
@@ -39,6 +46,7 @@ function StaffQueuePage() {
         if (ignore) return
         loadedRef.current = true
         setDashboard(data)
+        syncSelectedEntries?.([...data.queueEntries, ...data.diningEntries])
         setErrorMessage('')
         setStatus('ready')
       })
@@ -51,7 +59,7 @@ function StaffQueuePage() {
     return () => {
       ignore = true
     }
-  }, [reloadKey])
+  }, [reloadKey, syncSelectedEntries])
 
   useEffect(() => {
     return subscribeToStaffQueue(supabase, () => {
@@ -153,6 +161,8 @@ function StaffQueuePage() {
           seatingId={seatingId}
           onSkip={setSkipTarget}
           skippingId={skippingId}
+          selectedEntryId={selectedEntry?.id ?? ''}
+          onSelectEntry={onSelectEntry}
         />
       )}
 

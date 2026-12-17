@@ -2,6 +2,31 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-10 · Task 1: panel kanan detail pelanggan (selesai)
+
+**File:** `src/lib/staffDashboard.js`, `src/components/staff/StaffDetailPanel.jsx`, `src/components/staff/StaffQueueTables.jsx`, `src/pages/staff/StaffDashboardLayout.jsx`, `src/pages/staff/StaffQueuePage.jsx`, `tests/staffDashboard.test.mjs`, `tests/staffDetailPanel.test.mjs` (baru), `tests/staffRowSelection.test.mjs` (baru), `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Query dashboard staf kini ikut mengambil `phone`; `normalizeStaffEntry` menambahkan `phone`.
+- `StaffDetailPanel` menerima `entry` terpilih: menampilkan nomor antrean, nama, jumlah orang, nomor ponsel, dan badge status. Tanpa pilihan, panel menampilkan keadaan kosong persis **"Pilih pelanggan untuk melihat detail"**.
+- Baris tabel **Antrean** dan **Sedang Makan** bisa diklik atau dipilih dengan Enter/Space (`tabindex=0`, `data-entry-row`, `data-selected`); klik tombol aksi di dalam baris tidak ikut memilih baris. Baris terpilih ditandai latar `#EEF2FF`.
+- `StaffDashboardLayout` menyimpan pelanggan terpilih dan membaginya lewat Outlet context; `StaffQueuePage` meneruskan pilihan ke tabel dan menyinkronkan ulang pelanggan terpilih saat data real-time dimuat ulang (panel ikut diperbarui, atau kosong lagi bila pelanggan keluar dari daftar).
+
+**Bukti verifikasi:**
+- `npm run lint` bersih; `npm run test:unit` **132 PASS / 0 FAIL**; `npm run build` sukses.
+- E2E 1280×800 (panel kanan tampil di `xl`):
+  - Awal: dua baris tamu uji `A-194`/`A-195` belum terpilih; panel kosong **"Detail Pelanggan Pilih pelanggan untuk melihat detail"**; tanpa overflow (`1280 = 1280`).
+  - Klik baris A-194 (`Uji US-10 Satu`, 3 orang, `081211112222`): panel menampilkan `DETAIL PELANGGAN · A-194 · Menunggu · NAMA Uji US-10 Satu · JUMLAH ORANG 3 orang · NOMOR PONSEL 081211112222 · STATUS Menunggu`; baris A-194 `data-selected=true`, baris lain `false`.
+  - Klik baris A-195 (`Uji US-10 Dua`, 5 orang, `081233334444`): panel berubah ke data A-195; A-194 kembali `false`.
+  - Tanpa exception; data uji dihapus.
+
+**Cara uji manual:**
+1. Daftar dua antrean dari ponsel (nama, jumlah orang, dan nomor ponsel berbeda).
+2. Buka `/staff` di jendela lebar ≥1280 px (panel kanan tampil) lalu login.
+3. Sebelum memilih baris, panel kanan menampilkan **"Pilih pelanggan untuk melihat detail"**.
+4. Klik salah satu baris → panel menampilkan nama, jumlah orang, nomor ponsel, dan status pelanggan tersebut; baris ditandai.
+5. Klik baris tamu lain → panel berubah mengikuti tamu tersebut. Tombol aksi (mis. **Panggil**) tidak memilih baris.
+
 ## 2026-12-17 — US-09 · Penyesuaian UI C5 Keranjang (selesai)
 
 **File:** `src/pages/customer/OrdersPage.jsx`, `src/components/customer/CartItemList.jsx`, `src/components/customer/CartSummary.jsx`, `src/components/customer/OrderWarning.jsx`, `src/lib/menu.js`, `tests/cartItems.test.mjs`, `tests/cartSummary.test.mjs`, `tests/orderWarning.test.mjs`, `tests/menu.test.mjs`, `docs/PROGRESS.md`

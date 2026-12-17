@@ -93,6 +93,7 @@ test('normalizeStaffEntry memetakan kolom baris antrean', () => {
       id: 'entry-1',
       queue_number: 3,
       name: 'Raka',
+      phone: '081234567890',
       party_size: 4,
       status: 'MENUNGGU',
       created_at: '2026-12-16T05:45:00.000Z',
@@ -105,6 +106,7 @@ test('normalizeStaffEntry memetakan kolom baris antrean', () => {
       queueNumber: 3,
       displayNumber: 'A-103',
       name: 'Raka',
+      phone: '081234567890',
       partySize: 4,
       status: 'MENUNGGU',
       createdAt: '2026-12-16T05:45:00.000Z',
@@ -288,6 +290,7 @@ test('fetchStaffDashboard mengambil ringkasan dan baris antrean hari ini', async
   const selectedColumns = client.calls.find((call) =>
     call.startsWith('select:'),
   )
+  assert.match(selectedColumns, /phone/)
   assert.match(selectedColumns, /called_at/)
   assert.match(selectedColumns, /arrive_deadline_at/)
   assert.match(selectedColumns, /orders\(/)
