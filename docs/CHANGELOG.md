@@ -2,6 +2,33 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-17 · Task 2: aksi selesai makan + catat finished_at & durasi (selesai, migrasi manual)
+
+**File:** `supabase/migrations/20261215000000_schema.sql`, `supabase/migrations/20261217000000_dining_duration.sql` (baru), `src/lib/staffDashboard.js`, `tests/staffDashboard.test.mjs`, `scripts/test-status-transitions.mjs`, `docs/schema.md`, `docs/status-machine.md`, `docs/SETUP-SUPABASE.md`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Aksi server `SEDANG_MAKAN → SELESAI` memakai RPC `finish_customer` (sudah ada di skema): status `SELESAI`, `finished_at = now()`, `end_reason = 'selesai'`.
+- Tambah kolom generated `queue_entries.dining_duration_seconds` = `floor(finished_at - seated_at)` dalam detik (0 bila negatif, `null` bila belum selesai). Dihitung otomatis database sehingga selalu cocok dengan timestamp.
+- Migrasi baru `supabase/migrations/20261217000000_dining_duration.sql` untuk database yang sudah berjalan; skema awal `20261215000000_schema.sql` juga ikut diperbarui untuk instalasi baru.
+- `normalizeStaffEntry` sekarang memetakan `finishedAt` dan `diningDurationSeconds`; `finishCustomer` mengembalikan keduanya.
+- `scripts/test-status-transitions.mjs` memeriksa `finished_at >= seated_at` dan `dining_duration_seconds` cocok dengan selisih timestamp (toleransi < 1 dtk).
+
+**Bukti verifikasi:**
+- `npm run lint` bersih; `npm run test:unit` **143 PASS / 0 FAIL**; `npm run build` sukses.
+- E2E Task 1 (sebelumnya): aksi UI `finish_customer` menyimpan `status=SELESAI`, `end_reason=selesai`, `finished_at` terisi; selisih `finished_at - seated_at` ±2 dtk.
+- **Belum terverifikasi di database remote:** kolom `dining_duration_seconds` belum ada sampai migrasi baru dijalankan manual (dicek: `column queue_entries.dining_duration_seconds does not exist`).
+
+**Langkah manual (wajib):**
+1. Buka Supabase Dashboard → **SQL Editor → New query**.
+2. Tempel seluruh isi `supabase/migrations/20261217000000_dining_duration.sql`, klik **Run** (hasil: “Success. No rows returned”).
+3. Verifikasi: `npm run test:transitions` (butuh `.env.test`); cek baris `1F staf: SEDANG_MAKAN -> SELESAI` memuat `durasi=<N> dtk`.
+4. Cek manual di **Table Editor → queue_entries** setelah menandai selesai makan: `finished_at` terisi dan `dining_duration_seconds` = selisih detik `seated_at` → `finished_at`.
+
+**Cara uji manual aplikasi:**
+1. Buat tamu sampai **Sedang Makan** (daftar → konfirmasi → panggil → **Sudah duduk**).
+2. Tunggu beberapa detik, lalu klik **Selesai makan** di `/staff`.
+3. Baris hilang dari tabel **Sedang Makan** tanpa refresh; cek database `queue_entries`: `status = SELESAI`, `finished_at` terisi, `dining_duration_seconds` sama dengan `finished_at - seated_at`.
+
 ## 2026-12-17 — US-17 · Task 1: tombol Selesai makan di tabel Sedang Makan (selesai)
 
 **File:** `src/lib/staffDashboard.js`, `src/components/staff/StaffQueueTables.jsx`, `src/pages/staff/StaffQueuePage.jsx`, `tests/staffDashboard.test.mjs`, `tests/staffFinishButton.test.mjs` (baru), `docs/PROGRESS.md`

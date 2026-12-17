@@ -96,6 +96,13 @@ create table if not exists public.queue_entries (
   called_at timestamptz,
   seated_at timestamptz,
   finished_at timestamptz,
+  dining_duration_seconds integer generated always as (
+    case
+      when seated_at is not null and finished_at is not null
+        then greatest(0, floor(extract(epoch from (finished_at - seated_at))))::integer
+      else null
+    end
+  ) stored,
   end_reason text check (end_reason in ('dibatalkan_pelanggan', 'konfirmasi_lewat', 'dilewati', 'selesai')),
   unique (restaurant_id, queue_date, queue_number)
 );

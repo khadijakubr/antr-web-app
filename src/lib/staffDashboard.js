@@ -93,6 +93,13 @@ export function orderItemCount(order) {
   }, 0)
 }
 
+function normalizeDurationSeconds(value) {
+  if (value === null || value === undefined || value === '') return null
+  const seconds = Number(value)
+  if (!Number.isFinite(seconds) || seconds < 0) return null
+  return Math.trunc(seconds)
+}
+
 // Bentuk satu baris antrean untuk tabel staf.
 export function normalizeStaffEntry(row) {
   return {
@@ -107,6 +114,8 @@ export function normalizeStaffEntry(row) {
     seatedAt: row.seated_at ?? null,
     calledAt: row.called_at ?? null,
     arriveDeadlineAt: row.arrive_deadline_at ?? null,
+    finishedAt: row.finished_at ?? null,
+    diningDurationSeconds: normalizeDurationSeconds(row.dining_duration_seconds),
     order: normalizeStaffOrder(row.orders),
   }
 }

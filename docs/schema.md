@@ -4,6 +4,7 @@ Dokumen ini menjelaskan tabel, relasi, aturan akses, dan fungsi server yang dipa
 
 - `supabase/migrations/20261214000000_hello.sql` — tabel uji real-time TS-01 (bukan bagian produk).
 - `supabase/migrations/20261215000000_schema.sql` — seluruh skema restoran/antrean/pesanan.
+- `supabase/migrations/20261217000000_dining_duration.sql` — kolom `dining_duration_seconds` (durasi makan otomatis) untuk database yang sudah ada.
 - `supabase/seed/seed.sql` — data demo Salted.
 - `supabase/seed/reset-demo.sql` — membersihkan data demo.
 
@@ -89,6 +90,7 @@ Dipakai: daftar menu pelanggan, pre-order, pesanan staf. `create_queue_entry()` 
 | `confirm_deadline_at` | diisi server saat status menjadi `KONFIRMASI` |
 | `arrive_deadline_at` | diisi server saat status menjadi `DIPANGGIL` |
 | `called_at`, `seated_at`, `finished_at` | jejak waktu, diisi server |
+| `dining_duration_seconds` | generated column: durasi makan dalam detik (`finished_at - seated_at`), otomatis oleh database |
 | `end_reason` | `dibatalkan_pelanggan`, `konfirmasi_lewat`, `dilewati`, `selesai` |
 
 Dipakai: layar status pelanggan, daftar antrean staf, estimasi tunggu, notifikasi real-time.

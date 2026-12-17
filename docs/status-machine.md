@@ -37,7 +37,7 @@ Setiap transisi di bawah ini **wajib** melalui trigger `public.validate_queue_tr
 | `TERKONFIRMASI` | `DIPANGGIL` | Sistem mengisi `called_at = now()` dan `arrive_deadline_at = now() + arrive_minutes`. |
 | `DIPANGGIL` | `SEDANG_MAKAN` | Sistem mengisi `seated_at = now()`. |
 | `DIPANGGIL` | `DILEWATI` | **Hanya boleh** jika `now() >= arrive_deadline_at`. Sistem mengisi `end_reason = 'dilewati'`. |
-| `SEDANG_MAKAN` | `SELESAI` | Sistem mengisi `finished_at = now()` dan `end_reason = 'selesai'`. |
+| `SEDANG_MAKAN` | `SELESAI` | Sistem mengisi `finished_at = now()`, `end_reason = 'selesai'`, dan `dining_duration_seconds = finished_at - seated_at` (generated column). |
 
 ### 2.3 Dari sisi sistem (job terjadwal / service role)
 

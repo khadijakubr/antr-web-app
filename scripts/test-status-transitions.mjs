@@ -108,7 +108,7 @@ async function anonSession(label) {
 async function getEntry(client, id) {
   const { data, error } = await client
     .from('queue_entries')
-    .select('id, queue_number, status, owner_id, confirm_deadline_at, arrive_deadline_at, called_at, seated_at, finished_at, end_reason')
+    .select('id, queue_number, status, owner_id, confirm_deadline_at, arrive_deadline_at, called_at, seated_at, finished_at, dining_duration_seconds, end_reason')
     .eq('id', id)
     .maybeSingle()
   if (error) throw error
@@ -503,11 +503,23 @@ async function main() {
   if (entryA && seatOk && staffReady) {
     try {
       const data = await rpcOk(staff.client, 'finish_customer', { p_queue_entry_id: entryA.id })
+      const seatedMs = Date.parse(entryA?.seated_at)
+      const finishedMs = Date.parse(data?.finished_at)
+      const expectedDuration = (finishedMs - seatedMs) / 1000
+      const storedDuration = data?.dining_duration_seconds
+      const durationMatch =
+        Number.isInteger(storedDuration) &&
+        storedDuration >= 0 &&
+        Math.abs(storedDuration - expectedDuration) < 1.01
       check(
         '1F staf: SEDANG_MAKAN -> SELESAI',
-        data?.status === 'SELESAI' && Boolean(data?.finished_at) && data?.end_reason === 'selesai',
-        `status=${data?.status} finished_at=${data?.finished_at} end_reason=${data?.end_reason}`,
-        `finished_at=${data?.finished_at} end_reason=${data?.end_reason}`,
+        data?.status === 'SELESAI' &&
+          Boolean(data?.finished_at) &&
+          data?.end_reason === 'selesai' &&
+          finishedMs >= seatedMs &&
+          durationMatch,
+        `status=${data?.status} finished_at=${data?.finished_at} end_reason=${data?.end_reason} durasi=${storedDuration} dtk`,
+        `finished_at=${data?.finished_at} end_reason=${data?.end_reason} durasi=${storedDuration} dtk (expected ±${expectedDuration.toFixed(3)} dtk)`,
       )
     } catch (error) {
       fail('1F staf: SEDANG_MAKAN -> SELESAI', errText(error) || error.message)

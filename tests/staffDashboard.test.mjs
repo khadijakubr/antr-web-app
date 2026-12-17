@@ -116,9 +116,29 @@ test('normalizeStaffEntry memetakan kolom baris antrean', () => {
       seatedAt: null,
       calledAt: null,
       arriveDeadlineAt: null,
+      finishedAt: null,
+      diningDurationSeconds: null,
       order: { note: '', total: 0, items: [] },
     },
   )
+})
+
+test('normalizeStaffEntry memetakan finished_at dan durasi makan dari database', () => {
+  const entry = normalizeStaffEntry({
+    id: 'entry-2',
+    queue_number: 7,
+    name: 'Bima',
+    phone: '081234567890',
+    party_size: 2,
+    status: 'SELESAI',
+    created_at: '2026-12-17T04:00:00.000Z',
+    seated_at: '2026-12-17T04:20:00.000Z',
+    finished_at: '2026-12-17T05:05:00.000Z',
+    dining_duration_seconds: 2700,
+  })
+
+  assert.equal(entry.finishedAt, '2026-12-17T05:05:00.000Z')
+  assert.equal(entry.diningDurationSeconds, 2700)
 })
 
 test('normalizeStaffEntry memetakan pesanan beserta item dan catatannya', () => {
@@ -544,6 +564,7 @@ test('finishCustomer memanggil RPC finish_customer dan mengembalikan baris yang 
   assert.equal(entry.id, 'entry-1')
   assert.equal(entry.displayNumber, 'A-104')
   assert.equal(entry.status, 'SELESAI')
+  assert.equal(entry.finishedAt, '2026-12-17T05:05:00.000Z')
 })
 
 test('finishCustomer menolak input kosong dan meneruskan pesan error server', async () => {

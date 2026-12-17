@@ -106,6 +106,7 @@ Buka Console browser (F12) untuk melihat pesan error yang lebih lengkap.
    Tanpa ini pelanggan tidak punya identitas, sehingga `owner_id` tidak bisa diisi dan RLS tidak bisa membandingkan pemilik antrean.
 2. Buka **SQL Editor → New query**, tempel seluruh isi `supabase/migrations/20261215000000_schema.sql`, klik **Run**.
    Hasil benar: **“Success. No rows returned”**. File ini aman dijalankan berulang.
+   Untuk database yang sudah pernah menjalankan skema lama, jalankan juga `supabase/migrations/20261217000000_dining_duration.sql` agar kolom durasi makan (`dining_duration_seconds`) tersedia.
 3. Cek di **Table Editor**: `restaurants`, `staff_members`, `app_config`, `menu_items`, `queue_entries`, `orders`, `order_items`, `queue_counters`.
 4. `queue_counters` sengaja tanpa akses langsung; nomor antrean hanya dibuat lewat fungsi `create_queue_entry()`.
 

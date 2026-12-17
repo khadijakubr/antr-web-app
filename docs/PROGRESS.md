@@ -4,7 +4,7 @@ Diperbarui: 17 Desember 2026
 
 Legenda: `[x]` selesai · `[ ]` belum
 
-Progres: **17 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02, US-05, US-06, US-07, US-08, US-09, US-10, US-12, US-13, US-14, US-15, US-16).
+Progres: **18 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02, US-05, US-06, US-07, US-08, US-09, US-10, US-12, US-13, US-14, US-15, US-16, US-17).
 
 ## Status story
 
@@ -92,9 +92,9 @@ Progres: **17 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02,
 - [x] **US-10** — Panel kanan: detail pelanggan dan isi pesanan (2 jam)
   - [x] Task 1: Klik baris di dashboard menampilkan panel kanan berisi detail pelanggan (nama, jumlah orang, nomor ponsel, status). Sediakan keadaan kosong "Pilih pelanggan untuk melihat detail". — `phone` ikut diambil & dinormalisasi; `StaffDetailPanel` menampilkan nomor antrean, nama, jumlah orang, nomor ponsel, status; baris tabel Antrean & Sedang Makan bisa diklik/di-Enter (tombol aksi tidak memilih baris); pilihan via Outlet context + sinkron saat data real-time dimuat ulang; E2E 1280×800: keadaan kosong tepat `Pilih pelanggan untuk melihat detail`, klik baris A-194 → panel `Uji US-10 Satu · 3 orang · 081211112222 · Menunggu`, klik baris A-195 → panel berubah ke `Uji US-10 Dua · 5 orang · 081233334444`; tanpa overflow/exception; 132 unit test PASS
   - [x] Task 2: Tampilkan isi pesanan (item, jumlah, catatan), total, dan "Bayar di kasir". Isi kolom Pesanan di tabel dengan jumlah item. Perbarui real-time. — `StaffDetailPanel` menampilkan **Isi Pesanan** (`2× Kouign-Amann`, catatan, total, **Bayar di kasir**) atau **Belum ada pesanan**; kolom **Pesanan** tabel kini berisi total porsi (`3 item`) lewat `orderItemCount`, bukan rincian panjang; real-time E2E 1280×800: kirim pesanan `2× + 1×` → sel `3 item` & panel `Rp155.000` dalam 1,46 dtk, ubah jadi `2× Chocolate Soufflé` + catatan `Less ice` → sel `2 item`, panel `Rp130.000`, baris tetap terpilih; tanpa exception; 136 unit test PASS
-- [ ] **US-17** — Staf menandai pelanggan selesai makan (2 jam)
+- [x] **US-17** — Staf menandai pelanggan selesai makan (2 jam)
   - [x] Task 1: Tombol "Selesai makan" pada tabel Sedang Makan. — `FinishButton` di kolom Aksi tabel Sedang Makan (hanya status `SEDANG_MAKAN`, label proses **Menyelesaikan…**, nonaktif saat aksi berjalan); `canFinishCustomer` + `finishCustomer` memanggil RPC `finish_customer`; E2E 1024×768: klik **Selesai makan** → baris A-198 hilang dari Sedang Makan tanpa refresh dalam 681 ms (`1 tamu` → `0 tamu`, tanpa overflow/exception), DB `SELESAI`/`selesai`, `finished_at` terisi; panggil ulang ditolak `"Bisa selesai hanya dari status SEDANG_MAKAN, bukan SELESAI"`; 142 unit test PASS
-  - [ ] Task 2: Aksi SEDANG_MAKAN → SELESAI (finish_customer) dan catat finished_at serta durasi makan.
+  - [x] Task 2: Aksi SEDANG_MAKAN → SELESAI (finish_customer) dan catat finished_at serta durasi makan. — kolom generated `queue_entries.dining_duration_seconds` (`finished_at - seated_at`) di migrasi `20261217000000_dining_duration.sql` + skema awal; `normalizeStaffEntry` memetakan `finishedAt`/`diningDurationSeconds`; `scripts/test-status-transitions.mjs` memverifikasi `finished_at`, `end_reason`, dan kecocokan durasi; **langkah manual:** jalankan migrasi baru di Supabase SQL Editor sebelum verifikasi kolom/`npm run test:transitions`; 143 unit test PASS
 - [ ] **US-18**
 - [ ] **US-19**
 - [ ] **US-20**
