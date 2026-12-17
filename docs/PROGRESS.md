@@ -77,7 +77,11 @@ Progres: **14 dari 24 story selesai** (TS-01, TS-02, TS-03, TS-04, US-01, US-02,
   - [x] Task 1: pop-up meja siap saat `DIPANGGIL` di halaman mana pun (judul, nomor besar, satu instruksi "Tunjukkan layar ini ke pelayan", hitung mundur dari `arrive_deadline_at`), tanpa pengulangan teks/notifikasi ganda; sticky hijau — `shouldShowTableReadyPopup` + `TableReadyPopup` global di `CustomerLayout`; pop-up 604 ms real-time, isi tepat satu instruksi, timer 15:00 → 14:58 dari deadline server (900 dtk), sticky hijau `#F4FBF5`/border `#43A047` muncul setelah pop-up ditutup dan tetap di Pesanan, pop-up juga tampil di `/status`, 93 unit test PASS
   - [x] Task 2: layar "Antrean dilewati" saat `DILEWATI`: alasan singkat + tombol Daftar Ulang; sticky menghilang — `getQueueEndedScreen('DILEWATI')` + redirect dari `CustomerLayout` ke `/r/salted/status` dengan state hasil; skip dari halaman Menu: layar **Antrean dilewati** + alasan dalam 567 ms, sticky/pop-up/storage hilang, tombol **Daftar Ulang** ke `/r/salted`, DB `DILEWATI`/`dilewati`, 93 unit test PASS
   - [x] Task 3: layar "Selamat makan" saat `SEDANG_MAKAN`: ringkasan pesanan (kosong dulu), "Bayar di kasir", tombol Kembali ke Beranda; sticky menghilang — `DiningScreen` global di `CustomerLayout` + `diningAcknowledgedId`; `seat_customer` dari halaman Menu 328 ms menampilkan **Selamat makan** `#A-181`, **Ringkasan Pesanan** kosong, **Bayar di kasir**, tombol **Kembali ke Beranda**, sticky/nav/dialog hilang, klik beranda ke `/r/salted`, 94 unit test PASS
-- [ ] **US-16**
+- [ ] **US-16** — Tombol Lewati terkunci sampai hitung mundur berakhir (3 jam)
+  - [x] Task 1: tombol "Lewati pelanggan" nonaktif abu-abu sampai `arrive_deadline_at` lewat dengan keterangan "Aktif setelah hitung mundur selesai"; setelah waktu habis aktif dan merah — `canSkipCustomer(entry, now)` + `SKIP_WAITING_REASON`; `SkipButton` di `StaffQueueTables` dengan tick tiap detik (hanya baris `DIPANGGIL`); E2E staf 1024×768: sebelum tenggat disabled abu-abu + keterangan, aktif `rgb(229, 57, 53)` + teks putih 569 ms setelah tenggat tanpa refresh, 99 unit test PASS
+  - [ ] Task 2: dialog konfirmasi yang menyebut nomor dan nama pelanggan yang sama (contoh "Lewati A-104 · Raka?") dengan tombol "Batal" dan "Ya, lewati"
+  - [ ] Task 3: server menolak `skip_customer` sebelum tenggat; aksi `DIPANGGIL` → `DILEWATI` sinkron ke layar pelanggan
+  - [ ] Task 4: uji tiga kondisi dengan mode waktu cepat: sebelum, tepat saat, dan sesudah countdown
 - [ ] **US-09**
 - [ ] **US-10**
 - [ ] **US-17**

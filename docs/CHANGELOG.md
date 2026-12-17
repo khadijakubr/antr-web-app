@@ -2,6 +2,32 @@
 
 Catatan perubahan per task. Entri terbaru di atas.
 
+## 2026-12-17 — US-16 · Task 1: tombol "Lewati pelanggan" terkunci sampai tenggat (selesai)
+
+**File:** `src/lib/staffDashboard.js`, `src/components/staff/StaffQueueTables.jsx`, `tests/staffDashboard.test.mjs`, `tests/staffSkipButton.test.mjs`, `docs/PROGRESS.md`
+
+**Ringkasan:**
+- Tambah `SKIP_WAITING_REASON = 'Aktif setelah hitung mundur selesai'` dan `canSkipCustomer(entry, now)`: true hanya jika status `DIPANGGIL`, `arrive_deadline_at` valid, dan `now >= deadline` (tepat saat tenggat sudah dianggap aktif).
+- Komponen `SkipButton` di `StaffQueueTables` untuk baris `DIPANGGIL`:
+  - Sebelum tenggat: `disabled`, abu-abu (`bg-slate-100 text-slate-400`), keterangan **Aktif setelah hitung mundur selesai** di bawah tombol + `title`/`aria-label` yang sama.
+  - Setelah tenggat: aktif, merah `#E53935` dengan teks putih, keterangan hilang.
+  - Tick `setInterval` 1 detik agar tombol berubah aktif sendiri tanpa refresh saat tenggat lewat.
+- Props `onSkip`/`skippingId` disiapkan di `StaffQueueTables`; aksi klik + dialog konfirmasi menyusul di Task 2.
+- Tes unit `canSkipCustomer` (sebelum/tepat/sesudah tenggat, status lain, tenggat invalid) dan tes SSR `SkipButton` (disabled abu-abu + keterangan, aktif merah, tidak tampil untuk status selain `DIPANGGIL`) ditulis lebih dulu (merah) lalu hijau.
+
+**Bukti verifikasi:**
+- `npm run lint` bersih; `npm run test:unit` **99 PASS / 0 FAIL**; `npm run build` sukses.
+- Uji browser staf 1024×768 (alur nyata `call_customer`, `arrive_minutes=1`):
+  - Sebelum tenggat (sisa ±59 dtk): tombol **Lewati pelanggan** `disabled`, latar abu-abu `oklch(0.968 0.007 247.896)`, keterangan **Aktif setelah hitung mundur selesai**, aria-label `"Lewati Uji US-16 Task1 nonaktif. Aktif setelah hitung mundur selesai"`.
+  - Setelah tenggat tanpa refresh: tombol aktif **569 ms** setelah `arrive_deadline_at` (tick berikutnya), latar merah `rgb(229, 57, 53)`, teks putih `rgb(255, 255, 255)`, keterangan hilang.
+  - Tanpa overflow (`1024 = 1024`) atau exception; data uji dibersihkan; `arrive_minutes=15`.
+
+**Cara uji manual:**
+1. Atur `app_config.arrive_minutes` ke `1` (mode waktu cepat), buat antrean → konfirmasi kedatangan → staf panggil (`DIPANGGIL`).
+2. Buka `/staff` di layar staf: tombol **Lewati pelanggan** abu-abu dan tidak bisa ditekan, ada keterangan **Aktif setelah hitung mundur selesai**.
+3. Tunggu hitung mundur tamu habis: tombol berubah merah dan bisa ditekan tanpa refresh.
+4. Kembalikan `arrive_minutes` ke `15` setelah uji.
+
 ## 2026-12-17 — US-07 · Task 3: layar "Selamat makan" saat `SEDANG_MAKAN` + sticky menghilang (selesai)
 
 **File:** `src/components/customer/DiningScreen.jsx`, `src/pages/customer/CustomerLayout.jsx`, `tests/diningScreen.test.mjs`, `docs/PROGRESS.md`

@@ -12,6 +12,7 @@ const DASHBOARD_STATUSES = [...ACTIVE_QUEUE_STATUSES, 'SEDANG_MAKAN']
 
 export const CALL_DISABLED_REASON = 'Menunggu konfirmasi kedatangan'
 export const SEAT_DISABLED_REASON = 'Hanya untuk tamu yang sudah dipanggil'
+export const SKIP_WAITING_REASON = 'Aktif setelah hitung mundur selesai'
 
 // Panggil hanya boleh untuk tamu yang sudah konfirmasi kedatangan.
 export function canCallCustomer(status) {
@@ -21,6 +22,14 @@ export function canCallCustomer(status) {
 // Tandai sudah duduk hanya untuk tamu yang sedang dipanggil.
 export function canSeatCustomer(status) {
   return status === 'DIPANGGIL'
+}
+
+// Lewati hanya boleh untuk DIPANGGIL setelah arrive_deadline_at lewat.
+export function canSkipCustomer(entry, now = Date.now()) {
+  if (entry?.status !== 'DIPANGGIL' || !entry?.arriveDeadlineAt) return false
+  const deadline = new Date(entry.arriveDeadlineAt).getTime()
+  if (Number.isNaN(deadline)) return false
+  return now >= deadline
 }
 
 // Tanggal hari ini menurut WIB (UTC+7) dalam format YYYY-MM-DD.

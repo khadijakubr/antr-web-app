@@ -4,9 +4,11 @@ import {
   ACTIVE_QUEUE_STATUSES,
   CALL_DISABLED_REASON,
   SEAT_DISABLED_REASON,
+  SKIP_WAITING_REASON,
   callCustomer,
   canCallCustomer,
   canSeatCustomer,
+  canSkipCustomer,
   fetchStaffDashboard,
   fetchStaffOverview,
   getJakartaDateString,
@@ -467,4 +469,48 @@ test('subscribeToStaffQueue berlangganan perubahan queue_entries dan bisa dilepa
   unsubscribe()
   assert.equal(removed.length, 1)
   assert.equal(subscribeToStaffQueue(null, () => {})(), undefined)
+})
+
+test('canSkipCustomer hanya aktif untuk DIPANGGIL setelah tenggat kedatangan', () => {
+  const deadline = '2026-12-16T06:15:00.000Z'
+  const entry = { status: 'DIPANGGIL', arriveDeadlineAt: deadline }
+
+  assert.equal(
+    canSkipCustomer(entry, Date.parse('2026-12-16T06:14:59.000Z')),
+    false,
+    'sebelum tenggat',
+  )
+  assert.equal(
+    canSkipCustomer(entry, Date.parse(deadline)),
+    true,
+    'tepat saat tenggat',
+  )
+  assert.equal(
+    canSkipCustomer(entry, Date.parse('2026-12-16T06:15:01.000Z')),
+    true,
+    'sesudah tenggat',
+  )
+})
+
+test('canSkipCustomer menolak status lain atau tenggat tidak valid', () => {
+  assert.equal(
+    canSkipCustomer(
+      { status: 'TERKONFIRMASI', arriveDeadlineAt: '2026-12-16T06:15:00.000Z' },
+      Date.parse('2026-12-16T07:00:00.000Z'),
+    ),
+    false,
+  )
+  assert.equal(
+    canSkipCustomer({ status: 'DIPANGGIL', arriveDeadlineAt: null }, Date.now()),
+    false,
+  )
+  assert.equal(
+    canSkipCustomer(
+      { status: 'DIPANGGIL', arriveDeadlineAt: 'bukan-tanggal' },
+      Date.now(),
+    ),
+    false,
+  )
+  assert.equal(canSkipCustomer(null, Date.now()), false)
+  assert.equal(SKIP_WAITING_REASON, 'Aktif setelah hitung mundur selesai')
 })

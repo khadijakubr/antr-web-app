@@ -1,11 +1,14 @@
+import { useEffect, useState } from 'react'
 import Badge from '../Badge.jsx'
 import Countdown from '../Countdown.jsx'
 import { formatWibTime } from '../../lib/format.js'
 import {
   CALL_DISABLED_REASON,
   SEAT_DISABLED_REASON,
+  SKIP_WAITING_REASON,
   canCallCustomer,
   canSeatCustomer,
+  canSkipCustomer,
   shouldShowArriveCountdown,
 } from '../../lib/staffDashboard.js'
 
@@ -77,6 +80,51 @@ function SeatButton({ entry, onSeat, seatingId, busy }) {
   )
 }
 
+function SkipButton({ entry, onSkip, skippingId, busy }) {
+  const [now, setNow] = useState(() => Date.now())
+
+  // Tick tiap detik agar tombol aktif sendiri saat tenggat lewat.
+  useEffect(() => {
+    if (entry.status !== 'DIPANGGIL' || !entry.arriveDeadlineAt) {
+      return undefined
+    }
+    const timer = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [entry.status, entry.arriveDeadlineAt])
+
+  const canSkip = canSkipCustomer(entry, now)
+  const pending = skippingId === entry.id
+  const disabled = !canSkip || busy
+
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <button
+        type="button"
+        onClick={() => onSkip?.(entry)}
+        disabled={disabled}
+        title={canSkip ? 'Lewati pelanggan yang tidak hadir' : SKIP_WAITING_REASON}
+        aria-label={
+          canSkip
+            ? `Lewati ${entry.name}`
+            : `Lewati ${entry.name} nonaktif. ${SKIP_WAITING_REASON}`
+        }
+        className={`inline-flex h-8 items-center justify-center rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap transition disabled:opacity-70 ${
+          canSkip
+            ? 'cursor-pointer bg-[#E53935] text-white shadow-sm hover:bg-[#E53935]/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E53935]'
+            : 'cursor-not-allowed bg-slate-100 text-slate-400'
+        }`}
+      >
+        {pending ? 'Melewati…' : 'Lewati pelanggan'}
+      </button>
+      {!canSkip && (
+        <span className="max-w-[150px] text-[10px] leading-snug text-brand-muted">
+          {SKIP_WAITING_REASON}
+        </span>
+      )}
+    </div>
+  )
+}
+
 function LoadingRows({ columns }) {
   return Array.from({ length: 3 }, (_, rowIndex) => (
     <tr key={rowIndex} className="border-t border-slate-100">
@@ -101,8 +149,10 @@ function StaffQueueTables({
   callingId = '',
   onSeat,
   seatingId = '',
+  onSkip,
+  skippingId = '',
 }) {
-  const busy = Boolean(callingId || seatingId)
+  const busy = Boolean(callingId || seatingId || skippingId)
   const loading = status === 'loading'
   const queueCount = loading ? '—' : queueEntries.length
   const diningCount = loading ? '—' : diningEntries.length
@@ -223,6 +273,14 @@ function StaffQueueTables({
                               entry={entry}
                               onSeat={onSeat}
                               seatingId={seatingId}
+                              busy={busy}
+                            />
+                          )}
+                          {entry.status === 'DIPANGGIL' && (
+                            <SkipButton
+                              entry={entry}
+                              onSkip={onSkip}
+                              skippingId={skippingId}
                               busy={busy}
                             />
                           )}
